@@ -11,7 +11,7 @@ Place the work in the first row that matches:
 | An idea with open decisions, and no spec ticket | Plan |
 | A spec ticket too big for one change, with no sub-tickets | `ace-to-ticket` with that ticket |
 | A ticket in the needs-human state | A person reads it and its comments, then sets it ready or closes it |
-| A ticket in the working state with no open pull request | Its run stopped. A later `ace-work-ticket` run moves it to needs-human, as the working state in [contract/TICKET_TRACKER.md](shared/adapters/contract/TICKET_TRACKER.md) says, or a person moves it now |
+| A ticket in the working state with no open pull request | Its run stopped. A later `ace-work-ticket` run moves it to needs-human, as the working state in [TICKET_TRACKER.md](shared/contracts/TICKET_TRACKER.md) says, or a person moves it now |
 | A ticket with no branch and no pull request | Build |
 | Local changes, or a branch with no pull request | `ace-open-pr`, then Review, best with a model other than the one that built the change |
 | An open pull request with failing checks, merge conflicts, or review comments with no reply | Babysit |
@@ -22,6 +22,6 @@ Place the work in the first row that matches:
 
 ## Continue
 
-1. Find the work: the ticket or pull request the message names. Otherwise the pull request for the current branch, found as [PULL_REQUESTS.md](shared/adapters/github/PULL_REQUESTS.md) says. Otherwise the local diff.
+1. Find the work: the ticket or pull request the message names. Otherwise the pull request for the current branch, found as [GITHUB_PR.md](shared/github/GITHUB_PR.md) says. Otherwise the local diff.
 2. Place it in the state table.
 3. Say the state and the next step in two lines, in plain words. Run the matching playbook once the user agrees.

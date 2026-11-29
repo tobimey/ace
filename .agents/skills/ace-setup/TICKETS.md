@@ -36,7 +36,7 @@ Inspect the git remote silently so you know whether the repo is on GitHub.
 
 ## Path B: Another tracker
 
-Inspect available MCP tools, CLIs, or APIs silently. Draft the tracker instructions following every section in [contract/TICKET_TRACKER.md](../ace-mode/shared/adapters/contract/TICKET_TRACKER.md), using [github/TICKET_TRACKER.md](../ace-mode/shared/adapters/github/TICKET_TRACKER.md) as the model. Leave `ticket_tracker` out of `ace/config.json`.
+Inspect available MCP tools, CLIs, or APIs silently. Draft the tracker instructions following every section in [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md), using [GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md) as the model. Leave `ticket_tracker` out of `ace/config.json`.
 
 ### Step 2 of 2 · 🔌 Confirm `<tracker>` setup
 

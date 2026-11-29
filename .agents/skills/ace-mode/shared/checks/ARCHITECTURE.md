@@ -1,6 +1,19 @@
 # Architecture
 
-A module shape that makes change costly. Use the terms of [CODEBASE_DESIGN.md](../codebase-design/CODEBASE_DESIGN.md).
+A module shape that makes change costly. Design deep modules: substantial behavior behind a small interface, placed at a clean seam, tested through that interface.
+
+## Terms and principles
+
+Use these terms consistently (say module, interface, seam; name modules with glossary terms):
+
+- **Module**: anything with an interface and an implementation (function, class, package, or slice).
+- **Interface**: everything a caller must know to use the module (types, invariants, ordering, error modes, config, performance).
+- **Depth**: behavior behind the interface relative to interface complexity. Deep modules give callers leverage and maintainers locality; shallow modules expose nearly as much interface as implementation.
+- **Seam**: where an interface sits so behavior can vary behind it without editing callers.
+- **Deletion test**: imagine deleting the module. If its complexity vanishes, it is a pass-through; if complexity reappears across callers, it earns its keep.
+- **Interface is the test surface**: callers and tests cross the same seam. A test reaching past the interface signals a wrong shape.
+- **Real seams**: one adapter is a speculative seam; two adapters (such as production and test) make a real seam.
+- **Testable by shape**: take dependencies as inputs, return results cleanly, keep the interface small.
 
 ## Find
 

@@ -23,7 +23,7 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
 ## Constraints
 
 - Build only what the plan asks for. Name anything else you noticed in the report.
-- Fit the change in one pull request: count added lines as the size budget in [ace-open-pr](../ace-open-pr/SKILL.md) says. When the plan clearly needs more, or the diff nears the budget with work left, stop and propose where to cut.
+- Fit the change in one pull request: stay under `pull_requests.max_added_lines` in `ace/config.json` (default `1000`, `0` is off; `ace-open-pr` does the exact count). When the plan clearly needs more, or the diff nears the budget with work left, stop and propose where to cut.
 - Leave every change uncommitted. The user commits, or `ace-open-pr` does when the user asks for a pull request.
 - Look up facts in the code yourself. Ask only for decisions the plan leaves open.
 - The plan sets the tests. Give each behavior and edge case it names its own test, and test only those.
@@ -41,6 +41,6 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
    3. Clean up while the tests stay green.
 
    Skip the test when the behavior has no logic to test, such as layout, config, or wiring, or when the "Checks" section of `ace/VERIFY.md`, and of each package verify file for the touched path, has no test command. Name each skipped test in the report.
-4. Check the diff against the coding standards, as the Before scanning, Find, and Drop sections of the [Standards check](../ace-review/STANDARDS.md) say. Fix each finding yourself, with behavior unchanged.
+4. Check the diff against the coding standards, as the Before scanning, Find, and Drop sections of [STANDARDS.md](../ace-mode/shared/checks/STANDARDS.md) say. Fix each finding yourself, with behavior unchanged.
 5. Follow [ace-verify](../ace-verify/SKILL.md). Fix and repeat until it passes.
 6. Give one short summary: what changed, plus any skipped tests, fixed coding-standards breaks, intentional omissions, or verify issues. Omit empty items instead of writing "none".
