@@ -10,7 +10,7 @@ Ace skills adapted from it:
 
 - the retro in `ace-optimize-factory` from `retro`
 - `ace-diagnose` from `diagnosing-bugs`
-- `ace-mode/shared/codebase-design/` from `codebase-design`
+- the deep-module principles in `ace-mode/shared/checks/ARCHITECTURE.md` and `ace-audit/ARCHITECTURE.md` from `codebase-design`
 - the architecture domain of `ace-audit` from `improve-codebase-architecture`
 - `ace-grill` from `grilling`
 - `ace-to-ticket` from `to-tickets`
@@ -46,9 +46,7 @@ Source: https://cursor.com/marketplace/cursor/pstack (mirror: https://github.com
 Ace skills adapted from it:
 
 - `ace-mode` from `poteto-mode`
-- `ace-how` from `how`
-- `ace-why` from `why`
-- `ace-teach` from `teach`
+- `ace-explain` from `how`, `why`, and `teach`
 - the flaky-check rule and the bot-comment triage in `ace-babysit-pr` from the `babysit` playbook of `poteto-mode`
 
 ```

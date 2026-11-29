@@ -4,7 +4,7 @@ Does the change do what its linked ticket or plan asked.
 
 ## Find the linked ticket or plan
 
-If the caller named a ticket or plan, use that. When the caller passed a pull request, find its linked tickets as the "Linked tickets" section of [PULL_REQUESTS.md](../ace-mode/shared/adapters/github/PULL_REQUESTS.md) says. Otherwise search the branch name and `git log` for a ticket reference, in the form the "Ticket references" section of `ace/TICKET_TRACKER.md` names. Read each candidate with its comments as `ace/TICKET_TRACKER.md` says. A reference to the pull request itself does not count. Use the first real ticket. With no ticket, use the `Plan` section of the pull request's description, else the plan file in `ace/temporary-plans/` the diff builds.
+If the caller named a ticket or plan, use that. When the caller passed a pull request, find its linked tickets as the "Linked tickets" section of [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says. Otherwise search the branch name and `git log` for a ticket reference, in the form the "Ticket references" section of `ace/TICKET_TRACKER.md` names. Read each candidate with its comments as `ace/TICKET_TRACKER.md` says. A reference to the pull request itself does not count. Use the first real ticket. With no ticket, use the `Plan` section of the pull request's description, else the plan file in `ace/temporary-plans/` the diff builds.
 
 When none of those sources holds a ticket or plan, skip this check. A missing one is not a failure.
 

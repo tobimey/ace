@@ -6,27 +6,50 @@
 
 **A**gentic **C**oding **E**nvironment
 
-An adaptable, agentic skills framework for Claude Code, Cursor, Codex, Antigravity, and OpenCode.
+The agentic software factory in one install, for Claude Code, Cursor, Codex, Antigravity, and OpenCode.
 
-[How it works](#how-it-works) · [Get started](#get-started) · [Scale when ready](#scale-when-ready) · [Compatibility](#compatibility) · [Roadmap](#roadmap)
+[Why Ace](#why-ace) · [How it works](#how-it-works) · [Get started](#get-started) · [Scale when ready](#scale-when-ready) · [Compatibility](#compatibility)
 
 </div>
 
-> [!WARNING]
-> This project is in pre-alpha and not ready to use. Alpha expected around 26.11.2026.
->
-> Use Ace only in private repositories for now. While `ace-babysit-pr` and `ace-work-ticket` ignore comments from outside contributors and `ace-babysit-pr` / `ace-review` never edit control files (such as `.github/workflows/` or `AGENTS.md`), Ace still reads code diffs and does not yet run untrusted diffs in a read-only sandbox.
-
-Writing code is no longer the bottleneck. With Ace, your job shifts from typing every change to steering an agent workflow that plans, implements, verifies, and reviews changes in a repeatable loop.
+Stop stitching together ten disconnected skill repos. Ace brings the sharpest workflows from popular agent skill systems into one repeatable software factory: plan, build, verify, cross-model review, babysit PRs to green, and audit on a schedule. **Humans always merge.**
 
 ## Why Ace
 
-Ace builds on skills from pstack and Matt Pocock, joins them into one cycle, and adds what they leave out:
+Writing code is no longer the bottleneck. Reviewing, verifying, and getting pull requests to green is. Ace turns your coding agent into a full engineering loop with strong defaults out of the box:
 
-- 🧭 **One router, plain language.** Say what you want, and `ace-mode` picks the right skills in the right order. You need no skill names.
-- 🔌 **Works out of the box.** Ace starts on sensible defaults and reads your project's checks and rules from small files in `ace/` only when you add them.
-- 🛠️ **A review that fixes.** Ace checks a change against its spec, your coding standards, and its code, fixes what your settings allow, and rates Merge Danger on pull requests.
-- 🤖 **Scales to automation.** Start in interactive chat today; later, connect tickets and CI or scheduled runners to turn ready tickets into pull requests and audit your repo automatically. A person always merges.
+- 🧭 **One router, plain English.** Say what you want in chat, and `ace-mode` runs the right skills in the right order. No skill names to memorize.
+- 🚦 **Merge Danger on every PR.** Every pull request gets a **Door** (`one-way` or `two-way`) and **Blast Radius** (`module`, `feature`, or `product`) rating so reviewers spot risk in two seconds.
+- 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality, pushes fixes your `autonomy` setting allows, runs your checks, and reverts any fix that breaks them.
+- 🤖 **PR babysitting to green.** Fixes failing CI, retries flaky checks once, resolves merge conflicts, and replies to bot and human comments until a person is ready to merge.
+- 🏭 **Chat today, factory tomorrow.** Start interactively with zero config. Add tickets and copy-paste [runner recipes](docs/RECIPES.md) for GitHub Actions, cloud agents, or local CLIs whenever you are ready to automate.
+
+### What Ace posts on a PR
+
+```markdown
+Model: claude-sonnet-4-6
+
+Spec: matches #42.
+
+Fixed:
+- `src/billing/webhook.ts`: reject empty signatures before parsing the payload
+
+🔴 **blocker** security. Webhook handler trusts `X-Tenant-Id` from the request header without checking it against the signed Stripe customer record.
+
+**Best fix.** Resolve the tenant from the verified `customer` ID on the event payload and drop the header lookup.
+
+`src/billing/webhook.ts:84`
+```
+
+And in the PR description:
+
+```markdown
+## Merge Danger
+
+**Door:** one-way. Changes billing webhook verification and stored invoice state.
+
+**Blast Radius:** feature
+```
 
 ## How it works
 
@@ -46,13 +69,13 @@ Just say what you want in chat. You do not need to memorize skill names:
 
 | Workflow | You say | Ace does |
 |---|---|---|
-| **Plan** | `"Plan dark mode for the settings page"` | Challenges the idea, settles key decisions with you, and writes a plan or ticket. |
-| **Build & fix** | `"Fix the login redirect loop"` or `"Implement this plan"` | Finds the root cause or reads the plan, builds test-first, and runs your checks. |
-| **Review** | `"Review my changes"` | Checks the diff against your standards and code quality, reports findings (asks before fixing locally; pushes obvious fixes in CI). |
-| **Babysit PRs** | `"Babysit PR #12"` | Built for CI or cloud runners (uses a temporary worktree locally). Fixes failing CI, resolves conflicts, and answers review comments until ready for a person to merge. |
+| **Plan** | `"Plan dark mode for the settings page"` | Challenges the idea, settles material decisions with you, and writes a plan or ticket. |
+| **Build & fix** | `"Fix the login redirect loop"` or `"Implement this plan"` | Finds the root cause or reads the plan, builds test-first, and runs your checks with real proof. |
+| **Review** | `"Review my changes"` or `"Review PR #12"` | Checks the diff against its spec, coding standards, and code quality, reports findings (asks before fixing locally; pushes safe fixes in CI), and writes Merge Danger. |
+| **Babysit PRs** | `"Babysit PR #12"` | Fixes failing CI, resolves conflicts, and answers review comments until ready for a person to merge. |
 | **Clean up & audit** | `"Clean up naming in src/billing"` or `"/ace-audit security"` | Makes one focused cleanup with behavior unchanged, or audits a domain across the repo and files tickets. |
 
-You can also ask Ace to **Explain** how code or a PR works, **Improve the setup (Optimize)** when agents go wrong or you want to edit a skill, or run **`/ace-help`** (or **`/ace-help tour`**) to see what is configured and get a repo-tailored walkthrough.
+You can also ask Ace to **Explain** how code or a PR works, **Improve the setup (Optimize)** when agents go wrong, or to write a skill or tune `AGENTS.md`, or ask **"what can Ace do"** or **"what's set up here"** for help with Ace itself.
 
 Steer the pace in plain words: say `"just build it"` or `"go with your recommendations"` to skip pauses, `"quick fix ..."` for an obvious bug, or `"... and open a PR"` / `"... and review it"` to chain steps in one turn. Verification, coding standards, and the no-merge rule always stay on.
 
@@ -91,17 +114,17 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
 Core setup writes `ace/VERIFY.md` and gives you interactive planning, building, fixing, verification, and local or PR reviews right away. When you want more, add optional modules in two groups:
 
 - **Customize chat & reviews** (`/ace-setup standards`, `/ace-setup settings`): edit your project rules (`CODING_STANDARDS.md`, optional `checks/`) and preferences (`config.json`). See [Configuration & project files](docs/CONFIGURATION.md) for the files you edit, monorepo support, and the agent-managed state Ace maintains for you (`PRODUCT.md`, `GLOSSARY.md`, `adrs/`, `temporary-plans/`).
-- **Tickets & automation** (`/ace-setup tickets`, `/ace-setup cycle`): connect GitHub Issues or another tracker (`TICKET_TRACKER.md`) and record automated CI or scheduled runs (`CYCLE.md`). See [Tickets & automation](docs/AUTOMATION.md).
+- **Tickets & automation** (`/ace-setup tickets`, `/ace-setup cycle`): connect GitHub Issues or another tracker (`TICKET_TRACKER.md`), record automated triggers (`CYCLE.md`), and pick a setup from [Runner recipes](docs/RECIPES.md) (GitHub Actions, cloud agents, or local CLI). See [Tickets & automation](docs/AUTOMATION.md).
 - **[Workflows & skills](docs/SKILLS.md):** The five workflows, direct commands, pace shortcuts, and the full skill reference under the hood.
 
 Or run `/ace-setup full` to configure everything in one guided pass.
 
 ## Compatibility
 
-- **Models.** Use a model that scores above 40 on the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models#intelligence). Ace skills are long and call each other, and weaker models skip steps.
+- **Models.** Use a model that scores above 40 on the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models#intelligence). Ace skills call each other across steps, and weaker models skip steps.
 - **Harnesses.** Claude Code, Cursor, Codex, Antigravity, and OpenCode (V2; V1 ignores `disable-model-invocation` and exposes every skill to the model). The skills are plain Markdown in the Agent Skills format, so others may work, untested.
 - **GitHub only.** Pull requests work on GitHub only, through a logged-in `gh` CLI; Ace handles no tokens. Without GitHub, review, verify, and explain still work on your local diff. Tickets can live in GitHub Issues or another tracker, such as Linear or Jira.
-- **No CI config.** For automated runs, you set up the runner (local or cloud). Ace writes no CI config.
+- **Runner-agnostic automation.** Ace runs in any runner you prefer. Copy-paste [runner recipes](docs/RECIPES.md) cover GitHub Actions, cloud agent UIs (such as Cursor Cloud Agents, Codex Cloud, and Claude Code Web), and local CLI loops.
 
 > [!TIP]
 > Review with a different model than the one that implemented the change. A model tends to miss the mistakes it made. Set `review.require_other_model` in `ace/config.json` to make it a rule.
@@ -109,7 +132,6 @@ Or run `/ace-setup full` to configure everything in one guided pass.
 ## Roadmap
 
 - **Review with other models**, from other providers when the harness can reach them.
-- **Runner recipes**, such as GitHub Actions workflows that review, work tickets, and audit on a schedule.
 - **Evals** that run skills on fixed tasks, so a skill change shows what it fixed and broke.
 - **Many repos** sharing one company config through `"extends"` in `ace/config.json`.
 

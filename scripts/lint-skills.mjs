@@ -5,6 +5,7 @@
 //   2. Every relative Markdown link in skills/**/*.md resolves to an existing file or directory.
 //   3. Every skill listed under "## Requires" exists under skills/<name>/SKILL.md.
 //   4. Every backticked ace-* skill referenced in skills/ace-mode/SKILL.md playbooks exists.
+//   5. Max reference depth = 1: no file under skills/ace-mode/shared/ links to another .md file under skills/ace-mode/shared/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,6 +107,19 @@ for (const file of mdFiles) {
       const resolved = path.resolve(path.dirname(file), targetPath);
       if (!fs.existsSync(resolved)) {
         errors.push(`${rel(file)}:${idx + 1}: broken link "${rawTarget}"`);
+      } else {
+        // 5. Max hop depth = 1 inside shared/
+        const sharedRoot = path.join(skillsDir, 'ace-mode', 'shared') + path.sep;
+        if (
+          file.startsWith(sharedRoot) &&
+          resolved.startsWith(sharedRoot) &&
+          resolved.endsWith('.md') &&
+          resolved !== file
+        ) {
+          errors.push(
+            `${rel(file)}:${idx + 1}: shared/ file links to another shared/ markdown file "${rawTarget}" (violates max hop depth = 1)`
+          );
+        }
       }
     }
   });

@@ -87,7 +87,7 @@ With no ticket tracker, write one line per parked direction in the reply instead
 
 ### 6. Record
 
-Write the anchor and the pick into `ace/PRODUCT.md`. When the file is missing, create it from [the template](../ace-setup/templates/PRODUCT.md). Otherwise change only the sections whose answer changed. In Directions, the scope gets one line, `- <scope>: <name>. <What> (picked <date>)`, which replaces that scope's earlier line. The appetite stays out of the file: it belongs to one run.
+Write the anchor and the pick into `ace/PRODUCT.md` (sections: `Users`, `Goal`, `Non-goals`, and `Directions` with one line per scope). When the file is missing, create it from [the template](../ace-setup/templates/PRODUCT.md). Otherwise change only the sections whose answer changed. In Directions, the scope gets one line, `- <scope>: <name>. <What> (picked <date>)`, which replaces that scope's earlier line. The appetite stays out of the file: it belongs to one run.
 
 ### 7. Plan now, or stop
 

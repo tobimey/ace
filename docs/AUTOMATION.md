@@ -4,8 +4,8 @@
 
 Ace works in interactive chat with no ticket tracker or runner. When you are ready to run Ace on a backlog or from CI, configure tickets (`/ace-setup tickets`) and automated runs (`/ace-setup cycle`).
 
-> [!WARNING]
-> Use automated Ace runs only in private repositories for now. While `ace-babysit-pr` and `ace-work-ticket` ignore comments from outside contributors and `ace-babysit-pr` / `ace-review` never edit control files (such as `.github/workflows/` or `AGENTS.md`), Ace still reads code diffs and does not yet run untrusted diffs in a read-only sandbox.
+> [!NOTE]
+> On public repositories, trigger automated PR reviews only for trusted contributors or via a manual label, and keep write tokens off untrusted fork PRs. Ace skips edits on forks, ignores comments from outside contributors, and leaves control files (`.github/workflows/`, `AGENTS.md`, `CLAUDE.md`, `ace/`) untouched.
 
 ## Ticket states
 
@@ -36,7 +36,7 @@ Every ticket and pull request Ace opens also gets the permanent label `ace-creat
 
 ## Running Ace with no person
 
-You set up the runner (such as a GitHub Action, cron job, or cloud agent); Ace writes no CI config. Run `/ace-setup cycle` to record your automated jobs and triggers in `ace/CYCLE.md` so Ace coordinates hand-offs cleanly.
+Ace works with any runner: GitHub Actions, cloud agent UIs (such as Cursor Cloud Agents, Codex Cloud, or Claude Code Web), or local CLI loops. See [Runner recipes](RECIPES.md) for copy-paste setups, or run `/ace-setup cycle` to record triggers in `ace/CYCLE.md` and optionally scaffold GitHub Actions workflows.
 
 Common runner prompts:
 

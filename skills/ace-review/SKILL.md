@@ -10,22 +10,22 @@ Review the diff with its checks, fix what the mode and settings allow, and write
 
 ## Requires
 
-- `ace-mode`, for its [CHECKS.md](../ace-mode/shared/checks/CHECKS.md)
+- `ace-mode`
 
 ## Checks
 
 Each check file says what to find and drop, and how to rate a finding. Each check owns its area:
 
 - [Spec](SPEC.md): does the change do what its linked ticket or plan asked.
-- [Standards](STANDARDS.md): coding-standards breaks, naming, and code smells.
-- Code: logic bugs, security holes, performance costs, and architecture. Load [CHECKS.md](../ace-mode/shared/checks/CHECKS.md) and its four domain files, read affected call sites, apply each file's Find, Drop, and Severity sections, and propose architecture redesigns only for files this diff changes.
-- Custom: one check for each custom check in `ace/checks/`, named after its file, such as `accessibility` for `ace/checks/ACCESSIBILITY.md`. Run one pass per file. Read the file in full, and use its sections with the defaults in [contract/CHECKS.md](../ace-mode/shared/adapters/contract/CHECKS.md). Find in the diff and the call sites it affects. Also drop what the linter and type checker already enforce.
+- [Standards](../ace-mode/shared/checks/STANDARDS.md): coding-standards breaks, naming, and code smells.
+- Code: read affected call sites and apply Find, Drop, Belongs elsewhere, and Severity from [Logic](../ace-mode/shared/checks/LOGIC.md), [Security](../ace-mode/shared/checks/SECURITY.md), [Performance](../ace-mode/shared/checks/PERFORMANCE.md), and [Architecture](../ace-mode/shared/checks/ARCHITECTURE.md). Propose architecture redesigns only for files this diff changes.
+- Custom: one check for each custom check in `ace/checks/`, named after its file (such as `accessibility` for `ace/checks/ACCESSIBILITY.md`). Read the file in full with defaults from [CUSTOM.md](../ace-mode/shared/checks/CUSTOM.md). Find in the diff and affected call sites, dropping what the linter and type checker enforce.
 
 Run the checks the caller names, such as `spec` or `standards accessibility`. With none named, run them all.
 
 ## Settings
 
-Read `ace/config.json` as [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md) says:
+Read from `ace/config.json`:
 
 - `review.require_other_model` (`false`): whether a change this session built may be reviewed here, as the first constraint says.
 - `autonomy` (`medium`): which findings get fixed, by fix type, as step 3 says.
@@ -55,7 +55,7 @@ Read `ace/config.json` as [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md)
 
 ### 1. Get the diff
 
-Get the diff once, as "Get the diff" in [PULL_REQUESTS.md](../ace-mode/shared/adapters/github/PULL_REQUESTS.md) says. Every check reads this diff. Stop if it is empty and there is no untracked work.
+Get the diff once, as "Get the diff" in [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says. Every check reads this diff. Stop if it is empty and there is no untracked work.
 
 On a pull request, check out its head branch only when this run will fix code (step 4) or needs full repo reads beyond the diff:
 
@@ -66,7 +66,7 @@ On a pull request, check out its head branch only when this run will fix code (s
 
 When your harness can start sub-agents, run all picked checks in one fresh read-only sub-agent so check rubrics and call-site reads stay out of the main context, or one sub-agent per check when the caller asks for it. Give it the diff, the picked check files, the Checks list, the Constraints above, and the Finding section below; return only the findings and Spec result line. When your harness cannot start sub-agents, run the checks yourself in list order (mention that only when the caller asked for sub-agents).
 
-Merge the findings. When two findings name the same problem, keep the one in the category that owns it, as the Checks list and the Belongs elsewhere sections say.
+Merge the findings. File each finding under the domain that owns it per Belongs elsewhere (leave out findings owned by an unpicked domain), and when two findings name the same problem, keep the one in the owning category.
 
 ### 3. Pick the fixes
 
@@ -86,7 +86,7 @@ On a pull request not yet checked out, open the head branch as step 1 says befor
 
 ### 5. Run the checks
 
-Run every command in the "Checks" section of `ace/VERIFY.md`, and of each package verify file for the changed paths, found as [PACKAGES.md](../ace-mode/shared/adapters/contract/PACKAGES.md) says. Run them after all fixes.
+Run every command in the "Checks" section of `ace/VERIFY.md` and each package verify file for the changed paths. Run them after all fixes.
 
 When a command fails, revert fixes and run the commands again until they pass, Code fixes before Standards fixes. Revert one fix at a time when that keeps the fixes that pass. Each reverted fix becomes a finding, with that fix as its best fix. When a command still fails with every fix reverted, the failure is not from this review. Name the command in the report.
 
@@ -119,7 +119,7 @@ Write the parts below in this order, as plain top-level paragraphs, outside any 
 3. **Findings.** Each finding left, in the shape the Finding section gives. When you fixed nothing and nothing is left, write `No findings.`
 4. **Merge Danger.** On a pull request only, as its section below says. Go straight from the last finding to it.
 
-When the caller asked to comment on the pull request, post the report without Merge Danger as one comment whose line 1 is `<!-- ace-review --><!-- ace-review:CHECKS -->`, where CHECKS is the checks the caller named, such as `spec`, or `all`. The model line follows, as "Sign what you post" in [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md) says. Replace an earlier comment with the same `ace-review:CHECKS` marker, so each set of checks keeps its own comment, as "Comment on a pull request" in [COMMENT.md](../ace-mode/shared/adapters/github/pull-requests/COMMENT.md) says.
+When the caller asked to comment on the pull request, post the report without Merge Danger as one comment whose line 1 is `<!-- ace-review --><!-- ace-review:CHECKS -->`, where CHECKS is the comma-joined checks the caller named (such as `spec` or `spec,standards`), or `all`, followed by the `Model:` line. Replace your earlier comment with marker `ace-review:CHECKS` as "Comment on a pull request" in [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says, so each set of checks keeps its own comment.
 
 ## Finding
 
@@ -149,7 +149,7 @@ Write a finding left for the report as an emoji, then **severity** and category,
 
 ## Merge Danger
 
-On a pull request only. It is not a finding. Write this block into the pull request's description with the marker `ace-merge-danger`, as "Update the description" in [COMMENT.md](../ace-mode/shared/adapters/github/pull-requests/COMMENT.md) says, also when nobody asked for a comment. When the edit fails, say so in one line.
+On a pull request only. It is not a finding. Write this block into the pull request's description with marker `ace-merge-danger`, as "Update the description" in [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says, also when nobody asked for a comment. When the edit fails, say so in one line.
 
 ```
 ## Merge Danger

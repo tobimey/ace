@@ -30,7 +30,7 @@ Add these when you connect a ticket tracker or unattended runners (**Tickets & a
 | File | What it says | Setup command | Without it |
 |---|---|---|---|
 | `TICKET_TRACKER.md` | How to read, search, open, and update tickets in a tracker such as Linear or Jira, and how it shows the [ticket states](AUTOMATION.md#ticket-states). GitHub Issues needs no file: set `"ticket_tracker": "github-issues"`, and write a file only to override a part, such as an assignee on every ticket, or a GitHub project with Priority and Size fields. | `/ace-setup tickets` | No tracker: Ace writes each ticket into the reply. |
-| `CYCLE.md` | What starts runs besides a person, such as a CI job or a scheduled cloud agent, the message each run gets, and, for a runner that differs from a local run, how it finds its pull request or ticket, what it must not touch, and how it posts when `gh` there acts as a person. Ace writes no runner config: you set up the runner. | `/ace-setup cycle` | A person starts every run, and `ace-mode` names the next step. |
+| `CYCLE.md` | What starts runs besides a person, such as a CI job or a scheduled cloud agent, the message each run gets, and, for a runner that differs from a local run, how it finds its pull request or ticket, what it leaves untouched, and how it posts when `gh` there acts as a person. `/ace-setup cycle` can also scaffold optional GitHub Actions workflows or print copy-paste prompts from [Runner recipes](RECIPES.md). | `/ace-setup cycle` | A person starts every run, and `ace-mode` names the next step. |
 
 ### Agent-managed state
 

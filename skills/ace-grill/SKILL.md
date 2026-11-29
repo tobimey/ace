@@ -27,7 +27,7 @@ When the message asks for an opinion ("what do you think"), or the verdict is no
 
 ## Ticket
 
-With no ticket tracker per [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md), skip all ticket steps. Work bigger than `S` that ends with no ticket gets its plan in `ace/temporary-plans/<slug>.md` at Close (keep `S` plans in chat).
+With no ticket tracker (`ticket_tracker` unset and no `ace/TICKET_TRACKER.md`), skip all ticket steps. Work bigger than `S` that ends with no ticket gets its plan in `ace/temporary-plans/<slug>.md` at Close (keep `S` plans in chat).
 
 When the conversation names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` before the first round, and ask only what it leaves open. Otherwise skip asking for a ticket in round 1, and ask whether to link or open one in the final round only when the work is `L`/`XL`, needs multiple context windows, or should wait.
 
@@ -55,4 +55,4 @@ How is done when no material decision remains open (including zero rounds when d
 
 ## Docs
 
-When a term is resolved, note it for Close. At Close, add each noted term the user said yes to as [the glossary contract](../ace-mode/shared/adapters/contract/GLOSSARY.md) says, and propose creating `ace/GLOSSARY.md` when the contract says it is due. A run that stops before Close writes no term. Record decisions in the conversation and in ADRs, not in the glossary.
+When a term is resolved, note it for Close. At Close, add each noted term the user said yes to as [GLOSSARY.md](../ace-mode/shared/contracts/GLOSSARY.md) says, and propose creating `ace/GLOSSARY.md` when it says it is due. A run that stops before Close writes no term. Record decisions in the conversation and in ADRs, not in the glossary.

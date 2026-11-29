@@ -1,33 +1,40 @@
 ---
 name: ace-optimize-factory
-description: Fixes how future agents are steered, given a problem or misbehaviour, runs a retro on one or more sessions to find what to fix, or checks the repo's AGENTS.md, CLAUDE.md, and GEMINI.md and proposes edits.
+description: Improves how agents are steered. Creates or edits a skill, fixes a named problem or misbehaviour, runs a retro on one or more sessions, or checks the repo's AGENTS.md, CLAUDE.md, and GEMINI.md and proposes edits.
 disable-model-invocation: true
 ---
 
 # Optimize factory
 
-You were given a problem or misbehaviour in how agents are steered. Find the smallest change that stops the next agent from repeating it.
+Improve what steers agents, so the next agent does the job right in as little context as possible. Done means a concrete fix in a check, permission, tool, config, skill, coding standard, glossary, or agents file, or an approved architecture change applied.
 
-When the user asks for a retro, or to look back on a whole session or several, there is no named problem yet. Follow [RETRO.md](RETRO.md) first. It finds the candidates and hands each one the user picks back to the workflow below.
+Pick the path:
 
-When the user asks to check or improve the agents file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) with no named problem, follow [AGENTS_FILE.md](AGENTS_FILE.md) instead of the workflow below.
+- A named problem or misbehaviour: the Workflow below.
+- A retro, or a look back on one or more sessions: [RETRO.md](RETRO.md). It finds candidates and hands each one the user picks to the Workflow.
+- A check of the agents file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) with no named problem: [AGENTS_FILE.md](AGENTS_FILE.md).
+- A new skill, or a change to a named skill: [SKILLS.md](SKILLS.md).
 
-Done means a concrete fix in a check, permission, tool, config, skill, coding standard, glossary, or agents file, or an approved architecture change applied.
+## Steering text
 
-## Requires
+Every line you write that steers agents follows these rules, in skills, agents files, coding standards, and the glossary.
 
-- `ace-skill-best-practices`
+- Write each instruction as the action to take. Turn "do not X", "never X", "avoid X", and "should not X" into the allowed scope ("Read only."), the replacement action, or the stop condition ("If the section is missing, stop and say so."). A negation that states a fact or a condition stays. Naming the unwanted action plants it; naming the wanted one steers.
+- Write a required behaviour as an order, without "consider", "you may", or "if useful".
+- Write the shortest text that still makes the agent do the job. Say each rule once, and point to the file that holds a fact instead of copying it.
+- Cut what a capable model already knows.
+- Add an example only for a rule a capable model keeps getting wrong without it.
+- Run [scripts/check-wording.sh](scripts/check-wording.sh) on each file you write. Replace each em dash it lists with a period or a comma, and rewrite each negation it lists as the action to take, unless it states a fact or a condition.
 
 ## Constraints
 
 - Change files that steer agents. Touch product code only when that is the only way to steer the next agent.
+- Follow the coding standards for each file you change.
 - Build only the fix the problem needs. Record the decision in the edited file itself.
 - When a setting in `ace/config.json` covers the misbehaviour, such as who sets a ticket ready, change that setting and edit no skill.
 - Prefer infrastructure over prose: a lint check, narrow tool, exit cap, or permission wall before a rule in a skill or agents file. Prefer a small edit over a new skill, and a new skill over a new architecture.
-- Phrase every steering edit as the wanted action, following [ace-skill-best-practices](../ace-skill-best-practices/SKILL.md) and running its [check-wording.sh](../ace-skill-best-practices/scripts/check-wording.sh).
-- When you edit a skill, follow the Edit workflow of [ace-skill-best-practices](../ace-skill-best-practices/SKILL.md) and pass the checklist it links.
-- When a fix edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md), even when the fix is obvious.
-- Look up facts yourself. Ask the user only for decisions.
+- When a fix edits a skill, follow [SKILLS.md](SKILLS.md). When it edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md), even when the fix is obvious.
+- Look up facts yourself. Ask the user only for decisions, with [QUESTIONS.md](../ace-mode/QUESTIONS.md), and wait for the answers.
 
 ## Workflow
 
@@ -35,8 +42,4 @@ Done means a concrete fix in a check, permission, tool, config, skill, coding st
 2. Diagnose the missing environment piece before editing prose: could the agent see the needed fact (contract, map, state), act safely with the right tool (tool, permission wall), and tell it was wrong (sensor, exit)? Read the files that cover that gap.
 3. List real options. Start with the smallest change that would work. Add a new architecture only when the current shape cannot hold the fix.
 4. If one fix is obvious and edits no agents file, apply it and say what changed.
-5. If several options are real, or the change is bigger and some decisions are not obvious, ask with the format below. Multiple questions are fine. Skip any whose answer is already clear. Wait, then apply what the user chose.
-
-## Ask
-
-Ask with [QUESTIONS.md](../ace-mode/QUESTIONS.md), then wait. Hold dependent questions for the next round.
+5. If several options are real, or the change is bigger and some decisions are not obvious, ask. Skip any question whose answer is already clear, and hold questions that depend on an open answer for the next round. Apply what the user chose.

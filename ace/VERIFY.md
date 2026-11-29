@@ -8,6 +8,9 @@ Run every command below: lint, typecheck, tests, build, and any other check CI r
 
 ```sh
 node scripts/lint-skills.mjs
+tests/pr-state/run.sh
+tests/pr-write/run.sh
+tests/issue-write/run.sh
 ```
 
 ## Run the app

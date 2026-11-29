@@ -4,7 +4,14 @@ Does the change follow the project's coding standards.
 
 ## Before scanning
 
-Read `ace/CODING_STANDARDS.md` in full, plus each package `CODING_STANDARDS.md` for the changed paths, found as [PACKAGES.md](../ace-mode/shared/adapters/contract/PACKAGES.md) says.
+Read `ace/CODING_STANDARDS.md` in full, plus each package `CODING_STANDARDS.md` for the changed paths (root wins on conflict; pointer lines such as ``Read `docs/CODING_STANDARDS.md` in full.`` include that doc).
+
+When `ace/CODING_STANDARDS.md` or a section is missing, use these defaults:
+- **Out of scope**: generated code, vendored code, lockfiles.
+- **Trust boundaries**: none (treat every caller as untrusted).
+- **Accepted risks**: none.
+- **Dependencies**: frameworks, compilers, and runtimes need a person for major bumps.
+- **Rules, tests, and smells**: follow existing patterns, use glossary terms, validate at boundaries, handle errors visibly, delete dead code, test through public interfaces, and flag boolean flags, >4 params, deep nesting, repeated magic values, and 3+ duplicated blocks.
 
 ## Find
 

@@ -6,7 +6,7 @@ Brings an existing `ace/` setup up to date after an Ace release, updating only t
 
 Inspect what already exists (including monorepo package `ace/` folders):
 
-1. For each existing file in `ace/` (and `PACKAGE/ace/`), list the sections named in its matching file in [contract/](../ace-mode/shared/adapters/contract/) and check whether each section exists (found by its job). Skip sections covered by a selected built-in provider.
+1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md) for a custom tracker, [CYCLE.md](CYCLE.md) for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`.
 2. Check `ace/config.json` (when present) per "Schema update" below.
 3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (vs. the 2-bullet block in [CORE.md](CORE.md)).
 4. Find duplicate skills and, when `ace/CODING_STANDARDS.md` is missing, existing coding standards docs, as the scan in [CORE.md](CORE.md) says.
@@ -16,7 +16,7 @@ If nothing is missing or outdated, print this and stop:
 ```markdown
 ✅ **Your Ace setup is up to date!**
 
-All existing files in `ace/` and `<root agents file>` are current. Run `/ace-help` anytime to see your setup or add modules.
+All existing files in `ace/` and `<root agents file>` are current. Ask "what's set up here" anytime to see your setup, or run `/ace-setup <module>` to add one.
 ```
 
 ## Step 1 · Preview & confirm updates

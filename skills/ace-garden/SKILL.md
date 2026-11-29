@@ -10,7 +10,6 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 
 ## Requires
 
-- `ace-mode`, for its [CODEBASE_DESIGN.md](../ace-mode/shared/codebase-design/CODEBASE_DESIGN.md)
 - `ace-implement`
 
 ## Topics
@@ -20,7 +19,7 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 - [Tests](TESTS.md): tests that cannot fail.
 - [Pass-through](PASS_THROUGH.md): wrappers and values that only forward.
 - [Deps](DEPS.md): outdated dependencies, bumped as one batch.
-- Custom: each check in `ace/checks/`, by its name, such as `caching` for `ace/checks/CACHING.md`. Its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. A check that says every finding needs a person runs as a report.
+- Custom: each check in `ace/checks/`, by its name, such as `caching` for `ace/checks/CACHING.md`. Read with defaults from [CUSTOM.md](../ace-mode/shared/checks/CUSTOM.md); its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. A check that says every finding needs a person runs as a report.
 
 ## Constraints
 

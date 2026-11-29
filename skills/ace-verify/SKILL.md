@@ -10,7 +10,7 @@ Prove the current change works. Done means every "Checks" command passes with re
 
 ## Constraints
 
-- Verify as `ace/VERIFY.md` says, plus each package verify file for the paths the change touches, found as [PACKAGES.md](../ace-mode/shared/adapters/contract/PACKAGES.md) says.
+- Verify as `ace/VERIFY.md` says, plus each package verify file for the paths the change touches. When a verify file or section is missing, use [DEFAULTS.md](DEFAULTS.md).
 - Read only for the verify files, so the change stays what the user asked for. Step 5 proposes their changes in the report.
 - A passing check proves the check, not the behavior. Every check and behavior proof needs evidence that could have failed: an exit status with a non-zero test or check count, or concrete observed output. A check that ran zero tests fails.
 - Make a failing check or test pass by fixing the code. Keep every check, test, and hook as strict as you found it, and let hooks run.
@@ -32,7 +32,7 @@ When your harness can start sub-agents, run steps 2 and 3 in one sub-agent so ra
 
 ## 1. Get the change
 
-Use the change the caller gave. Otherwise get the diff as the "Get the diff" section of [PULL_REQUESTS.md](../ace-mode/shared/adapters/github/PULL_REQUESTS.md) says. List each behavior the change adds or alters.
+Use the change the caller gave. Otherwise get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says. List each behavior the change adds or alters.
 
 ## 2. Run the checks
 
@@ -42,7 +42,7 @@ Run every command in the "Checks" section of each verify file from the constrain
 
 Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command (installing the tool if it fails), try the behavior, and observe the result.
 
-When no line matches a behavior, a line's tool cannot run here, or a step of the "Run the app" or "Check behavior" section fails because the file is wrong, such as a wrong port or start order, pick a tool as "Pick the tool" in [contract/VERIFY.md](../ace-mode/shared/adapters/contract/VERIFY.md) says. Try the behavior that way and note the way for step 5.
+When no line matches a behavior, a line's tool cannot run here, or a step of the "Run the app" or "Check behavior" section fails because the file is wrong, such as a wrong port or start order, pick a tool as "Pick the tool" in [DEFAULTS.md](DEFAULTS.md) says. Try the behavior that way and note the way for step 5.
 
 When you try a behavior in a browser, save a screenshot of what you saw to a temp folder outside the repository, such as one from `mktemp -d`, and note its path for the report.
 

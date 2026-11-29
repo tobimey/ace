@@ -36,7 +36,7 @@ Most tasks need no command name. Name a skill directly only in these cases:
 | | Commands | When |
 |---|---|---|
 | **Setup** | `/ace-setup` | Guided 4-step core setup, `/ace-setup full` for everything, or one module: **Customize chat & reviews** (`standards`, `settings`) or **Tickets & automation** (`tickets`, `cycle`). |
-| **On request or in a runner** | `/ace-help`, `/ace-work-ticket`, `/ace-audit`, `/ace-babysit-pr`, `/ace-garden` | When you want help with Ace, a targeted cleanup or audit, or an unattended CI or scheduled job. A runner reviews a PR with `Review pull request #12 and comment on it.` A person can say all of these in plain words too. |
+| **On request or in a runner** | `/ace-work-ticket`, `/ace-audit`, `/ace-babysit-pr`, `/ace-garden` | When you want a targeted cleanup or audit, or an unattended CI or scheduled job. A runner reviews a PR with `Review pull request #12 and comment on it.` A person can say all of these in plain words too. |
 
 > [!TIP]
 > In Codex, type `$ace-setup`; in OpenCode (V2), type `@ace-setup` (or plain words like `Run ace-setup`).
@@ -53,10 +53,10 @@ Verification (`ace-verify`), coding standards, and the no-merge rule always stay
 
 ## Under the hood
 
-Ace ships 17 skills as one set so they can load each other. `ace-mode` is the only skill exposed to the model by default; the others stay hidden until loaded or invoked by name.
+Ace ships 15 skills as one set so they can load each other. `ace-mode` is the only skill exposed to the model by default; the others stay hidden until loaded or invoked by name.
 
 <details>
-<summary>Show all 17 skills (cycle and supporting)</summary>
+<summary>Show all 15 skills (cycle and supporting)</summary>
 
 ### In the Ace cycle
 
@@ -71,15 +71,13 @@ Ace ships 17 skills as one set so they can load each other. `ace-mode` is the on
 | Build & fix | `ace-work-ticket` | Runs this stage with no person: takes the next ready ticket, builds it, and opens a pull request. It skips a ticket an open pull request covers, and rejects one that is already done or wrong, with the evidence. |
 | Review | `ace-review` | Checks the change against its ticket (**spec**), your coding standards (**standards**), its code (**code**), and your custom checks in `ace/checks/`. In interactive chat it stays read-only unless you ask to fix (offering to apply allowed fixes on a local diff and never touching your working tree on a read-only PR review). In CI runners (or when asked to fix) it applies what `autonomy` allows, using a temporary worktree if run locally with a dirty tree, pushes fixes, and rates Merge Danger. |
 | Babysit PRs | `ace-babysit-pr` | Built for CI and cloud runners (uses a temporary worktree if run locally on a dirty tree or another branch). Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review comments from people and bots. It never merges. Run it once, or in watch mode until each pull request is ready or needs a person. |
-| Optimize | `ace-optimize-factory` | Runs a retro on a session, fixes one named misbehaviour, or checks the agents file. |
-| Optimize | `ace-skill-best-practices` | Creates and edits skills. |
+| Optimize | `ace-optimize-factory` | Creates and edits skills, runs a retro on a session, fixes one named misbehaviour, or checks the agents file. |
 
 ### Supporting skills
 
 | Skill | What it does |
 |---|---|
-| `ace-mode` | The router. Picks the skills for each message, skips extra steps on straightforward tasks, and supports fast-tracking ("go with your recommendations" or "just do it"). It is the only skill the agent sees on its own; the others are hidden until it loads them, and you can still invoke any of them by name. |
-| `ace-help` | Explains how Ace works, what is active in your project, and offers a repo-tailored walkthrough (`/ace-help tour`). Ask in words or run `/ace-help`. |
+| `ace-mode` | The router. Picks the skills for each message, skips extra steps on straightforward tasks, and supports fast-tracking ("go with your recommendations" or "just do it"). It is the only skill the agent sees on its own; the others are hidden until it loads them, and you can still invoke any of them by name. It also answers questions about Ace itself, such as "what can Ace do" or "what's set up here", from the installed skills and your `ace/` folder. |
 | `ace-setup` | Guides you step by step through setting up Ace: 4 core steps (with previews before writing) ending with 3 repo-tailored starter prompts, or run optional add-ons (**Customize chat & reviews**: `standards`, `settings`; **Tickets & automation**: `tickets`, `cycle`) or `full`, one decision at a time. |
 | `ace-audit` | Audits the whole codebase per domain: security, logic, performance, architecture, health, and your custom checks. Each domain files up to three tickets by default. `/ace-audit security` runs one domain; `/ace-audit` asks which. Usually runs on a schedule. |
 | `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick, such as `/ace-garden naming src/billing`. Topics: **naming**, **comments** (tautological, stale, or excuse comments and unjustified suppressions), **tests** that cannot fail, **pass-through** wrappers, **deps** (bumps, keeping risky majors for a person), and your custom checks. It fixes one finding with behavior unchanged, or names up to three candidates when no fix is clean. Ask for a report to see findings without a change. |

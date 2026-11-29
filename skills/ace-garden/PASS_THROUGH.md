@@ -1,10 +1,6 @@
 # Pass-through
 
-Code whose only job is forwarding: a wrapper that adds nothing, or a value carried through layers that never use it.
-
-## Before scanning
-
-Read [CODEBASE_DESIGN.md](../ace-mode/shared/codebase-design/CODEBASE_DESIGN.md), for its deletion test.
+Code whose only job is forwarding: a wrapper that adds nothing, or a value carried through layers that never use it. Apply the **deletion test**: imagine deleting the wrapper; if its complexity vanishes, it is a pass-through, and if complexity reappears across callers, it earns its keep.
 
 ## Find
 

@@ -48,13 +48,13 @@ Load only the sibling file(s) needed for this run:
 | Customize chat & reviews | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Project coding rules, trust boundaries, accepted risks |
 | Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `communication`, `review.require_other_model`, `pull_requests.max_added_lines`, `write_adrs` |
 | Tickets & automation | `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | Tickets, `ace-audit`, `ace-work-ticket`, spec checks |
-| Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md` | Automated runners (CI, schedules, cloud agents) |
+| Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated runners (CI, schedules, cloud agents) |
 
 ## Constraints
 
 - Keep `AGENTS.md` and `CLAUDE.md` at the repo root, and project config in `ace/` (move any stray root `VERIFY.md` there).
-- In a monorepo, follow [contract/PACKAGES.md](../ace-mode/shared/adapters/contract/PACKAGES.md): packages with their own checks or app get `PACKAGE/ace/VERIFY.md` (and `PACKAGE/ace/CODING_STANDARDS.md` when they have package-specific rules).
+- In a monorepo, packages with their own checks or app get `PACKAGE/ace/VERIFY.md` (and `PACKAGE/ace/CODING_STANDARDS.md` when they have package-specific rules; root coding standards win on conflict).
 - Preserve existing content in files; add only what is missing or confirmed.
-- Write only files for the chosen run; leave optional files absent so defaults from [contract/](../ace-mode/shared/adapters/contract/) and [config.schema.json](config.schema.json) apply.
-- Write every required section from [contract/](../ace-mode/shared/adapters/contract/) using the headings in [templates/](templates/). For a built-in provider in [github/](../ace-mode/shared/adapters/github/), write only sections that differ from the provider. Keep providers inside the Ace skill folder.
-- Write no CI or runner config files, and ask for no tokens or secrets. Pull requests work on GitHub with no setup.
+- Write only files for the chosen run; leave optional files absent so their defaults and [config.schema.json](config.schema.json) apply.
+- Write every required section using the headings in [templates/](templates/) (and [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md) for custom trackers). For built-in GitHub Issues ([GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md)), write only sections that differ.
+- Ask for no tokens or secrets; write workflow files only when confirmed in `cycle`. Pull requests work on GitHub with no setup.

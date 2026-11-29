@@ -10,7 +10,7 @@ Turn an existing spec into **ticket(s)**. **One ticket** fills the spec ticket i
 
 To open one ticket with no spec to slice, follow only [OPEN_TICKET.md](OPEN_TICKET.md).
 
-Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` to read and update tickets, and to link sub-tickets and blockers.
+Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` (with [GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`) to read and update tickets, and to link sub-tickets and blockers.
 
 ## Constraints (always)
 
@@ -75,7 +75,7 @@ Publish exactly one ticket. If a ticket was resolved in step 1, first post its c
 
 ### Ticket state (both modes)
 
-Read `autonomy` in `ace/config.json` as [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md) says.
+Read `autonomy` in `ace/config.json` (default `medium`):
 
 - `low` or `medium`: leave every ticket in its state.
 - `high`: a person approved this plan, so each ticket an agent can build goes to ready. In single-ticket mode that is the one ticket. In multiple-ticket mode it is each sub-ticket. The parent keeps its state, so no run builds the whole plan as one ticket. Tell OPEN_TICKET.md to set each such new ticket ready. Move such an existing ticket from needs-human to ready as the "Set a ticket state" section of `ace/TICKET_TRACKER.md` says.

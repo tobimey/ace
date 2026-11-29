@@ -36,7 +36,7 @@ Rules:
 - When I say "Ace" ("What are the worst parts of Ace?", "improve the review skill"), I mean the Ace source. Read and judge `skills/`, `README.md`, and `docs/`, not how this repo is set up to use Ace.
 - Change skills in `skills/`. Never edit `.agents/skills/` or `.claude/skills/` by hand; they get overwritten when the skills are reinstalled.
 - The files in `ace/` configure this repo only. They are not Ace templates; the templates live in `skills/ace-setup/templates/`.
-- I mean the installed Ace only when I say so explicitly, e.g. "our ace setup", "the installed skills", or a path under `.agents/` or `ace/`.
+- I mean the installed Ace only when I say so explicitly, e.g. "our ace setup", "the installed skills", or a path under `.agents/` or `ace/`, or when I run `ace-optimize-factory` or ask for a retro. Then fix this repo's setup (`AGENTS.md`, `ace/`, `scripts/`, `.claude/settings.json`) and leave `skills/` as it is.
 - If the installed skills and the source disagree, the source is the truth. The installed copy is just out of date.
 - `README.md` and `docs/` describe what the skills do. When you change a skill's behavior, settings, files, or names, update the docs that describe it in the same change, and say what you updated. When the docs and a skill disagree, the skill is the truth.
 - This repo uses Ace only in part. For now there is no ticket tracker and no pull request review. Skip any skill step that reads, opens, or updates a ticket, or that reviews or comments on a pull request, and say that you skipped it. Review the local diff instead.
@@ -47,7 +47,7 @@ Every line in a skill costs context and money on each run, so a skill must not g
 
 - Before you add text, look for text to change instead: a rule that already covers the case, a step to widen, a section to merge, an example to swap.
 - Cut what the change makes redundant, outdated, or obvious to the model.
-- Prefer fewer files so agents make fewer file hops and tool turns. Move detail into a separate file only when it is large and rarely needed, not for short sections that most runs load anyway.
+- Prefer fewer sequential file hops. Keep every reference strictly one level deep from `SKILL.md` (no pass-through index files, no `shared/ -> shared/` chains). Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, (c) a shared leaf used by two or more skills, or (d) an isolated subagent payload; inline otherwise.
 - Add a new section only when none of the above works, and say why.
 - When you finish, report the word count of each changed skill before and after (`wc -w`). If a skill grew, say what you tried first and why it had to grow.
 
@@ -58,11 +58,10 @@ Every line in a skill costs context and money on each run, so a skill must not g
 - the user: somebody who uses the ace system to build software, mostly a developer ... 
 - project: a codebase / repository ...
 
+Read `ace/GLOSSARY.md` for every other term and for detail.
+
 <!-- added by ace -->
 ## Ace
 
-- Use the terms in `ace/GLOSSARY.md`.
-- To verify a change, follow `ace/VERIFY.md`.
-- To read, search, open, or update a ticket, follow `ace/TICKET_TRACKER.md`.
-- To open or comment on a pull request, follow `shared/adapters/github/PULL_REQUESTS.md` in the `ace-mode` skill.
-- Answer a question, a report, or an idea with an answer or a proposal, and leave the files as they are. Change files only when the message asks for it, such as "do it", "implement", "fix", or "add". When unsure, propose the change and ask. 
+- For every task, follow the `ace-mode` skill. When you reply without having loaded `ace-mode`, start the reply with `Ace not loaded:` and the reason.
+- Stay read-only by default: answer questions, reports, and ideas without editing files. Change files only when the user asks for a change (in words, by naming a job or skill that edits files, or by confirming a proposal).

@@ -10,7 +10,7 @@ Write an explainer for a change so a reviewer understands it before they judge i
 - Use the glossary terms.
 - Keep the hedges from the [Why](WHY.md) file intact. A reason nobody wrote down stays marked as an inference.
 - Stay under 60,000 characters, since code hosts cap the length of a comment, such as 65,536 on GitHub. For a large change, explain the changes that matter most in full and give each of the rest one line in the Code part.
-- When an adapter section is missing, put the explainer in the reply instead of posting it.
+- When GitHub pull request posting is unavailable, put the explainer in the reply instead of posting it.
 
 ## Workflow
 
@@ -23,7 +23,7 @@ Write an explainer for a change so a reviewer understands it before they judge i
 
 ## 1. Get the diff
 
-Get the diff as the "Get the diff" section of [PULL_REQUESTS.md](../ace-mode/shared/adapters/github/PULL_REQUESTS.md) says. Stop if the diff is empty and there is no untracked work.
+Get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says. Stop if the diff is empty and there is no untracked work.
 
 Read the call sites the change affects, not only the changed lines. Pick the few changes that matter most. Tests, renames, and generated code rarely are.
 
@@ -33,7 +33,7 @@ Follow [How](HOW.md) for how the changed area works and [Why](WHY.md) for why th
 
 ## 3. Write the explainer
 
-Write Markdown in the shape below. Start with the marker line exactly as shown, so a later run finds this comment. The model line follows it, as "Sign what you post" in [ADAPTERS.md](../ace-mode/shared/adapters/ADAPTERS.md) says.
+Write Markdown in the shape below. Start with the marker line exactly as shown, so a later run finds this comment, followed by the `Model:` line as [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says.
 
 ```
 <!-- ace-explain -->
@@ -81,7 +81,7 @@ Model: <model id>
 
 ## 4. Post it
 
-When the caller passed a pull request, post the explainer as the "Comment on a pull request" section of [COMMENT.md](../ace-mode/shared/adapters/github/pull-requests/COMMENT.md) says. If an earlier comment holds the marker `<!-- ace-explain -->`, edit that comment instead of posting a new one, as the same section says.
+When the caller passed a pull request, post the explainer as "Comment on a pull request" in [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says, passing `--marker ace-explain` so an earlier explainer comment is replaced.
 
 Without a pull request, the explainer is the reply.
 
