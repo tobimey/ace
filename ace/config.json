@@ -1,4 +1,5 @@
 {
   "$schema": "../.agents/skills/ace-setup/config.schema.json",
-  "ticket_tracker": "github-issues"
+  "ticket_tracker": "github-issues",
+  "write_adrs": true
 }

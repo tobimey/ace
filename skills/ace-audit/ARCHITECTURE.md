@@ -2,13 +2,13 @@
 
 ## Before scanning
 
-1. Read [ARCHITECTURE.md](../ace-mode/shared/checks/ARCHITECTURE.md).
+1. Read [ARCHITECTURE.md](../ace-mode/shared/auditors/ARCHITECTURE.md).
 2. Read the glossary in the root agents file, and `ace/GLOSSARY.md` when it exists.
 3. Find the hot spots: read the commit history of the last few months and list the files and folders that change most. Scan those first. When the changes spread with no hot spot, scan wider. For each hot spot, search tickets by its path, as `ace/TICKET_TRACKER.md` says, and note the decisions they record.
 
 ## Find
 
-What the Find section of [ARCHITECTURE.md](../ace-mode/shared/checks/ARCHITECTURE.md) lists. The cost a finding needs is the change cost: name the recent changes or the bug this shape made harder.
+What the Find section of [ARCHITECTURE.md](../ace-mode/shared/auditors/ARCHITECTURE.md) lists. The cost a finding needs is the change cost: name the recent changes or the bug this shape made harder.
 
 ## Drop
 

@@ -40,9 +40,9 @@ Run every command in the "Checks" section of each verify file from the constrain
 
 ## 3. Try the behavior
 
-Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command (installing the tool if it fails), try the behavior, and observe the result.
+Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command, try the behavior, and observe the result. If a ready command fails, ask before installing the tool locally (or fall back to an available tool below and note the install command); when nobody answers in the session, install it per the verify file.
 
-When no line matches a behavior, a line's tool cannot run here, or a step of the "Run the app" or "Check behavior" section fails because the file is wrong, such as a wrong port or start order, pick a tool as "Pick the tool" in [DEFAULTS.md](DEFAULTS.md) says. Try the behavior that way and note the way for step 5.
+When no line matches a behavior, a tool cannot run here, or "Run the app" or "Check behavior" fails because the file is wrong (wrong port or start order), pick a tool per "Pick the tool" in [DEFAULTS.md](DEFAULTS.md), try the behavior, and note it for step 5.
 
 When you try a behavior in a browser, save a screenshot of what you saw to a temp folder outside the repository, such as one from `mktemp -d`, and note its path for the report.
 

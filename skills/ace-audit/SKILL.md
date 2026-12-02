@@ -1,6 +1,6 @@
 ---
 name: ace-audit
-description: Audits the whole repository for one or more domains (security, logic, performance, architecture, health, and each custom check in ace/checks/) and files a capped number of tickets per domain, or none.
+description: Audits the whole repository for one or more domains (security, logic, performance, architecture, health, and each custom auditor in ace/auditors/) and files a capped number of tickets per domain, or none.
 disable-model-invocation: true
 ---
 
@@ -19,10 +19,10 @@ The cap is 3, unless the caller names another number.
 
 Each domain's sections set what its pass reads first, finds, drops, keeps, and files:
 
-- Security, logic, and performance: High or Critical holes, bugs, and costs. Read Find, Drop, Belongs elsewhere, and Severity directly from [SECURITY.md](../ace-mode/shared/checks/SECURITY.md), [LOGIC.md](../ace-mode/shared/checks/LOGIC.md), or [PERFORMANCE.md](../ace-mode/shared/checks/PERFORMANCE.md). Bar is Critical and High, highest first, with ties broken as its Severity section says. Ticket is the row below.
+- Security, logic, and performance: High or Critical holes, bugs, and costs. Read Find, Drop, Belongs elsewhere, and Severity directly from [SECURITY.md](../ace-mode/shared/auditors/SECURITY.md), [LOGIC.md](../ace-mode/shared/auditors/LOGIC.md), or [PERFORMANCE.md](../ace-mode/shared/auditors/PERFORMANCE.md). Bar is Critical and High, highest first, with ties broken as its Severity section says. Ticket is the row below.
 - [Architecture](ARCHITECTURE.md): shallow modules and leaking seams that make change costly.
 - [Health](HEALTH.md): coding-standards breaks later editors are likely to copy.
-- Custom: one domain for each custom check in `ace/checks/`, named after its file, such as `accessibility` for `ace/checks/ACCESSIBILITY.md`. Read that file in full with defaults from [CUSTOM.md](../ace-mode/shared/checks/CUSTOM.md).
+- Custom: one domain for each custom auditor in `ace/auditors/`, named after its file, such as `accessibility` for `ace/auditors/ACCESSIBILITY.md`. Read that file in full with defaults from [CUSTOM.md](../ace-mode/shared/auditors/CUSTOM.md).
 
 | Domain | Title starts with | Type | Who this is from |
 |---|---|---|---|
@@ -42,11 +42,11 @@ A performance Task names the docs rule in a short clause, and its Done when asks
 
 ## Pick the domains
 
-Run the domains the caller names, such as `security` or `security performance`. "Full audit" or "audit everything" names all five built-in domains and every custom check.
+Run the domains the caller names, such as `security` or `security performance`. "Full audit" or "audit everything" names all five built-in domains and every custom auditor.
 
 When the caller names none, ask which to run, and recommend all of them. With nobody to ask, run all of them.
 
-Run the picked domains in this order: security, logic, performance, architecture, health, then the custom checks by file name. A later pass skips what an earlier pass filed, so the more severe domain claims a shared root cause first.
+Run the picked domains in this order: security, logic, performance, architecture, health, then the custom auditors by file name. A later pass skips what an earlier pass filed, so the more severe domain claims a shared root cause first.
 
 ## Run each pass
 

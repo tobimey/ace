@@ -1,12 +1,12 @@
 ---
-name: ace-grill
-description: Settles what to build before any code changes. It judges a proposed change, helps pick a direction when none is set, interviews until the plan is settled, and writes the plan into a ticket.
+name: ace-plan
+description: Settles what to build before code changes: picks a direction, judges a proposal, asks only open material decisions (skipping questions when straightforward), and records the plan.
 disable-model-invocation: true
 ---
 
-# Ace grill
+# Ace plan
 
-Settle what to build: **which** direction, **whether** a proposed change is worth it, and **how** to build it. Done means the How frontier is empty, the settled plan is summarized, and it is in a ticket, a temporary plan in `ace/temporary-plans/`, or chat for `S` work. A run also ends when the user picks no direction or stops after a verdict.
+Settle **what** to build (decisions and behavior, not a code blueprint): **which** direction, **whether** a proposed change is worth it, and **how** to build it. Done means the How frontier is empty, the settled plan is summarized, and it is in a ticket, a temporary plan in `ace/temporary-plans/`, or chat for `S` work. A run also ends when the user picks no direction or stops after a verdict.
 
 ## Requires
 
@@ -14,7 +14,7 @@ Settle what to build: **which** direction, **whether** a proposed change is wort
 
 ## Constraints
 
-- Start at the first open level. No direction picked ("how can I make X better"): follow [DIRECTION.md](DIRECTION.md). A proposed change: Whether. A settled premise, such as a ready ticket or a caller that names the open decisions: How.
+- Start at the first open level. No product direction picked ("what should we build next", "where should X go"): follow [DIRECTION.md](DIRECTION.md). A proposed change: Whether. A settled premise, such as a ready ticket or a caller that names the open decisions: How.
 - Wait for the user at the end of each level.
 - Write glossary terms only at Close, as "Docs" says. Write ADRs to `ace/adrs/`. Write to tickets only through `ace-to-ticket`, which also sets their state.
 - Implementing belongs to the caller.
@@ -33,9 +33,9 @@ When the conversation names a ticket, read it and its comments per `ace/TICKET_T
 
 ## How
 
-Map material decisions as a design tree: only decisions that materially change behavior, UX, data shape, or public contracts. For low-stakes, easily reversible details, pick sensible defaults and list them in one line instead of asking.
+Map only material decisions (behavior, UX, data shape, or public contracts) as a design tree. Pick sensible defaults for low-stakes, reversible details and list them in one line; when no material decision is open (straightforward work), skip questions and go straight to Close.
 
-Work the tree in rounds. The frontier is every material decision whose prerequisites are settled. Ask the whole frontier in one round using [QUESTIONS.md](../ace-mode/QUESTIONS.md), then wait. Settled answers push the frontier outward for the next round; questions depending on an open answer wait for a later round.
+Otherwise work the tree in rounds. The frontier is every material decision whose prerequisites are settled. Ask the whole frontier in one round using [QUESTIONS.md](../ace-mode/QUESTIONS.md), then wait. Settled answers push the frontier outward; dependent questions wait for a later round.
 
 Finding facts is your job. When a frontier question needs a fact from the codebase or tools, dispatch a sub-agent and ask the user only for decisions, keeping independent frontier questions moving while it runs.
 
@@ -43,7 +43,7 @@ In the last round, include these only when relevant:
 - **Glossary**: only if you noted new terms, list them and ask whether to add them (and which are core when `ace/GLOSSARY.md` exists).
 - **Ticket**: only if a tracker is configured, no ticket is known, and the work is `L`/`XL`, multi-window, or waiting, ask whether to link or open a ticket.
 
-How is done when no material decision remains open (including zero rounds when defaults cover everything). On a fast-track request ("just build it", "go with your recommendations"), take your recommended answers for any open decisions, list them in one line, and go straight to Close.
+How is done when no material decision remains open. On a fast-track request ("just build it", "go with your recommendations"), take your recommended answers for any open decisions, list them in one line, and go straight to Close.
 
 ## Close
 

@@ -12,7 +12,7 @@ The agentic software factory in one install, for Claude Code, Cursor, Codex, Ant
 
 </div>
 
-Stop stitching together ten disconnected skill repos. Ace brings the sharpest workflows from popular agent skill systems into one repeatable software factory: plan, build, verify, cross-model review, babysit PRs to green, and audit on a schedule. **Humans always merge.**
+Stop stitching together ten disconnected skill repos. Ace brings the sharpest workflows from popular agent skill systems into one repeatable software factory: plan, build, verify, cross-model review, babysit PRs to green, and repo audits. **Humans always merge.**
 
 ## Why Ace
 
@@ -20,7 +20,7 @@ Writing code is no longer the bottleneck. Reviewing, verifying, and getting pull
 
 - 🧭 **One router, plain English.** Say what you want in chat, and `ace-mode` runs the right skills in the right order. No skill names to memorize.
 - 🚦 **Merge Danger on every PR.** Every pull request gets a **Door** (`one-way` or `two-way`) and **Blast Radius** (`module`, `feature`, or `product`) rating so reviewers spot risk in two seconds.
-- 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality, pushes fixes your `autonomy` setting allows, runs your checks, and reverts any fix that breaks them.
+- 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality. In chat it offers safe fixes locally; in CI (or when asked) it pushes fixes your `autonomy.review_fixes` setting allows, runs your checks, and reverts any fix that breaks them.
 - 🤖 **PR babysitting to green.** Fixes failing CI, retries flaky checks once, resolves merge conflicts, and replies to bot and human comments until a person is ready to merge.
 - 🏭 **Chat today, factory tomorrow.** Start interactively with zero config. Add tickets and copy-paste [runner recipes](docs/RECIPES.md) for GitHub Actions, cloud agents, or local CLIs whenever you are ready to automate.
 
@@ -91,9 +91,9 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
    npx skills add tobimey/ace
    ```
 
-2. **Commit** what it installed: `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`. Every teammate and CI run then shares the same Ace version with no extra install step. To update later, run the install command again and commit.
+2. **Commit** what it installed: `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`. Every teammate, CI run, cloud agent, and fresh container then shares the same Ace version with no extra install step. To update later, run the install command again and commit.
 
-3. **Run `/ace-setup`** in your coding agent. It walks you through 4 quick steps (project overview and glossary in `AGENTS.md` / `CLAUDE.md`, verification checks in `ace/VERIFY.md`, testing those checks, and turning Ace on), previewing every file before writing it. It keeps the coding standards docs you already have, offers to delete your own skills that duplicate an Ace skill, and ends with 3 tailored prompts for your repo.
+3. **Run `/ace-setup`** in your coding agent. It walks you through 4 quick steps (project overview and glossary in `AGENTS.md` / `CLAUDE.md`, verification checks in `ace/VERIFY.md`, turning Ace on, and optionally testing those checks), previewing every file before writing it (or say `"use all defaults"` to fast-track). It keeps the coding standards docs you already have, offers to delete your own skills that duplicate an Ace skill, and ends with 3 tailored prompts for your repo.
 
    <details>
    <summary>Skip setup and paste one line instead</summary>
@@ -113,7 +113,7 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
 
 Core setup writes `ace/VERIFY.md` and gives you interactive planning, building, fixing, verification, and local or PR reviews right away. When you want more, add optional modules in two groups:
 
-- **Customize chat & reviews** (`/ace-setup standards`, `/ace-setup settings`): edit your project rules (`CODING_STANDARDS.md`, optional `checks/`) and preferences (`config.json`). See [Configuration & project files](docs/CONFIGURATION.md) for the files you edit, monorepo support, and the agent-managed state Ace maintains for you (`PRODUCT.md`, `GLOSSARY.md`, `adrs/`, `temporary-plans/`).
+- **Customize chat & reviews** (`/ace-setup standards`, `/ace-setup settings`): edit your project rules (`CODING_STANDARDS.md`, optional `auditors/`) and preferences (`config.json`). See [Configuration & project files](docs/CONFIGURATION.md) for the files you edit, monorepo support, and the agent-managed state Ace maintains for you (`PRODUCT.md`, `GLOSSARY.md`, `adrs/`, `temporary-plans/`).
 - **Tickets & automation** (`/ace-setup tickets`, `/ace-setup cycle`): connect GitHub Issues or another tracker (`TICKET_TRACKER.md`), record automated triggers (`CYCLE.md`), and pick a setup from [Runner recipes](docs/RECIPES.md) (GitHub Actions, cloud agents, or local CLI). See [Tickets & automation](docs/AUTOMATION.md).
 - **[Workflows & skills](docs/SKILLS.md):** The five workflows, direct commands, pace shortcuts, and the full skill reference under the hood.
 
@@ -124,7 +124,8 @@ Or run `/ace-setup full` to configure everything in one guided pass.
 - **Models.** Use a model that scores above 40 on the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/models#intelligence). Ace skills call each other across steps, and weaker models skip steps.
 - **Harnesses.** Claude Code, Cursor, Codex, Antigravity, and OpenCode (V2; V1 ignores `disable-model-invocation` and exposes every skill to the model). The skills are plain Markdown in the Agent Skills format, so others may work, untested.
 - **GitHub only.** Pull requests work on GitHub only, through a logged-in `gh` CLI; Ace handles no tokens. Without GitHub, review, verify, and explain still work on your local diff. Tickets can live in GitHub Issues or another tracker, such as Linear or Jira.
-- **Runner-agnostic automation.** Ace runs in any runner you prefer. Copy-paste [runner recipes](docs/RECIPES.md) cover GitHub Actions, cloud agent UIs (such as Cursor Cloud Agents, Codex Cloud, and Claude Code Web), and local CLI loops.
+- **Runs anywhere.** Your laptop, a $5 VPS, a Docker container that starts fresh every time, GitHub Actions, or a cloud agent (such as Cursor Cloud Agents, Codex Cloud, or Claude Code Web). Ace keeps its state in your repo, your ticket tracker, and your pull requests, so a fresh clone with the committed skills is all it needs. It works in shallow and detached CI checkouts, and when a cloud agent picks its own branch or opens its own pull requests, Ace follows it. For a runner with quirks, such as a fixed prompt or a restricted token, write them once in `ace/CYCLE.md`. Copy-paste [runner recipes](docs/RECIPES.md) cover GitHub Actions, cloud agent UIs, and local CLI loops.
+- **Tools.** `git` and `bash`. For pull requests and GitHub Issues, also `gh` (logged in) and `jq`. Headless runs need permission to run shell commands, since nobody is there to approve them.
 
 > [!TIP]
 > Review with a different model than the one that implemented the change. A model tends to miss the mistakes it made. Set `review.require_other_model` in `ace/config.json` to make it a rule.
@@ -134,12 +135,13 @@ Or run `/ace-setup full` to configure everything in one guided pass.
 - **Review with other models**, from other providers when the harness can reach them.
 - **Evals** that run skills on fixed tasks, so a skill change shows what it fixed and broke.
 - **Many repos** sharing one company config through `"extends"` in `ace/config.json`.
+- **An Ace CLI** for the steps that have exactly one correct result, such as pull request state, settings, and setup checks, so skills hold only the steps that need judgment.
 
 ## Credits
 
 Ace builds on ideas and skills from these projects:
 
-- [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock (MIT). The retro in `ace-optimize-factory` is adapted from his `retro` skill, `ace-diagnose` from his `diagnosing-bugs` skill, the deep-module vocabulary in `ace-mode` from his `codebase-design` skill, the architecture domain of `ace-audit` follows his `improve-codebase-architecture` survey, and `ace-grill` and `ace-to-ticket` follow his grilling and ticket-slicing workflows.
+- [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock (MIT). The retro in `ace-optimize-factory` is adapted from his `retro` skill, `ace-diagnose` from his `diagnosing-bugs` skill, the deep-module vocabulary in `ace-mode` from his `codebase-design` skill, the architecture domain of `ace-audit` follows his `improve-codebase-architecture` survey, and `ace-plan` and `ace-to-ticket` follow his grilling and ticket-slicing workflows.
 - [pstack](https://cursor.com/marketplace/cursor/pstack) by Lauren Tan (MIT, [mirror](https://github.com/backnotprop/pstack)). `ace-mode` and the playbook-style skills take after its approach. `ace-explain` is adapted from its `how`, `why`, and `teach` skills.
 - [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524) by Geoffrey Litt. The explainer in `ace-explain` follows its idea of explaining a change with background, intuition, a code walkthrough, and a quiz.
 

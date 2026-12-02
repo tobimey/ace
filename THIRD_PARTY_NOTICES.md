@@ -10,9 +10,9 @@ Ace skills adapted from it:
 
 - the retro in `ace-optimize-factory` from `retro`
 - `ace-diagnose` from `diagnosing-bugs`
-- the deep-module principles in `ace-mode/shared/checks/ARCHITECTURE.md` and `ace-audit/ARCHITECTURE.md` from `codebase-design`
+- the deep-module principles in `ace-mode/shared/auditors/ARCHITECTURE.md` and `ace-audit/ARCHITECTURE.md` from `codebase-design`
 - the architecture domain of `ace-audit` from `improve-codebase-architecture`
-- `ace-grill` from `grilling`
+- `ace-plan` from `grilling`
 - `ace-to-ticket` from `to-tickets`
 
 ```

@@ -36,13 +36,13 @@ Every ticket and pull request Ace opens also gets the permanent label `ace-creat
 
 ## Running Ace with no person
 
-Ace works with any runner: GitHub Actions, cloud agent UIs (such as Cursor Cloud Agents, Codex Cloud, or Claude Code Web), or local CLI loops. See [Runner recipes](RECIPES.md) for copy-paste setups, or run `/ace-setup cycle` to record triggers in `ace/CYCLE.md` and optionally scaffold GitHub Actions workflows.
+Ace works with any runner: GitHub Actions, cloud agent UIs (such as Cursor Cloud Agents, Codex Cloud, or Claude Code Web), local CLI loops, a VPS, or a container that starts fresh each run. It needs only a clone with the committed skills, `git`, `bash`, `gh` (logged in), `jq`, a git identity for commits, and permission to run shell commands without a person approving each one. When a cloud agent sets its own branch or opens its own pull requests, Ace follows it. See [Runner recipes](RECIPES.md) for copy-paste setups, or run `/ace-setup cycle` to record triggers in `ace/CYCLE.md` and optionally scaffold GitHub Actions workflows.
 
 Common runner prompts:
 
-- **PR review:** `Review pull request #12 and comment on it.` For review stages, such as one per label, name the checks: `Review pull request #12 with the spec check and comment on it.` Each set of checks keeps its own comment.
+- **PR review:** `Review pull request #12 and comment on it.` For review stages, such as one per label, name the auditors: `Review pull request #12 with the spec auditor and comment on it.` Each set of auditors keeps its own comment.
 - **Ticket worker:** `Run ace-work-ticket.` (or `Run ace-work-ticket. Open the pull request as a draft.`). Run at most one ticket worker at a time.
-- **Scheduled audit:** `Run ace-audit security.` (or another domain: `logic`, `performance`, `architecture`, `health`, or a custom check in `ace/checks/`).
+- **Scheduled audit:** `Run ace-audit security.` (or another domain: `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`).
 - **PR explainer:** Add `ace-explain` to your review step to post a walkthrough and quiz on every pull request.
 
 Leave every merge to a person. Ace stops at an open pull request.

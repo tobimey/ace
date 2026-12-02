@@ -41,7 +41,7 @@ Packages whose major version only a person bumps: frameworks, compilers, and run
 
 Rules for the Ace skills in `skills/`, on top of the skill rules in `ace-optimize-factory`.
 
-- Prefixes: `ace-audit` is the auditor job (repo-wide, one pass per domain, files tickets, changes nothing). `ace-garden` is the gardener job (one topic file per topic, one scope and one fix per run, files no ticket). `ace-review` is the review job for the current change (one check file per check). `ace-` plus a verb is a cycle or shared job. Skills without the prefix are project or vendored skills, with no Ace pipeline facts.
+- Prefixes: `ace-audit` is the auditor job (repo-wide, one pass per domain, files tickets, changes nothing). `ace-garden` is the gardener job (one topic file per topic, one scope and one fix per run, files no ticket). `ace-review` is the review job for the current change (one auditor file per auditor). `ace-` plus a verb is a cycle or shared job. Skills without the prefix are project or vendored skills, with no Ace pipeline facts.
 - An Ace skill is generic. It names no project, stack, framework, database, command, path, or trust boundary of one project. Those facts live in the project's `ace/` files, and shared defaults and contracts live under `skills/ace-mode/shared/` (or `skills/ace-verify/DEFAULTS.md` for verification).
 - The body works for any caller (slash command, UI, parent skill, route) and on any machine. A job skill takes its input from the caller: a pull request, a diff, a base ref, or a ticket.
 - Name a document by its role (coding standards, glossary) or its `ace/` path. Name another path only when that path is the work.

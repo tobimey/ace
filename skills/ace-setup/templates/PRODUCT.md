@@ -1,6 +1,6 @@
 # Product
 
-Who this project is for and where it is going. `ace-grill` reads it before it offers directions, and updates it after each pick. Change it freely.
+Who this project is for and where it is going. `ace-plan` reads it before it offers directions, and updates it after each pick. Change it freely.
 
 ## Users
 

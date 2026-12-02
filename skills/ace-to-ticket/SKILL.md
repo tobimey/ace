@@ -25,9 +25,9 @@ Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket wi
 
 If the user passed a ticket number or URL, or the conversation already names one, read it with its comments and treat it as the **spec ticket** (single-ticket target or parent for children).
 
-If none is present and the conversation holds a settled plan, such as one from `ace-grill`, use that plan as the spec. It gets its ticket at publish.
+If none is present and the conversation holds a settled plan, such as one from `ace-plan`, use that plan as the spec. It gets its ticket at publish.
 
-Otherwise **stop and ask** for the ticket number or URL. Wait for it before you draft or create anything. If they confirm there is no ticket, suggest `ace-grill`. It settles a plan and runs this skill on it.
+Otherwise **stop and ask** for the ticket number or URL. Wait for it before you draft or create anything. If they confirm there is no ticket, suggest `ace-plan`. It settles a plan and runs this skill on it.
 
 Work from that ticket or plan plus whatever is already in the conversation. Use the project's domain glossary vocabulary.
 
@@ -75,10 +75,10 @@ Publish exactly one ticket. If a ticket was resolved in step 1, first post its c
 
 ### Ticket state (both modes)
 
-Read `autonomy` in `ace/config.json` (default `medium`):
+Read `autonomy.ready_approved_tickets` in `ace/config.json` (default `false`):
 
-- `low` or `medium`: leave every ticket in its state.
-- `high`: a person approved this plan, so each ticket an agent can build goes to ready. In single-ticket mode that is the one ticket. In multiple-ticket mode it is each sub-ticket. The parent keeps its state, so no run builds the whole plan as one ticket. Tell OPEN_TICKET.md to set each such new ticket ready. Move such an existing ticket from needs-human to ready as the "Set a ticket state" section of `ace/TICKET_TRACKER.md` says.
+- `false`: leave every ticket in its state.
+- `true`: a person approved this plan, so each ticket an agent can build goes to ready. In single-ticket mode that is the one ticket. In multiple-ticket mode it is each sub-ticket. The parent keeps its state, so no run builds the whole plan as one ticket. Tell OPEN_TICKET.md to set each such new ticket ready. Move such an existing ticket from needs-human to ready as the "Set a ticket state" section of `ace/TICKET_TRACKER.md` says.
 
 Name each ticket's state when you hand back the tickets.
 

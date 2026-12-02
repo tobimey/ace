@@ -7,6 +7,6 @@ The project's terms, in two tiers: a core that every session loads, and a full g
 
 Until the full glossary exists, the core holds every term. Create it once the core passes about 25 terms, or once one word means different things in different parts of the project.
 
-`ace-grill` adds terms, and `ace-explain` proposes them. With a full glossary, a new term goes there, and into the core only when the user agrees it is core. A change to a core term changes both in the same edit.
+`ace-plan` adds terms, and `ace-explain` proposes them. With a full glossary, a new term goes there, and into the core only when the user agrees it is core. A change to a core term changes both in the same edit.
 
-**Default.** No terms. `ace-grill` adds the Glossary section to the root agents file with the first term it settles. With no root agents file, it lists the terms in its summary instead.
+**Default.** No terms. `ace-plan` adds the Glossary section to the root agents file with the first term it settles. With no root agents file, it lists the terms in its summary instead.

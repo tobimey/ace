@@ -1,8 +1,8 @@
 # Tickets module (`tickets`)
 
-Connects Ace to the project's ticket tracker, one decision per turn. Path A (GitHub Issues) has 4 steps, path B (another tracker) has 2.
+Connects Ace to the project's ticket tracker in two steps (plus one follow-up only when picking a GitHub Project).
 
-## Step 1 · 🎫 Choose your ticket tracker
+## Step 1 of 2 · 🎫 Choose your ticket tracker
 
 Inspect the git remote silently so you know whether the repo is on GitHub.
 
@@ -12,27 +12,19 @@ Inspect the git remote silently so you know whether the repo is on GitHub.
 
 ## Path A: GitHub Issues
 
-### Step 2 of 4 · 🏷️ Enable GitHub Issues & labels
+### Step 2 of 2 · 🏷️ GitHub Issues setup
 
-- **Why:** Ace uses four labels (`ace-created`, `ace:needs-human`, `ace:ready`, `ace:working`) to show who opened a ticket and whose turn it is.
-- **What will happen:** Set `ticket_tracker: "github-issues"` in `ace/config.json` · Create the 4 Ace labels in this repository via `gh label create`
-- **Question:** Set up GitHub Issues and create the labels? **A)** Yes, apply and continue to Step 3 · **B)** Skip creating labels (only update `ace/config.json`)
-- **Recommend:** **A)** The labels let you filter Ace tickets and mark which ones are ready to work.
-- **On confirm:** create `ace/config.json` from [templates/config.json](templates/config.json) (setting `<SCHEMA>` as [SETTINGS.md](SETTINGS.md) says) if missing, set `"ticket_tracker": "github-issues"`, and run `gh label create ace-created`, `gh label create ace:needs-human`, `gh label create ace:ready`, and `gh label create ace:working` (unless skipped).
+Ask all 3 questions together in one step card (numbered `1` to `3` per [QUESTIONS.md](../ace-mode/QUESTIONS.md)).
 
-### Step 3 of 4 · 👤 Default ticket assignee
-
-- **Why:** Decides whether new Ace tickets stay unassigned or automatically assign to a default person.
-- **Question:** Should new tickets get a default assignee? **A)** No, leave new tickets unassigned (recommended) · **B)** Yes, assign to `<gh api user --jq .login>` (or another username)
-- **Recommend:** **A)** Unassigned tickets stay clean for team triage.
-- **On B:** write `ace/TICKET_TRACKER.md` with a `Defaults` section naming the assignee.
-
-### Step 4 of 4 · 📊 GitHub Project Priority & Size fields
-
-- **Why:** Optionally adds new Ace tickets to a GitHub Project and sets Priority and Size fields automatically.
-- **Question:** Connect a GitHub Project with Priority and Size fields? **A)** No, skip this (recommended) · **B)** Yes, pick a GitHub Project
-- **Recommend:** **A)** Tickets work fine without a GitHub Project; you can add it later.
-- **On B:** run `gh project list --owner OWNER`, ask which project in one follow-up turn, look up `<ORG>`, `<PRIORITY_FIELD_ID>`, and `<SIZE_FIELD_ID>` using the lookup command in [templates/GITHUB_PROJECT_FIELDS.md](templates/GITHUB_PROJECT_FIELDS.md) (omitting missing fields), preview, and append that template section to `ace/TICKET_TRACKER.md` (creating it if missing).
+- **Why:** Enables `ticket_tracker: "github-issues"` in `ace/config.json` and sets up labels, optional assignee, and optional GitHub Project fields.
+- **Questions:**
+  1. **Labels**: Create the 4 Ace labels (`ace-created`, `ace:needs-human`, `ace:ready`, `ace:working`) via `gh label create`? **A)** Yes, enable and create labels · **B)** Skip creating labels (only update `ace/config.json`). Recommend **A**.
+  2. **Default assignee**: Assign new tickets automatically? **A)** Leave unassigned · **B)** Assign to `<gh api user --jq .login>` (or another username). Recommend **A**.
+  3. **GitHub Project**: Connect a GitHub Project for Priority and Size fields? **A)** Skip for now · **B)** Pick a GitHub Project. Recommend **A**.
+- **On confirm:**
+  - Create `ace/config.json` from [templates/config.json](templates/config.json) (setting `<SCHEMA>` per [SETTINGS.md](SETTINGS.md)) if missing, set `"ticket_tracker": "github-issues"`, and run `gh label create` for the 4 labels unless skipped.
+  - On 2B, write `ace/TICKET_TRACKER.md` with a `Defaults` section naming the assignee.
+  - On 3B, run `gh project list --owner OWNER`, ask which project in one follow-up turn, look up `<ORG>`, `<PRIORITY_FIELD_ID>`, and `<SIZE_FIELD_ID>` using the lookup command in [templates/GITHUB_PROJECT_FIELDS.md](templates/GITHUB_PROJECT_FIELDS.md) (omitting missing fields), preview, and append that template section to `ace/TICKET_TRACKER.md` (creating it if missing).
 
 ## Path B: Another tracker
 

@@ -1,6 +1,6 @@
 # Direction
 
-The Which level of `ace-grill`: help the user pick the one direction to take the project, or one part of it, next. Done means the user picked one direction or chose none, the directions they did not pick are parked, and the user said whether to plan the pick now.
+The Which level of `ace-plan`: help the user pick the one direction to take the project, or one part of it, next. Done means the user picked one direction or chose none, the directions they did not pick are parked, and the user said whether to plan the pick now.
 
 ## Scope
 
@@ -77,11 +77,11 @@ For each direction the user neither picked nor dropped, search the tickets for o
 - Title: the direction's name.
 - Type: `Feature`, or `Chore` when nobody using the product would notice the change.
 - Priority `Low`. Size as step 3 rated it. Risk as that file defines it.
-- Who this is from: Grill.
-- Goal: the direction's What. Task: its Why, its Rules out, and one line that says it was parked when the user picked another direction, and is planned with `ace-grill` before anyone builds it.
+- Who this is from: Plan.
+- Goal: the direction's What. Task: its Why, its Rules out, and one line that says it was parked when the user picked another direction, and is planned with `ace-plan` before anyone builds it.
 - Done when: `- [ ] A person picked this direction, and its plan is settled in tickets.`
 
-Leave each ticket in needs-human, whatever `autonomy` says. Nobody has planned it.
+Leave each ticket in needs-human, whatever `autonomy.ready_approved_tickets` says. Nobody has planned it.
 
 With no ticket tracker, write one line per parked direction in the reply instead: its name, What, and Size.
 
@@ -100,4 +100,4 @@ Parked: <ticket URLs, one line per direction, or "none">
 Recorded: ace/PRODUCT.md <created | updated | unchanged>
 ```
 
-Now: go on with How in `ace-grill`, with the pick as the plan. Its premise is settled. Stop: stop, and say that `Plan <name>` picks it up later.
+Now: go on with How in `ace-plan`, with the pick as the plan. Its premise is settled. Stop: stop, and say that `Plan <name>` picks it up later.

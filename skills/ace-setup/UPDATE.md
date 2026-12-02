@@ -34,7 +34,7 @@ On confirm:
 
 1. For each missing section in an existing `ace/` file, copy it from its template in [templates/](templates/) (or the matching module guide when the template omits it) and fill placeholders. For a non-GitHub ticket tracker, write the missing section using that tracker's tool as [TICKETS.md](TICKETS.md) says.
 2. Update `ace/config.json` per "Schema update", add missing Glossary lines, add or replace an older `## Ace` block in the root agents file, delete confirmed duplicate skills, and write the standards pointer, each per [CORE.md](CORE.md).
-3. If any verify file gained a new section, run Step 3 (**Test your checks**) from [CORE.md](CORE.md) for that file before finishing.
+3. If any verify file gained a new section, run Step 4 (**Test your checks**) from [CORE.md](CORE.md) for that file before finishing.
 
 End with a compact recap:
 
@@ -49,7 +49,7 @@ End with a compact recap:
 
 For an existing `ace/config.json`, ask no settings questions:
 
-1. Keep every value whose key is still in [config.schema.json](config.schema.json).
+1. Keep every value whose key is still in [config.schema.json](config.schema.json). Migrate a legacy string `autonomy` (`low` → `review_fixes: "none"`, `medium` → `review_fixes: "obvious"`, `high` → `review_fixes: "reasonable"` plus `ready_approved_tickets: true` and `close_rejected_tickets: true`, keeping booleans `false` for `low`/`medium`).
 2. Remove keys no longer listed in the schema and note each removed key in the summary.
 3. Add `"ticket_tracker": "github-issues"` if missing and the project uses GitHub Issues.
 4. Leave all other missing settings absent so their defaults apply.

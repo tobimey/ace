@@ -4,7 +4,7 @@ Used when `ace/VERIFY.md` (or a section in it) is missing, or when picking a beh
 
 | Section | What it holds | Default |
 |---|---|---|
-| Checks | Commands that must pass: lint, typecheck, tests, build | Commands the CI workflow runs, plus any lint, typecheck, test, or build script in `package.json`, `Makefile`, or build config that CI skips. In a workspace, run only touched packages with CI's filter. When none exist, report no checks. |
+| Checks | Commands that must pass: install, lint, typecheck, tests, build | The install and check commands the CI workflow runs, plus any lint, typecheck, test, or build script in `package.json`, `Makefile`, or build config that CI skips. In a workspace, run only touched packages with CI's filter. When none exist, report no checks. |
 | Run the app | How to start the app, or `None.` | The dev or start script, port, and setup from the README. `None.` for a library or CLI. |
 | Check behavior | How to try each kind of change: tool, ready command, entry point, what to check | None. Pick a tool below. |
 

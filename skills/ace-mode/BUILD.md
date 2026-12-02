@@ -2,7 +2,7 @@
 
 The playbooks that change code.
 
-For a small, clear `S` fix or edit (one to a few files, obvious cause and shape), edit directly, check against `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and finish, skipping `ace-diagnose`, `ace-implement`, and [STANDARDS.md](shared/checks/STANDARDS.md). A bug fix still starts with a failing regression test, as Fix step 2 says.
+For a small, clear `S` fix or edit (one to a few files, obvious cause and shape), edit directly, check against `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and finish, skipping `ace-diagnose`, `ace-implement`, and [STANDARDS.md](shared/auditors/STANDARDS.md). A bug fix still starts with a failing regression test, as Fix step 2 says.
 
 ## Perf
 
@@ -32,7 +32,7 @@ For a small, clear `S` fix or edit (one to a few files, obvious cause and shape)
 ## Build
 
 1. When the message names a ticket, read it with its comments per `ace/TICKET_TRACKER.md`. When it names a file in `ace/temporary-plans/`, read it as the plan.
-2. Run `ace-grill` only on open material decisions (behavior, UX, data shape, or public contracts); for low-stakes reversible details, state defaults in one line and proceed. Keep a named ticket as one ticket.
+2. Run `ace-plan` only on open material decisions (behavior, UX, data shape, or public contracts); for low-stakes reversible details, state defaults in one line and proceed. Keep a named ticket as one ticket.
 3. `ace-implement`.
 4. Finish the change.
 
