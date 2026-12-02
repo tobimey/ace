@@ -82,7 +82,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 
 - Set `disable-model-invocation: true` for a skill that runs only when named or loaded by another skill. Omit it for a skill that must load on its own.
 - With that field, add `agents/openai.yaml` next to `SKILL.md` with `policy:` / `allow_implicit_invocation: false`, so Codex keeps it manual. Remove the file when the field goes.
-- Link a skill that has the field by relative path, such as `[ace-explain](../ace-explain/SKILL.md)`. The agent cannot load it by name.
+- Link a skill that has the field by relative path, such as `[ace-open-pr](../ace-open-pr/SKILL.md)`. The agent cannot load it by name.
 - Omit `user-invocable`. `disable-model-invocation` covers Claude Code, Cursor, Antigravity, and OpenCode; `agents/openai.yaml` covers Codex.
 
 ### Body

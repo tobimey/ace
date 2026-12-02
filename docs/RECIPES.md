@@ -59,12 +59,12 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # Swap this command for your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Review pull request #${PR_NUMBER} and comment on it."
+          claude -p --dangerously-skip-permissions "Run ace-review on pull request #${PR_NUMBER} and comment on it."
 ```
 
 > [!TIP]
 > To also post a PR explainer with a walkthrough and quiz, change the prompt to:
-> `Review pull request #${PR_NUMBER} and comment on it. Then post a pull request explainer.`
+> `Run ace-review on pull request #${PR_NUMBER} and comment on it. Then run ace-explain to post a pull request explainer.`
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
 
@@ -158,7 +158,7 @@ If you use a hosted agent hooked directly into GitHub (such as Cursor Cloud Agen
 
 | Job | Trigger | Prompt to paste | Notes |
 |---|---|---|---|
-| **PR review** | PR opened or marked ready (same-repo PRs) | `Review the pull request this run was started for and comment on it.` | Run once per PR so review and babysit stay out of a loop. Use a different model than the author model. |
+| **PR review** | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for and comment on it.` | Run once per PR so review and babysit stay out of a loop. Use a different model than the author model. |
 | **PR babysit** | PR CI failed or review comment posted | `Run ace-babysit-pr on the pull request this run was started for.` | Fixes CI, merges conflicts, answers comments, and stops when a person must decide. |
 | **Ticket worker** | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Limit concurrency to 1 run at a time. Add `Open the pull request as a draft.` if you prefer drafts. |
 | **Scheduled audit** | Weekly schedule | `Run ace-audit security.` | Swap `security` for `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`. |
@@ -173,10 +173,10 @@ Run any Ace job straight from your terminal or a local cron / launchd job:
 
 ```sh
 # Babysit the current branch's PR until checks are green or a person is needed
-claude -p "Watch PR #12 until it is green"
+claude -p "Run ace-babysit-pr on PR #12 in watch mode."
 
 # Review a PR on a different model than the one that built it
-codex exec "Review pull request #12 and comment on it."
+codex exec "Run ace-review on pull request #12 and comment on it."
 
 # Work the next ready ticket locally
 claude -p "Run ace-work-ticket."

@@ -2,13 +2,13 @@
 
 [Back to README](../README.md)
 
-In daily use, you do not need to memorize skill names. Say what you want in plain words, and `ace-mode` routes your message through the right skills in order.
+Ace splits its 15 skills into **6 auto-discovered safe local workflows** (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) that work in plain English or `/ace-*` and survive context compaction, plus **9 explicit-only skills** (`disable-model-invocation: true`) that run only when you invoke them.
 
 ## Five workflows
 
 ```mermaid
 flowchart LR
-    P["1 · Plan"] --> I["2 · Build & fix"]
+    P["1 · Plan"] --> I["2 · Implement & fix"]
     I --> R["3 · Review"]
     R --> M["4 · Babysit PRs"]
     M --> O["Optimize"]
@@ -18,25 +18,27 @@ flowchart LR
 
 | Workflow | What to say | What Ace does |
 |---|---|---|
-| **Plan** | `"Plan dark mode for settings"` or `"Should we split X?"` | Ranks directions or challenges a proposal, settles material decisions with you, and writes a ticket or a temporary plan in `ace/temporary-plans/`. |
-| **Build & fix** | `"Implement this plan"`, `"Fix the login redirect loop"`, or `"Refactor billing"` | Diagnoses unclear bugs, implements test-first, runs your checks in `ace/VERIFY.md`, and opens a PR when asked. |
-| **Review** | `"Review my changes"` or `"Review PR #12"` | Checks the diff against its spec, your coding standards, code quality, and custom auditors in `ace/auditors/`. Stays read-only in interactive chat (offering to apply allowed fixes locally, never pushing to a PR unless asked); pushes allowed fixes in CI runners. |
-| **Babysit PRs** | `"Babysit PR #12"` or `"Watch PR #12 until green"` | Fixes failing CI, retries a flaky check once, resolves conflicts, and answers review comments until ready for a person to merge. |
-| **Clean up & audit** | `"Clean up naming in src/billing"` or `"/ace-audit security"` | Makes one focused cleanup with behavior unchanged, or audits a domain across the repo and files tickets. |
+| **Plan** | `"/ace-plan dark mode for settings"` or `"Should we split X?"` | Ranks directions, challenges a proposal, or prototypes options, settles material decisions with you, and writes a ticket or a temporary plan in `ace/temporary-plans/`. |
+| **Implement & fix** | `"/ace-implement this plan"`, `"Fix the login redirect loop"`, or `"Refactor billing"` | Diagnoses unclear bugs or profiles slowness (`ace-fix`), implements test-first (`ace-implement`), runs your checks in `ace/VERIFY.md`, and opens a PR when asked. |
+| **Review** | `"/ace-review"` or `"Review PR #12"` | Checks the diff against its spec, your coding standards, code auditors, and custom auditors in `ace/auditors/`. Stays read-only in interactive chat (offering to apply allowed fixes locally, never pushing to a PR unless asked); pushes allowed fixes in CI runners. |
+| **Babysit PRs** | `"/ace-babysit-pr #12"` or `"/ace-babysit-pr #12 watch"` | Fixes failing CI, retries a flaky check once, resolves conflicts, and answers review comments until ready for a person to merge. |
+| **Clean up & audit** | `"/ace-garden naming src/billing"` or `"/ace-audit security"` | Makes one focused cleanup with behavior unchanged, or audits a domain across the repo and files tickets. |
 
 **Also available:**
 
-- **Explain:** Ask `"How does X work?"`, `"Why is Y built this way?"`, or post a PR explainer with a code walkthrough and quiz.
-- **Improve the setup (Optimize):** Run a retro on a session, fix a named agent misbehaviour, check your `AGENTS.md`, or create and edit skills.
+- **Explain (`ace-explain`):** Ask `"How does X work?"`, `"Why is Y built this way?"`, or `/ace-explain` to post a PR explainer with a code walkthrough and quiz.
+- **Help & continue (`ace`):** Ask `"what can Ace do"`, `"what's set up here"`, or `"what's next"` (or `/ace`) to see where current work stands and which `/ace-*` skill to run next.
+- **Improve the setup (`/ace-optimize-factory`):** Run a retro on a session, fix a named agent misbehaviour, check your `AGENTS.md`, or create and edit skills.
 
 ## Direct commands
 
-Most tasks need no command name. Name a skill directly only in these cases:
+Safe local workflows work from plain English or `/ace-*`. Invoke explicit-only skills by name:
 
 | | Commands | When |
 |---|---|---|
-| **Setup** | `/ace-setup` | Guided 4-step core setup, `/ace-setup full` for everything, or one module: **Customize chat & reviews** (`standards`, `settings`) or **Tickets & automation** (`tickets`, `cycle`). |
-| **On request or in automation** | `/ace-work-ticket`, `/ace-audit`, `/ace-babysit-pr`, `/ace-garden` | When you want a targeted cleanup or audit, or to start a job from CI, a schedule, or a cloud agent. A runner reviews a PR with `Review pull request #12 and comment on it.` A person can say all of these in plain words too. |
+| **Setup & tuning** | `/ace-setup`, `/ace-optimize-factory` | Guided 4-step core setup, `/ace-setup full`, setup modules (`standards`, `settings`, `tickets`, `cycle`), or retros and skill/agents-file improvements. |
+| **PRs, cleanups, & automation** | `/ace-babysit-pr`, `/ace-audit`, `/ace-garden`, `/ace-work-ticket` | Babysit open PRs, run repo-wide audits, run a focused cleanup, or run unattended jobs from CI, schedules, or cloud agents (`Run ace-review on pull request #12 and comment on it.`, `Run ace-work-ticket.`, `Run ace-audit security.`). |
+| **Building blocks** | `/ace-verify`, `/ace-open-pr`, `/ace-to-ticket` | Run verification, open a PR, or slice/open tickets directly when you want one step on its own. |
 
 > [!TIP]
 > In Codex, type `$ace-setup`; in OpenCode (V2), type `@ace-setup` (or plain words like `Run ace-setup`).
@@ -45,42 +47,42 @@ Most tasks need no command name. Name a skill directly only in these cases:
 
 You can steer how fast Ace moves without changing your settings:
 
-- **Fast-track:** `"just build it"` or `"go with your recommendations"` skips optional pauses and remaining planning rounds, states assumed defaults in one line, and builds.
-- **Quick fix:** `"quick fix ..."` skips the full hypothesis and shrink loop in `ace-diagnose` when the root cause is clear.
-- **Chain to finish:** `"... and open a PR"`, `"... and review it"`, or `"fix and ship"` runs the named trailing steps in one turn without pausing to offer them.
+- **Fast-track:** `"just build it"` or `"go with your recommendations"` skips optional pauses and remaining planning rounds in `ace-plan`, states assumed defaults in one line, and hands off to `ace-implement`.
+- **Quick fix:** `"quick fix ..."` skips the full hypothesis and shrink loop in `ace-fix` (`DIAGNOSE.md`) when the root cause is clear.
+- **Chain to finish:** `"... and open a PR"`, `"... and review it"`, or `"fix and ship"` runs the named trailing steps in `ace-implement` or `ace-fix` without pausing to offer them.
 
 Verification (`ace-verify`), coding standards, and the no-merge rule always stay on.
 
 ## Under the hood
 
-Ace ships 15 skills as one set so they can load each other. `ace-mode` is the only skill exposed to the model by default; the others stay hidden until loaded or invoked by name.
+Ace ships 15 self-contained skills as one set so they can load each other. Six safe local workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) are auto-discovered by the harness; the other nine set `disable-model-invocation: true` (and `agents/openai.yaml` for Codex) so they run only when invoked or called by another skill. Shared auditors, contracts, conventions, and GitHub scripts live in `skills/ace/shared/`.
 
 <details>
-<summary>Show all 15 skills (cycle and supporting)</summary>
+<summary>Show all 15 skills (auto-discovered and explicit-only)</summary>
 
-### In the Ace cycle
+### Auto-discovered safe local workflows (6)
 
 | Stage | Skill | What it does |
 |---|---|---|
-| Plan | `ace-plan` | Settles what to build (decisions and behavior): ranks directions against your goal, or judges a proposed change, skips questions on straightforward work by picking sensible defaults, asks only open material decisions, and writes the plan into a ticket or (without a tracker, for work bigger than `S`) into `ace/temporary-plans/` for a fresh implement session. |
-| Plan | `ace-to-ticket` | Turns a plan into one ticket or several sub-tickets. |
-| Build & fix | `ace-diagnose` | Finds and proves the root cause of an unclear or intermittent bug (obvious bugs go straight to a failing regression test and fix). |
-| Build & fix | `ace-implement` | Builds the plan test-first. |
-| Build & fix | `ace-verify` | Proves it works. |
-| Build & fix | `ace-open-pr` | Opens the pull request, or proposes a split when it adds more lines than `pull_requests.max_added_lines`. |
-| Build & fix | `ace-work-ticket` | Takes the next ready ticket, builds it, and opens a pull request. It skips a ticket an open pull request covers, and rejects one that is already done or wrong, with the evidence. Asks you when you are in the session; otherwise asks on the ticket. |
-| Review | `ace-review` | Checks the change against its ticket (**spec**), your coding standards (**standards**), its code (**code**), and your custom auditors in `ace/auditors/`. In interactive chat it stays read-only unless you ask to fix (offering to apply allowed fixes on a local diff and never touching your working tree on a read-only PR review). In CI runners (or when asked to fix) it applies what `autonomy.review_fixes` allows, using a temporary worktree if run locally with a dirty tree, pushes fixes, and rates Merge Danger. |
-| Babysit PRs | `ace-babysit-pr` | Uses a temporary worktree on a dirty tree or another branch. Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review comments from people and bots. It never merges. Run it once, or in watch mode until each pull request is ready or needs a person. |
-| Optimize | `ace-optimize-factory` | Creates and edits skills, runs a retro on a session, fixes one named misbehaviour, or checks the agents file. |
+| Help & status | `ace` | Answers questions about Ace ("what can Ace do", "what's set up here"), checks where current work stands ("what's next", "continue") via `CONTINUE.md`, and hosts `skills/ace/shared/`. |
+| Plan | `ace-plan` | Settles what to build (decisions and behavior): ranks directions against your goal, judges a proposed change, prototypes quick sketches, asks only open material decisions, and writes the plan into a ticket or `ace/temporary-plans/` before handing off to `ace-implement`. |
+| Implement | `ace-implement` | Implements a settled plan, spec, ticket, or refactor test-first, runs the coding-standards auditor and `ace-verify`, and chains `ace-open-pr` or `ace-review` when asked. |
+| Fix & perf | `ace-fix` | Fixes bugs and performance issues: uses `DIAGNOSE.md` for unclear bugs, `PERF.md` for measurement and profiling, regression tests, `ace-implement`, and `ace-verify`. |
+| Review | `ace-review` | Checks the change against its ticket (**spec**), your coding standards (**standards**), its code (**code**), and your custom auditors in `ace/auditors/`. Stays read-only in interactive chat unless asked to fix; applies allowed fixes in CI runners and writes Merge Danger on PRs. |
+| Explain | `ace-explain` | Explains how code works and why. For a pull request it can post an explainer with a code walkthrough and a quiz. |
 
-### Supporting skills
+### Explicit-only skills (9)
 
 | Skill | What it does |
 |---|---|
-| `ace-mode` | The router. Picks the skills for each message, skips extra steps on straightforward tasks, and supports fast-tracking ("go with your recommendations" or "just do it"). It is the only skill the agent sees on its own; the others are hidden until it loads them, and you can still invoke any of them by name. It also answers questions about Ace itself, such as "what can Ace do" or "what's set up here", from the installed skills and your `ace/` folder. |
-| `ace-setup` | Guides you through setting up Ace: 4 core steps (with previews before writing, express defaults option, and 3 repo-tailored starter prompts), or optional add-ons (**Customize chat & reviews**: `standards`, `settings`; **Tickets & automation**: `tickets`, `cycle`) or `full`, grouping related questions into compact steps. |
-| `ace-audit` | Audits the whole codebase per domain: security, logic, performance, architecture, health, and your custom auditors. Each domain files up to three tickets by default. `/ace-audit security` runs one domain; `/ace-audit` asks which. |
-| `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick, such as `/ace-garden naming src/billing`. Topics: **naming**, **comments** (tautological, stale, or excuse comments and unjustified suppressions), **tests** that cannot fail, **pass-through** wrappers, **deps** (bumps, keeping risky majors for a person), and your custom auditors. It fixes one finding with behavior unchanged, or names up to three candidates when no fix is clean. Ask for a report to see findings without a change. |
-| `ace-explain` | Explains how code works and why. For a pull request it can post an explainer with a code walkthrough and a quiz; add it to the CI step that runs your reviews to get one on every pull request. |
+| `ace-babysit-pr` | Uses a temporary worktree on a dirty tree or another branch. Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review comments from people and bots. Never merges. |
+| `ace-audit` | Audits the whole codebase per domain (security, logic, performance, architecture, health, and custom auditors) and files up to three tickets per domain by default. |
+| `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick (`naming`, `comments`, `tests`, `pass-through`, `deps`, or a custom auditor) with behavior unchanged. |
+| `ace-work-ticket` | Takes the next ready ticket, runs `ace-implement` (or `ace-fix`) and `ace-open-pr`, skips tickets covered by an open PR, and rejects tickets that are already done or wrong with evidence. |
+| `ace-optimize-factory` | Creates and edits skills, runs a retro on a session, fixes one named misbehaviour, or checks the agents file. |
+| `ace-setup` | Guides you through setting up Ace: 4 core steps, optional add-ons (`standards`, `settings`, `tickets`, `cycle`), `full`, or updating an existing setup. |
+| `ace-verify` | Proves the current change works by running the checks in `ace/VERIFY.md` and observing changed behavior. |
+| `ace-open-pr` | Opens a GitHub pull request within `pull_requests.max_added_lines`, copying temporary plans and verify proposals into the body. |
+| `ace-to-ticket` | Turns a spec into one ticket or vertical sub-tickets, or opens a single ticket in the shared Ace shape. |
 
 </details>

@@ -6,23 +6,22 @@ disable-model-invocation: true
 
 # Audit
 
-Audit the repository for the domains the caller names, one pass per domain, and file a ticket for each finding you keep. Done means each pass ran and filed at most the cap of tickets. Zero is a complete pass. The cap is not a quota.
+Audit the repository for the domains the caller names, one pass per domain, and file a ticket for each finding you keep. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means each pass ran and filed at most the cap of tickets. Zero is a complete pass. The cap is not a quota.
 
 The cap is 3, unless the caller names another number.
 
 ## Requires
 
-- `ace-mode`
 - `ace-to-ticket`, for its [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md)
 
 ## Domains
 
 Each domain's sections set what its pass reads first, finds, drops, keeps, and files:
 
-- Security, logic, and performance: High or Critical holes, bugs, and costs. Read Find, Drop, Belongs elsewhere, and Severity directly from [SECURITY.md](../ace-mode/shared/auditors/SECURITY.md), [LOGIC.md](../ace-mode/shared/auditors/LOGIC.md), or [PERFORMANCE.md](../ace-mode/shared/auditors/PERFORMANCE.md). Bar is Critical and High, highest first, with ties broken as its Severity section says. Ticket is the row below.
+- Security, logic, and performance: High or Critical holes, bugs, and costs. Read Find, Drop, Belongs elsewhere, and Severity directly from [SECURITY.md](../ace/shared/auditors/SECURITY.md), [LOGIC.md](../ace/shared/auditors/LOGIC.md), or [PERFORMANCE.md](../ace/shared/auditors/PERFORMANCE.md). Bar is Critical and High, highest first, with ties broken as its Severity section says. Ticket is the row below.
 - [Architecture](ARCHITECTURE.md): shallow modules and leaking seams that make change costly.
 - [Health](HEALTH.md): coding-standards breaks later editors are likely to copy.
-- Custom: one domain for each custom auditor in `ace/auditors/`, named after its file, such as `accessibility` for `ace/auditors/ACCESSIBILITY.md`. Read that file in full with defaults from [CUSTOM.md](../ace-mode/shared/auditors/CUSTOM.md).
+- Custom: one domain for each custom auditor in `ace/auditors/`, named after its file, such as `accessibility` for `ace/auditors/ACCESSIBILITY.md`. Read that file in full with defaults from [CUSTOM.md](../ace/shared/auditors/CUSTOM.md).
 
 | Domain | Title starts with | Type | Who this is from |
 |---|---|---|---|
@@ -66,7 +65,7 @@ Each pass follows its domain's sections and these steps:
 2. **Drop.** Apply its Drop section.
 3. **Check existing tickets.** For each finding, search tickets by its primary file path and by the feature or glossary term it touches, since planned tickets name no paths, as `ace/TICKET_TRACKER.md` says. Read the matches. Skip a finding when a ticket already covers its root cause, code, or shape. This includes tickets an earlier pass of this run filed.
 4. **Keep at most the cap.** Drop every finding that misses its Bar section. If none remain, file nothing. If the cap or fewer remain, file those and stop looking. If more remain, keep the ones that rank highest, up to the cap. Break ties as the Bar section says.
-5. **File those.** Skip this step when step 4 kept none. Open one ticket per finding with [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md), using its Ticket section and the defaults below. A writeup in the session counts only when there is no ticket tracker, as [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md) says. Choose Size from the concrete fix and Risk from what it touches, as `OPEN_TICKET.md` defines them. Each ticket stays in needs-human for a person.
+5. **File those.** Skip this step when step 4 kept none. Open one ticket per finding with [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md), using its Ticket section and the defaults below. A writeup in the session counts only when there is no ticket tracker, as [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) says. Choose Size from the concrete fix and Risk from what it touches, as `OPEN_TICKET.md` defines them. Each ticket stays in needs-human for a person.
 
 ## Ticket defaults
 

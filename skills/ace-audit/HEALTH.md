@@ -2,7 +2,7 @@
 
 ## Before scanning
 
-Read the coding standards in full first (including Smells and every package `CODING_STANDARDS.md`, using defaults from [STANDARDS.md](../ace-mode/shared/auditors/STANDARDS.md) when missing). A package file applies only to its path.
+Read the coding standards in full first (including Smells and every package `CODING_STANDARDS.md`, using defaults from [STANDARDS.md](../ace/shared/auditors/STANDARDS.md) when missing). A package file applies only to its path.
 
 ## Find
 
