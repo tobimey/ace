@@ -16,7 +16,7 @@ Diagnose and fix a bug or performance problem. Follow [CONVENTIONS.md](../ace/sh
 
 ## Constraints
 
-- **Read-only on bare reports:** When the message only reports a symptom ("login is broken", "search is slow") without asking to fix it, find the cause (or measure it), propose the fix, and offer to apply it without editing product files.
+- **Read-only on bare reports:** When the message only reports a symptom ("login is broken", "search is slow") without asking to fix it, find the cause (or measure it), propose the fix, and offer to apply it per [QUESTIONS.md](../ace/shared/QUESTIONS.md) without editing product files.
 - **Bug vs perf:** When something both behaves wrong and is slow, fix the bug first. When it works right and is too slow, follow [PERF.md](PERF.md).
 - **Small `S` fix shortcut:** When the root cause and fix are obvious across one to a few files, write a failing regression test first (skip only with no seam, naming why), apply the fix directly, check `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and jump to Finish.
 - **Quick fix shortcut:** On `"quick fix ..."` with a clear root cause, skip [DIAGNOSE.md](DIAGNOSE.md) and go straight to Step 2.

@@ -74,7 +74,7 @@ When nobody answers in the session, or the caller explicitly asked to fix, a fin
 | `several-fixes` | finding | finding | fixed, with the fix you judge best |
 | `needs-a-person` | finding | finding | finding |
 
-With a person in the session and no explicit ask to fix, keep the review read only: edit and push nothing, list all findings in step 7, and for a local diff offer to apply the findings the table above allows. When no finding gets fixed, go to step 7.
+With a person in the session and no explicit ask to fix, keep the review read only: edit and push nothing, list all findings in step 7, and for a local diff offer to apply the findings the table above allows, asking per [QUESTIONS.md](../ace/shared/QUESTIONS.md). When no finding gets fixed, go to step 7.
 
 ### 4. Fix
 
