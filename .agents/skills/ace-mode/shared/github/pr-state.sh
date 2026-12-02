@@ -10,8 +10,8 @@
 #   ACTION   conflicts, a failing check, an unresolved review thread whose last
 #            comment is not an Ace reply, or a review or comment newer than the
 #            last answer: the head commit or the newest Ace reply, if later.
-#            The latest "<!-- ace-review -->" report of each set of checks
-#            (its "<!-- ace-review:CHECKS -->" marker) counts, whoever posted
+#            The latest "<!-- ace-review -->" report of each set of auditors
+#            (its "<!-- ace-review:AUDITORS -->" marker) counts, whoever posted
 #            it, when it holds findings and was edited after the last answer
 #   WAITING  checks still running, a required review is missing, or a person
 #            must answer an Ace reply (a thread or requested changes)
@@ -158,7 +158,7 @@ def has_findings: (.body // "") | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
     unresolved_threads: $threads, answered_threads: $answered_threads,
     reviews: $reviews, new_comments: $comments,
     untrusted_comments: $untrusted_comments,
-    review_reports: [$reports[] | { checks: review_scope, url, updated_at: .updatedAt,
+    review_reports: [$reports[] | { auditors: review_scope, url, updated_at: .updatedAt,
                                     has_findings: has_findings, new }] }'
 
 snapshot() {

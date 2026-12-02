@@ -27,4 +27,4 @@ Clean one file (or one tightly linked cluster) per run:
 1. Delete tautological and stale comments.
 2. For an excuse comment or unjustified suppression, fix the underlying hack when the fix is small and keeps behavior unchanged, then delete the comment or suppression. Otherwise leave the comment in place and report the hack as a candidate.
 3. For an encodable constraint, encode it in a name, type, or test and delete the comment.
-4. For a decision record, move it into an ADR in `ace/adrs/` (following [ADR.md](../ace-grill/ADR.md)) when `write_adrs` in `ace/config.json` is `true`, then delete the comment. Otherwise keep only the shortest note that names the trade-off.
+4. For a decision record, move it into an ADR in `ace/adrs/` (following [ADR.md](../ace-plan/ADR.md)) when `write_adrs` in `ace/config.json` is `true`, then delete the comment. Otherwise keep only the shortest note that names the trade-off.

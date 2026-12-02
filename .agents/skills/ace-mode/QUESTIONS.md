@@ -1,8 +1,8 @@
 # Questions
 
-Format for asking the user to decide in chat, used by `ace-mode` and every Ace skill.
+Format for asking the user to decide, used by `ace-mode` and every Ace skill.
 
-Ask one decision per question, numbered, with a recommendation, blank lines between parts, and no fence or heading:
+Use the harness's native question tool for multiple-choice chat decisions (keep `❓` or step emojis where supported, recommended choice first, short labels). Otherwise, and in posted tickets or PR comments, use one numbered question per decision, blank lines between parts, no fence or heading:
 
 **❓ 1 - <question title>**
 
@@ -13,4 +13,4 @@ Ask one decision per question, numbered, with a recommendation, blank lines betw
 
 ➡️ <recommended answer>
 
-Keep the body to one or two short sentences, each choice to one short bullet, and the recommendation to one sentence. Keep commands, file drafts, and long lists out of bodies: write drafts and name their paths, or show a compact list when picking. Omit choices for an open question. Define specialist terms inline.
+Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list). Omit choices for open questions. Define specialist terms inline.

@@ -1,6 +1,6 @@
 ---
 name: ace-plan
-description: Settles what to build before code changes: picks a direction, judges a proposal, asks only open material decisions (skipping questions when straightforward), and records the plan.
+description: "Settles what to build before code changes: picks a direction, judges a proposal, asks only open material decisions (skipping questions when straightforward), and records the plan."
 disable-model-invocation: true
 ---
 

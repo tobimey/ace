@@ -26,9 +26,8 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
 - Fit the change in one pull request: stay under `pull_requests.max_added_lines` in `ace/config.json` (default `1000`, `0` is off; `ace-open-pr` does the exact count). When the plan clearly needs more, or the diff nears the budget with work left, stop and propose where to cut.
 - Leave every change uncommitted. The user commits, or `ace-open-pr` does when the user asks for a pull request.
 - Look up facts in the code yourself. Ask only for decisions the plan leaves open.
-- The plan sets the tests. Give each behavior and edge case it names its own test, and test only those.
-- Test only through the public interface, so a refactor keeps tests green.
-- Check your own change against the coding standards only. Leave the spec, code, and custom checks to `ace-review`, best run by a model other than the one that wrote the change.
+- Give each planned behavior and edge case its own test. Prefer the public interface so refactors stay green. Add focused unit tests only for tricky internal logic or legacy seams.
+- Check your own change against the coding standards only. Leave the spec, code, and custom auditors to `ace-review`, best run by a model other than the one that wrote the change.
 - Past decisions in tickets, ADRs in `ace/adrs/`, docs, or comments explain the current state. When the plan contradicts one, follow the plan, and update or delete a contradicted doc or comment in the same change. Keep a contradicted ADR: set its Status to `Superseded by` and the plan or ticket that replaced it, and leave the rest of it as it is.
 
 ## Workflow
@@ -41,6 +40,6 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
    3. Clean up while the tests stay green.
 
    Skip the test when the behavior has no logic to test, such as layout, config, or wiring, or when the "Checks" section of `ace/VERIFY.md`, and of each package verify file for the touched path, has no test command. Name each skipped test in the report.
-4. Check the diff against the coding standards, as the Before scanning, Find, and Drop sections of [STANDARDS.md](../ace-mode/shared/checks/STANDARDS.md) say. Fix each finding yourself, with behavior unchanged.
+4. Check the diff against the coding standards, as the Before scanning, Find, and Drop sections of [STANDARDS.md](../ace-mode/shared/auditors/STANDARDS.md) say. Fix each finding yourself, with behavior unchanged.
 5. Follow [ace-verify](../ace-verify/SKILL.md). Fix and repeat until it passes.
 6. Give one short summary: what changed, plus any skipped tests, fixed coding-standards breaks, intentional omissions, or verify issues. Omit empty items instead of writing "none".

@@ -14,8 +14,8 @@ Done means every step of the chosen run finished, every written file has no `<PL
 
 Follow these rules on every turn of setup:
 
-1. **One step at a time**: silently inspect the project first, print the step card, wait for the user's reply, then apply the confirmed change and advance.
-2. **Use the step card**: print each step as this card. A guide's step heading gives the counter, emoji, and title, and its bullets give **Why**, a summary label with `·`-separated items, **Question** with its options, and **Recommend**. Keep that wording, and fill `<slots>` from the project. Ask its decision in the format of [QUESTIONS.md](../ace-mode/QUESTIONS.md), one decision per turn. Omit `of <Y>` while the total depends on an answer.
+1. **One step at a time**: silently inspect the project first, print the step card, wait for the user's reply, then apply the confirmed change and advance. Group related independent questions into one step card (numbered `1`, `2`, `3`, like `ace-plan`), and split turns when a later step depends on an answer or previews files.
+2. **Use the step card**: print each step's heading, **Why**, and summary label (`·`-separated items) using the guide's wording and project `<slots>`, then ask its decision(s) per [QUESTIONS.md](../ace-mode/QUESTIONS.md) (numbered when grouped; keep emojis in native question tools where supported). Omit `of <Y>` while the total depends on an answer.
 
    ```markdown
    ### <emoji> Step <X> of <Y> · <Title>
@@ -33,7 +33,7 @@ Follow these rules on every turn of setup:
    ➡️ <recommendation>
    ```
 3. **No internal jargon**: keep internal Ace terms (such as "adapter", "contract", or "provider") and internal skill paths out of chat replies. Name only the project files being created or updated.
-4. **Fast-track on request**: when the user asks to run automatically or skip confirmations, write the remaining drafts directly and show one compact final recap.
+4. **Fast-track on request**: when the user asks to use defaults, run automatically, or skip confirmations, write the remaining drafts directly and show one compact final recap.
 
 ## Pick the run
 
@@ -46,7 +46,7 @@ Load only the sibling file(s) needed for this run:
 | Group | Module | Guide | Writes | Unlocks |
 |---|---|---|---|---|
 | Customize chat & reviews | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Project coding rules, trust boundaries, accepted risks |
-| Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `communication`, `review.require_other_model`, `pull_requests.max_added_lines`, `write_adrs` |
+| Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `communication`, `review`, `pull_requests`, `write_adrs` |
 | Tickets & automation | `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | Tickets, `ace-audit`, `ace-work-ticket`, spec checks |
 | Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated runners (CI, schedules, cloud agents) |
 

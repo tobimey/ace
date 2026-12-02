@@ -1,8 +1,8 @@
-# <CHECK_NAME>
+# <AUDITOR_NAME>
 
 <WHAT_IT_COVERS>
 
-Review, audit, and garden run this file as its own check, named after the file. Keep single rules in `ace/CODING_STANDARDS.md`.
+Review, audit, and garden run this file as its own auditor, named after the file. Keep single rules in `ace/CODING_STANDARDS.md`.
 
 ## Find
 
@@ -27,7 +27,7 @@ How bad each kind of finding is.
 
 <!-- Optional sections:
 ## Before scanning   What to read first, such as a guideline or a list of screens.
-## Belongs elsewhere What another check owns, such as logic or security.
+## Belongs elsewhere What another auditor owns, such as logic or security.
 ## Bar               Which findings an audit files. Default: only Critical and High.
-## Ticket            How an audit ticket looks. Default: title starts with the check's name, type Chore.
+## Ticket            How an audit ticket looks. Default: title starts with the auditor's name, type Chore.
 Say "Every finding needs a person." anywhere in the file to keep review and garden from fixing its findings. -->

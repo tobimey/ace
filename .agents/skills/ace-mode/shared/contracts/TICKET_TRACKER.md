@@ -5,7 +5,7 @@ Defines the sections a ticket tracker provides and how ticket states work.
 | Section | What it holds | Used by |
 |---|---|---|
 | Ticket references | How a ticket is written in a commit, branch, or pull request body (`#123`, `ENG-123`) | `ace-review`, `ace-open-pr` |
-| Read a ticket | How to read a ticket with its comments | `ace-review`, `ace-grill`, `ace-to-ticket`, `ace-explain` |
+| Read a ticket | How to read a ticket with its comments | `ace-review`, `ace-plan`, `ace-to-ticket`, `ace-explain` |
 | Search tickets | How to search tickets by text | `ace-audit`, `ace-explain` |
 | Open a ticket | How to open a ticket with title, body, type, and Risk in `needs-human` marked `ace-created`, plus Priority and Size when recorded | `ace-to-ticket` (`OPEN_TICKET.md`) |
 | Update a ticket | How to change a ticket's title, body, type, Risk, and optional Priority and Size | `ace-to-ticket` |
@@ -23,7 +23,7 @@ Defines the sections a ticket tracker provides and how ticket states work.
 ## Ticket states
 
 - **needs-human**: a person must look at the ticket. Every ticket an agent opens starts here, and `ace-work-ticket` moves a ticket here when it stops for a person.
-- **ready**: an agent may work the ticket. Set by a person, or by `ace-to-ticket` at `high` autonomy for a plan a person approved.
+- **ready**: an agent may work the ticket. Set by a person, or by `ace-to-ticket` when `autonomy.ready_approved_tickets` is `true` for a plan a person approved.
 - **working**: `ace-work-ticket` claimed the ticket until a pull request merges and closes it. When no pull request is open and the claim comment is older than the 90-minute grace window (which protects an overlapping run), the next `ace-work-ticket` run moves it back to `needs-human` with a comment.
 
 Tickets outside these states are outside the agent queue. The `ace-created` mark stays for good.

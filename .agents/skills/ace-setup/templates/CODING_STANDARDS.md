@@ -31,7 +31,7 @@ Parties the project trusts. Treat calls between them as authorized.
 
 ## Tests
 
-- Test behavior through the public interface.
+- Prefer testing through the public interface.
 - A test must be able to fail. A test that only checks a mock returns what it was told to return is tautological.
 - One behavior per test. The test name says the behavior.
 
