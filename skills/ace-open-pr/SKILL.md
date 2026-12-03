@@ -6,13 +6,14 @@ disable-model-invocation: true
 
 # Open pull request
 
-Open a pull request on GitHub for the current work, per [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md). Done means the pull request exists with its ticket link, plan, and verify proposals in the body, and both URLs are handed back.
+Open a pull request on GitHub for the current work, per [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md). Done means the pull request exists with its ticket link, plan, and verify proposals in the body, and both URLs are handed back.
 
 ## Constraints
 
+- Leave every merge to a person. Ace stops at an open pull request.
 - Ship only this task's changes; ask before staging unrelated dirty or untracked files.
 - Pull request title and commit title use conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `perf:`, `test:`.
-- Pull request body: use the project's pull request template (`git ls-files | grep -iE '^(\.github/|docs/)?pull_request_template(\.md$|/)'`), picking the matching file in `PULL_REQUEST_TEMPLATE/`. Keep headings in order, fill each section, tick true checkboxes, and drop instruction comments. With no template, write `What changed` and `How it was verified`. Start it with the `Model:` line as [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says.
+- Pull request body: use the project's pull request template (`git ls-files | grep -iE '^(\.github/|docs/)?pull_request_template(\.md$|/)'`), picking the matching file in `PULL_REQUEST_TEMPLATE/`. Keep headings in order, fill each section, tick true checkboxes, and drop instruction comments. With no template, write `What changed` and `How it was verified`. Start it with the `Model:` line as [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says.
 - Describe only what the diff changes, plus:
   - **Ticket**: name the ticket it closes in the form "Ticket references" in `ace/TICKET_TRACKER.md` gives, such as `Closes #42`.
   - **Verify file proposals**: copy each proposed line with its file path from `ace-verify` that the tree lacks, noting a person adds them. Place both in the fitting template section, or add `Proposed verify file changes` at the end.

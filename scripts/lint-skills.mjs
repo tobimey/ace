@@ -4,8 +4,9 @@
 //   1. Every skills/<dir>/SKILL.md has valid frontmatter with name === <dir> and non-empty description.
 //   2. Every relative Markdown link in skills/**/*.md resolves to an existing file or directory.
 //   3. Every skill listed under "## Requires" exists under skills/<name>/SKILL.md.
-//   4. Every backticked ace-* skill referenced in skills/ace-mode/SKILL.md playbooks exists.
-//   5. Max reference depth = 1: no file under skills/ace-mode/shared/ links to another .md file under skills/ace-mode/shared/.
+//   4. Every backticked ace-* skill referenced in skills/ace/SKILL.md or skills/ace/CONTINUE.md exists.
+//   5. Max reference depth = 1: no file under skills/ace/shared/ links to another .md file under skills/ace/shared/.
+//   6. Parity between disable-model-invocation: true and agents/openai.yaml (allow_implicit_invocation: false).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,9 +70,26 @@ for (const dirName of skillDirs) {
     if (!desc) {
       errors.push(`${rel(skillFile)}: frontmatter description is empty`);
     }
+
+    // 6. Parity between disable-model-invocation: true and agents/openai.yaml
+    const isExplicitOnly = /^disable-model-invocation:\s*true\s*$/m.test(fm);
+    const openaiYaml = path.join(skillsDir, dirName, 'agents', 'openai.yaml');
+    const hasOpenaiYaml = fs.existsSync(openaiYaml);
+    if (isExplicitOnly) {
+      if (!hasOpenaiYaml) {
+        errors.push(`${rel(skillFile)}: disable-model-invocation: true requires agents/openai.yaml with allow_implicit_invocation: false`);
+      } else {
+        const yamlContent = fs.readFileSync(openaiYaml, 'utf8');
+        if (!/allow_implicit_invocation:\s*false\b/.test(yamlContent)) {
+          errors.push(`${rel(openaiYaml)}: expected allow_implicit_invocation: false`);
+        }
+      }
+    } else if (hasOpenaiYaml) {
+      errors.push(`${rel(openaiYaml)}: auto-discovered skill must omit agents/openai.yaml`);
+    }
   }
 
-  const reqMatch = content.match(/^## Requires\s*\n([\s\S]*?)(?=\n## |\n*$)/m);
+  const reqMatch = content.match(/^## Requires\s*\n([\s\S]*?)(?=\n## |(?![\s\S]))/m);
   if (reqMatch) {
     for (const line of reqMatch[1].split('\n')) {
       const m = line.match(/^\s*-\s*`(ace-[a-z0-9-]+)`/);
@@ -109,7 +127,7 @@ for (const file of mdFiles) {
         errors.push(`${rel(file)}:${idx + 1}: broken link "${rawTarget}"`);
       } else {
         // 5. Max hop depth = 1 inside shared/
-        const sharedRoot = path.join(skillsDir, 'ace-mode', 'shared') + path.sep;
+        const sharedRoot = path.join(skillsDir, 'ace', 'shared') + path.sep;
         if (
           file.startsWith(sharedRoot) &&
           resolved.startsWith(sharedRoot) &&
@@ -125,17 +143,16 @@ for (const file of mdFiles) {
   });
 }
 
-// 4. Playbook skill references in skills/ace-mode/SKILL.md
-const modeFile = path.join(skillsDir, 'ace-mode', 'SKILL.md');
-if (fs.existsSync(modeFile)) {
-  const modeContent = fs.readFileSync(modeFile, 'utf8');
-  const pbMatch = modeContent.match(/^## Playbooks\s*\n([\s\S]*)$/m);
-  if (pbMatch) {
-    const skillRefRe = /`(ace-[a-z0-9-]+)(?:\/[^`]+)?`/g;
+// 4. Skill references in skills/ace/SKILL.md and skills/ace/CONTINUE.md
+for (const aceDoc of ['SKILL.md', 'CONTINUE.md']) {
+  const aceFile = path.join(skillsDir, 'ace', aceDoc);
+  if (fs.existsSync(aceFile)) {
+    const aceContent = fs.readFileSync(aceFile, 'utf8');
+    const skillRefRe = /`\/?(ace-[a-z0-9-]+)(?:\/[^`]+)?`/g;
     let match;
-    while ((match = skillRefRe.exec(pbMatch[1])) !== null) {
+    while ((match = skillRefRe.exec(aceContent)) !== null) {
       if (!validSkills.has(match[1])) {
-        errors.push(`${rel(modeFile)}: Playbooks references unknown skill "${match[1]}"`);
+        errors.push(`${rel(aceFile)}: references unknown skill "${match[1]}"`);
       }
     }
   }

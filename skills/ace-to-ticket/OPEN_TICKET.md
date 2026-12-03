@@ -1,12 +1,12 @@
 # Open ticket
 
-Opens one ticket in the project's ticket tracker, with a body in the shared Ace shape. `ace-to-ticket`, `ace-audit`, and `ace-mode` open every ticket with this file.
+Opens one ticket in the project's ticket tracker, with a body in the shared Ace shape. `ace-to-ticket`, `ace-plan`, and `ace-audit` open every ticket with this file.
 
-Write one ticket body and open the ticket. Done means the ticket exists, its body uses the headings below in this order with no other `###` heading, and its URL is handed back. With no ticket tracker, done means the ticket is in the reply instead, as [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md) says.
+Write one ticket body and open the ticket. Done means the ticket exists, its body uses the headings below in this order with no other `###` heading, and its URL is handed back. With no ticket tracker, done means the ticket is in the reply instead, as [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) says.
 
 ## Constraints
 
-- Open the ticket only as the "Open a ticket" section of `ace/TICKET_TRACKER.md` (or [GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`), or its default, says. Read that section before you write the body.
+- Open the ticket only as the "Open a ticket" section of `ace/TICKET_TRACKER.md` (or [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`), or its default, says. Read that section before you write the body.
 - Send type, Priority, Size, and Risk to the ticket tracker as that section says, and leave Priority and Size out when it records none. Keep all four out of the body.
 - Use only the `###` headings below.
 - Omit Rules when there are none.

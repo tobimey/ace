@@ -4,7 +4,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../../skills/ace-mode/shared/github/issue-write.sh"
+script="$here/../../skills/ace/shared/github/issue-write.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

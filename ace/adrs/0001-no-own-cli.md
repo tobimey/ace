@@ -9,7 +9,7 @@ Some Ace steps have exactly one correct result: pull request state, settings wit
 
 ## Decision
 
-Ace ships only through `npx skills add`. Steps that need code stay as scripts inside the skills, such as the GitHub helpers in `skills/ace-mode/shared/github/`.
+Ace ships only through `npx skills add`. Steps that need code stay as scripts inside the skills, such as the GitHub helpers in `skills/ace/shared/github/`.
 
 ## Options
 
@@ -18,4 +18,4 @@ Ace ships only through `npx skills add`. Steps that need code stay as scripts in
 
 ## Consequences
 
-The bash scripts keep needing `bash` and `jq`. Rules that are really code stay as prose in the skills and cost context on each run. Revisit when the scripts keep growing, Windows users need Ace, or `ace-mode` grows too long. The README roadmap lists the CLI as a future idea.
+The bash scripts keep needing `bash` and `jq`. Rules that are really code stay as prose in the skills and cost context on each run. Revisit when the scripts keep growing, Windows users need Ace, or the `ace` skill grows too long. The README roadmap lists the CLI as a future idea.

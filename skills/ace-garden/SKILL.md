@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Garden
 
-Make one small cleanup for the topic the caller names, in one scope, with behavior unchanged. Done means one finding is fixed and `ace-implement` passed, or no finding has a clean fix and the report names up to three candidates.
+Make one small cleanup for the topic the caller names, in one scope, with behavior unchanged. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means one finding is fixed and `ace-implement` passed, or no finding has a clean fix and the report names up to three candidates.
 
 ## Requires
 
@@ -19,7 +19,7 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 - [Tests](TESTS.md): tests that cannot fail.
 - [Pass-through](PASS_THROUGH.md): wrappers and values that only forward.
 - [Deps](DEPS.md): outdated dependencies, bumped as one batch.
-- Custom: each auditor in `ace/auditors/`, by its name, such as `caching` for `ace/auditors/CACHING.md`. Read with defaults from [CUSTOM.md](../ace-mode/shared/auditors/CUSTOM.md); its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. An auditor that says every finding needs a person runs as a report.
+- Custom: each auditor in `ace/auditors/`, by its name, such as `caching` for `ace/auditors/CACHING.md`. Read with defaults from [CUSTOM.md](../ace/shared/auditors/CUSTOM.md); its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. An auditor that says every finding needs a person runs as a report.
 
 ## Constraints
 

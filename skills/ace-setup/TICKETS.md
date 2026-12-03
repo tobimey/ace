@@ -14,7 +14,7 @@ Inspect the git remote silently so you know whether the repo is on GitHub.
 
 ### Step 2 of 2 · 🏷️ GitHub Issues setup
 
-Ask all 3 questions together in one step card (numbered `1` to `3` per [QUESTIONS.md](../ace-mode/QUESTIONS.md)).
+Ask all 3 questions together in one step card (numbered `1` to `3` per [QUESTIONS.md](../ace/shared/QUESTIONS.md)).
 
 - **Why:** Enables `ticket_tracker: "github-issues"` in `ace/config.json` and sets up labels, optional assignee, and optional GitHub Project fields.
 - **Questions:**
@@ -28,7 +28,7 @@ Ask all 3 questions together in one step card (numbered `1` to `3` per [QUESTION
 
 ## Path B: Another tracker
 
-Inspect available MCP tools, CLIs, or APIs silently. Draft the tracker instructions following every section in [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md), using [GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md) as the model. Leave `ticket_tracker` out of `ace/config.json`.
+Inspect available MCP tools, CLIs, or APIs silently. Draft the tracker instructions following every section in [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md), using [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) as the model. Leave `ticket_tracker` out of `ace/config.json`.
 
 ### Step 2 of 2 · 🔌 Confirm `<tracker>` setup
 

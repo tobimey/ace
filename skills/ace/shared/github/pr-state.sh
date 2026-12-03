@@ -71,6 +71,8 @@ shape='
 def is_bot: (.author.__typename == "Bot") or ((.author.login // "") | test("\\[bot\\]$"));
 def trusted_author: ((.authorAssociation // "") | IN("OWNER", "MEMBER", "COLLABORATOR"))
   or ((.author.login // "") | test("^github-actions(\\[bot\\])?$"));
+# Review bots (GitHub Apps) show authorAssociation NONE; only repo admins install them, so trust their threads and reviews.
+def trusted_reviewer: trusted_author or is_bot;
 def ace: trusted_author and ((.body // "") | contains("<!-- ace-babysit"));
 def review_report: trusted_author and ((.body // "") | contains("<!-- ace-review -->"));
 # A finding left in the report starts a line with its severity emoji, as ace-review/SKILL.md formats it.
@@ -97,20 +99,20 @@ def has_findings: (.body // "") | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
         conclusion: .state, run_id: null, link: .targetUrl }
     end]) as $checks
 | ([$pr.reviewThreads.nodes[] | select(.isResolved | not)]) as $open_threads
-| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and trusted_author) |
+| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and trusted_reviewer) |
     { thread_id: .id, path, line, outdated: .isOutdated,
-      comments: [.comments.nodes[] | select(trusted_author) | { id: .databaseId, author: .author.login, body, created_at: .createdAt, url }] }]) as $threads
-| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and (trusted_author | not))] | length) as $untrusted_threads
+      comments: [.comments.nodes[] | select(trusted_reviewer) | { id: .databaseId, author: .author.login, body, created_at: .createdAt, url }] }]) as $threads
+| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and (trusted_reviewer | not))] | length) as $untrusted_threads
 | ([$open_threads[] | select((.comments.nodes | last) // {} | ace)] | length) as $answered_threads
 | ([$pr.reviews.nodes[]
     | select(.state == "CHANGES_REQUESTED" or (.body // "") != "")
     | select(.submittedAt > $since)
-    | select(trusted_author)
+    | select(trusted_reviewer)
     | { author: .author.login, state, body, submitted_at: .submittedAt, url }]) as $reviews
 | ([$pr.reviews.nodes[]
     | select(.state == "CHANGES_REQUESTED" or (.body // "") != "")
     | select(.submittedAt > $since)
-    | select(trusted_author | not)] | length) as $untrusted_reviews
+    | select(trusted_reviewer | not)] | length) as $untrusted_reviews
 | ([$pr.comments.nodes[] | select(review_report)] | group_by(review_scope)
     | map(sort_by(.updatedAt) | last | . + { new: (has_findings and .updatedAt > $since) })) as $reports
 | any($reports[]; .new) as $report_new
