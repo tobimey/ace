@@ -89,7 +89,7 @@ for (const dirName of skillDirs) {
     }
   }
 
-  const reqMatch = content.match(/^## Requires\s*\n([\s\S]*?)(?=\n## |\n*$)/m);
+  const reqMatch = content.match(/^## Requires\s*\n([\s\S]*?)(?=\n## |(?![\s\S]))/m);
   if (reqMatch) {
     for (const line of reqMatch[1].split('\n')) {
       const m = line.match(/^\s*-\s*`(ace-[a-z0-9-]+)`/);

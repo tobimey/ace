@@ -74,4 +74,18 @@ else
   echo "ok: untrusted comment body is omitted from JSON output"
 fi
 
+# A review bot (a GitHub App) shows authorAssociation NONE but its open thread still asks for action.
+jq '.data.repository.pullRequest.reviewThreads.nodes = [{id: "T1", isResolved: false, isOutdated: false, path: "src/a.ts", line: 4,
+      comments: {nodes: [{databaseId: 1, authorAssociation: "NONE", author: {__typename: "Bot", login: "coderabbitai"},
+        body: "Possible null dereference.", createdAt: "2026-11-01T11:00:00Z", updatedAt: "2026-11-01T11:00:00Z", url: "https://example.test/t"}]}}]' \
+  "$here/base.json" > "$tmp/bot.json"
+bot_out=$("$script" 7 --from-json "$tmp/bot.json" || true)
+bot_got="$(printf '%s' "$bot_out" | jq -r '.verdict + " " + (.reasons | join(","))')"
+if [ "$bot_got" = "ACTION review-threads" ]; then
+  echo "ok: a review bot's open thread asks for action"
+else
+  echo "FAIL: a review bot's open thread asks for action: got '$bot_got'"
+  failed=1
+fi
+
 exit "$failed"
