@@ -9,8 +9,8 @@ Source: https://github.com/mattpocock/skills
 Ace skills adapted from it:
 
 - the retro in `ace-optimize-factory` from `retro`
-- `ace-diagnose` from `diagnosing-bugs`
-- the deep-module principles in `ace-mode/shared/auditors/ARCHITECTURE.md` and `ace-audit/ARCHITECTURE.md` from `codebase-design`
+- the diagnosis loop in `ace-fix` (`DIAGNOSE.md`) from `diagnosing-bugs`
+- the deep-module principles in `ace/shared/auditors/ARCHITECTURE.md` and `ace-audit/ARCHITECTURE.md` from `codebase-design`
 - the architecture domain of `ace-audit` from `improve-codebase-architecture`
 - `ace-plan` from `grilling`
 - `ace-to-ticket` from `to-tickets`
@@ -45,7 +45,7 @@ Source: https://cursor.com/marketplace/cursor/pstack (mirror: https://github.com
 
 Ace skills adapted from it:
 
-- `ace-mode` from `poteto-mode`
+- `ace` from `poteto-mode`
 - `ace-explain` from `how`, `why`, and `teach`
 - the flaky-check rule and the bot-comment triage in `ace-babysit-pr` from the `babysit` playbook of `poteto-mode`
 
