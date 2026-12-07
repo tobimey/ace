@@ -28,7 +28,7 @@ Priority is `Urgent`, `High`, `Medium`, or `Low`.
 
 Size is how much work it is:
 
-- `S`: a few lines in one file
+- `S`: a small, obvious change in one to a few files
 - `M`: inside one feature, and fits one agent session
 - `L`: crosses features, or needs more than one session
 - `XL`: too big for one ticket. Split it into sub-tickets with [SKILL.md](SKILL.md)

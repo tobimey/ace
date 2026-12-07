@@ -49,7 +49,7 @@ Run the picked domains in this order: security, logic, performance, architecture
 
 ## Run each pass
 
-Run the passes one after another, so each pass sees the tickets the one before it filed. When your harness can start sub-agents, run each pass in a fresh one with this skill and the domain name, so one pass's reading stays out of the next. Otherwise run them yourself in turn.
+Run the passes one after another, so each pass sees the tickets the one before it filed. When your harness can start sub-agents, run each pass in a fresh one with this skill, the domain name, the cap, and "run this one pass yourself, start no sub-agents", so one pass's reading stays out of the next. Otherwise run them yourself in turn.
 
 Each pass follows its domain's sections and these steps:
 

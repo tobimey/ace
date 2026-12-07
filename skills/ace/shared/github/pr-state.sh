@@ -7,17 +7,17 @@
 # Exit 0: READY, MERGED, or CLOSED. 1: ACTION. 3: WAITING. 2: bad input.
 #
 # Verdict:
-#   ACTION   conflicts, a failing check, an unresolved review thread whose last
-#            comment is not an Ace reply, or a review or comment newer than the
-#            last answer: the head commit or the newest Ace reply, if later.
-#            The latest "<!-- ace-review -->" report of each set of auditors
-#            (its "<!-- ace-review:AUDITORS -->" marker) counts, whoever posted
-#            it, when it holds findings and was edited after the last answer
-#   WAITING  checks still running, a required review is missing, or a person
-#            must answer an Ace reply (a thread or requested changes)
-#   READY    nothing left for an agent; reason "draft" when a person must
-#            still mark it ready
-# An Ace reply is a comment whose body contains "<!-- ace-babysit".
+#   ACTION   conflicts, a failing check, an open review thread whose last
+#            comment is not Ace's, or an unhandled inbox item
+#   WAITING  checks running, approval missing, a person must answer Ace
+#            (thread, requested changes, open question), or merge-blocked
+#   READY    nothing left for an agent ("draft": a person marks it ready)
+# Inbox: member posts that start with "Ace" (request), requested changes with
+# a body, and the newest ace-review report per auditors with findings. An Ace
+# post ("<!-- ace-babysit", by a member or bot) handles an item by listing its
+# receipt in "<!-- ace-handled: ID@UPDATED_AT ... -->"; an edit brings it back.
+# A questions comment stays open until a member writes "Ace ..." after it.
+# Outside contributors only show up in outside_posts.
 set -euo pipefail
 
 number=""
@@ -61,29 +61,33 @@ query($owner: String!, $name: String!, $number: Int!) {
         id isResolved isOutdated path line
         comments(last: 50) { nodes { databaseId authorAssociation author { __typename login } body createdAt updatedAt url } }
       } }
-      reviews(last: 50) { nodes { authorAssociation author { __typename login } state body submittedAt url } }
-      comments(last: 100) { nodes { authorAssociation author { __typename login } body createdAt updatedAt url } }
+      reviews(last: 50) { nodes { id authorAssociation author { __typename login } state body createdAt updatedAt url } }
+      comments(last: 100) { nodes { id authorAssociation author { __typename login } body createdAt updatedAt url } }
     }
   }
 }'
 
 shape='
+def text: .body // "";
 def is_bot: (.author.__typename == "Bot") or ((.author.login // "") | test("\\[bot\\]$"));
-def trusted_author: ((.authorAssociation // "") | IN("OWNER", "MEMBER", "COLLABORATOR"))
+def member: ((.authorAssociation // "") | IN("OWNER", "MEMBER", "COLLABORATOR"))
   or ((.author.login // "") | test("^github-actions(\\[bot\\])?$"));
-# Review bots (GitHub Apps) show authorAssociation NONE; only repo admins install them, so trust their threads and reviews.
-def trusted_reviewer: trusted_author or is_bot;
-def ace: trusted_author and ((.body // "") | contains("<!-- ace-babysit"));
-def review_report: trusted_author and ((.body // "") | contains("<!-- ace-review -->"));
+# GitHub Apps (review bots, Ace itself) show authorAssociation NONE; only repo admins install them, so trust their posts.
+def trusted: member or is_bot;
+def ace: trusted and (text | contains("<!-- ace-babysit"));
+def question: trusted and (text | contains("<!-- ace-babysit-questions -->"));
+def report: text | contains("<!-- ace-review -->");
+def to_ace: text | test("^\\s*@?ace([\\s,:]|$)"; "i");
+def person: member and (is_bot | not) and (ace | not);
+def receipt: (.id // "") + "@" + (.updatedAt // "");
+def scope: (text | capture("<!-- ace-review:(?<s>[^>]*?) -->") | .s) // "";
 # A finding left in the report starts a line with its severity emoji, as ace-review/SKILL.md formats it.
-def review_scope: ((.body // "") | capture("<!-- ace-review:(?<s>[^>]*?) -->") | .s) // "";
-def has_findings: (.body // "") | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
+def has_findings: text | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
 .data.repository.pullRequest as $pr
 | ($pr.commits.nodes[0].commit) as $head
-| ([$head.committedDate]
-   + [$pr.comments.nodes[] | select(ace) | .updatedAt]
-   + [$pr.reviewThreads.nodes[].comments.nodes[] | select(ace) | .updatedAt]
-   | max) as $since
+| ([$pr.reviewThreads.nodes[].comments.nodes[]]) as $thread_comments
+| ([$pr.comments.nodes[], $thread_comments[] | select(ace) | text
+    | scan("<!-- ace-handled:([^>]*)-->")[0] | splits("\\s+") | select(. != "")]) as $handled
 | ([$head.statusCheckRollup.contexts.nodes[]? |
     if .__typename == "CheckRun" then
       { name: ((.checkSuite.workflowRun.workflow.name // "") + (if .checkSuite.workflowRun then " / " else "" end) + .name),
@@ -99,48 +103,39 @@ def has_findings: (.body // "") | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
         conclusion: .state, run_id: null, link: .targetUrl }
     end]) as $checks
 | ([$pr.reviewThreads.nodes[] | select(.isResolved | not)]) as $open_threads
-| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and trusted_reviewer) |
+| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and trusted) |
     { thread_id: .id, path, line, outdated: .isOutdated,
-      comments: [.comments.nodes[] | select(trusted_reviewer) | { id: .databaseId, author: .author.login, body, created_at: .createdAt, url }] }]) as $threads
-| ([$open_threads[] | select(((.comments.nodes | last) // {}) | (ace | not) and (trusted_reviewer | not))] | length) as $untrusted_threads
+      comments: [.comments.nodes[] | select(trusted) | { id: .databaseId, author: .author.login, bot: is_bot, body, created_at: .createdAt, url }] }]) as $threads
 | ([$open_threads[] | select((.comments.nodes | last) // {} | ace)] | length) as $answered_threads
-| ([$pr.reviews.nodes[]
-    | select(.state == "CHANGES_REQUESTED" or (.body // "") != "")
-    | select(.submittedAt > $since)
-    | select(trusted_reviewer)
-    | { author: .author.login, state, body, submitted_at: .submittedAt, url }]) as $reviews
-| ([$pr.reviews.nodes[]
-    | select(.state == "CHANGES_REQUESTED" or (.body // "") != "")
-    | select(.submittedAt > $since)
-    | select(trusted_reviewer | not)] | length) as $untrusted_reviews
-| ([$pr.comments.nodes[] | select(review_report)] | group_by(review_scope)
-    | map(sort_by(.updatedAt) | last | . + { new: (has_findings and .updatedAt > $since) })) as $reports
-| any($reports[]; .new) as $report_new
-| ([$pr.comments.nodes[] | select(ace | not) | select(review_report | not)
-    | select(is_bot | not)
-    | select(.createdAt > $since)
-    | select(trusted_author)
-    | { author: (.author.login // "ghost"), body, created_at: .createdAt, url }]) as $comments
-| ([$pr.comments.nodes[] | select(ace | not) | select(review_report | not)
-    | select(is_bot | not)
-    | select(.createdAt > $since)
-    | select(trusted_author | not)] | length) as $untrusted_issue_comments
-| ($untrusted_threads + $untrusted_reviews + $untrusted_issue_comments) as $untrusted_comments
+| ([ ($pr.comments.nodes[] | select(person and to_ace) | . + { kind: "request" }),
+     ($pr.reviews.nodes[] | select(trusted and (ace | not))
+       | if .state == "CHANGES_REQUESTED" and text != "" then . + { kind: "changes-requested" }
+         elif person and to_ace then . + { kind: "request" }
+         else empty end),
+     ([$pr.comments.nodes[] | select(trusted and report)] | group_by(scope)
+       | map(sort_by(.updatedAt) | last | select(has_findings)) | .[] | . + { kind: "review-findings" }) ]
+   | map(select((receipt | IN($handled[])) | not)
+         | { kind, receipt: receipt, author: (.author.login // "ghost"), body, updated_at: .updatedAt, url })) as $inbox
+| ([$pr.comments.nodes[] | select(question)] | sort_by(.createdAt) | last) as $question
+| ($question != null and all($pr.comments.nodes[], $pr.reviews.nodes[], $thread_comments[]
+    | select(person and to_ace) | .createdAt; . <= $question.updatedAt)) as $question_open
+| (([$open_threads[] | select(((.comments.nodes | last) // {}) | trusted | not)] | length)
+   + ([$pr.comments.nodes[], $pr.reviews.nodes[]
+       | select((trusted | not) and (to_ace or report or .state == "CHANGES_REQUESTED"))] | length)) as $outside
 | ([$checks[] | select(.state == "FAIL")]) as $failing
 | ([$checks[] | select(.state == "PENDING")]) as $pending
 | ($pr.mergeable == "CONFLICTING" or $pr.mergeStateStatus == "DIRTY") as $conflicts
 | ([ (if $conflicts then "conflicts" else empty end),
      (if ($failing | length) > 0 then "failing-checks" else empty end),
      (if ($threads | length) > 0 then "review-threads" else empty end),
-     (if ($reviews | length) > 0 then "new-reviews" else empty end),
-     (if ($comments | length) > 0 then "new-comments" else empty end),
-     (if $report_new then "review-findings" else empty end) ]) as $action
-| ([ (if ($pending | length) > 0 then "checks-running" else empty end),
-     (if $pr.reviewDecision == "REVIEW_REQUIRED" then "needs-approval" else empty end),
-     (if $answered_threads > 0 then "threads-answered" else empty end),
-     (if $pr.reviewDecision == "CHANGES_REQUESTED" then "changes-requested-awaiting-reviewer" else empty end),
-     (if $pr.mergeable == "UNKNOWN" then "mergeability-unknown" else empty end),
-     (if $untrusted_comments > 0 then "untrusted-comments" else empty end) ]) as $wait
+     ($inbox | map(.kind) | unique[]) ]) as $action
+| (([ (if ($pending | length) > 0 then "checks-running" else empty end),
+      (if $pr.reviewDecision == "REVIEW_REQUIRED" then "needs-approval" else empty end),
+      (if $answered_threads > 0 then "threads-answered" else empty end),
+      (if $question_open then "questions-open" else empty end),
+      (if $pr.reviewDecision == "CHANGES_REQUESTED" then "changes-requested-awaiting-reviewer" else empty end),
+      (if $pr.mergeable == "UNKNOWN" then "mergeability-unknown" else empty end) ])
+   | if length == 0 and $pr.mergeStateStatus == "BLOCKED" then ["merge-blocked"] else . end) as $wait
 | { verdict: (if $pr.state != "OPEN" then $pr.state
                elif ($action | length) > 0 then "ACTION"
                elif ($wait | length) > 0 then "WAITING"
@@ -152,16 +147,14 @@ def has_findings: (.body // "") | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
     number: $pr.number, url: $pr.url, state: $pr.state, draft: $pr.isDraft,
     from_fork: $pr.isCrossRepository,
     head: $pr.headRefName, base: $pr.baseRefName, head_sha: $pr.headRefOid,
-    head_committed_at: $head.committedDate, answered_at: $since,
     merge_state: $pr.mergeStateStatus, mergeable: $pr.mergeable,
     review_decision: $pr.reviewDecision,
     failing_checks: $failing, pending_checks: ($pending | map(.name)),
     passing_checks: ([$checks[] | select(.state == "PASS")] | length),
     unresolved_threads: $threads, answered_threads: $answered_threads,
-    reviews: $reviews, new_comments: $comments,
-    untrusted_comments: $untrusted_comments,
-    review_reports: [$reports[] | { auditors: review_scope, url, updated_at: .updatedAt,
-                                    has_findings: has_findings, new }] }'
+    inbox: $inbox,
+    open_question: (if $question_open then $question.url else null end),
+    outside_posts: $outside }'
 
 snapshot() {
   if [ -n "$from_json" ]; then

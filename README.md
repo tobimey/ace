@@ -21,7 +21,7 @@ Writing code is no longer the bottleneck. Reviewing, verifying, and getting pull
 - 🧭 **Native discovery + explicit `/ace-*` skills.** Safe daily workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) work from plain English or `/ace-*` and survive context compaction. Heavy or external skills (`ace-babysit-pr`, `ace-audit`, `ace-garden`, `ace-work-ticket`, `ace-setup`) run only when you invoke them.
 - 🚦 **Merge Danger on every PR.** Every pull request gets a **Door** (`one-way` or `two-way`) and **Blast Radius** (`module`, `feature`, or `product`) rating so reviewers spot risk in two seconds.
 - 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality. In chat it offers safe fixes locally; in CI (or when asked) it pushes fixes your `autonomy.review_fixes` setting allows, runs your checks, and reverts any fix that breaks them.
-- 🤖 **PR babysitting to green.** Fixes failing CI, retries flaky checks once, resolves merge conflicts, and replies to bot and human comments until a person is ready to merge.
+- 🤖 **PR babysitting to green.** Fixes failing CI, retries flaky checks once, resolves merge conflicts, and answers review threads, requested changes, `ace-review` findings, and comments that start with `Ace` (such as `Ace, rename this.`) until a person is ready to merge.
 - 🏭 **Chat today, factory tomorrow.** Start interactively with zero config. Add tickets and copy-paste [runner recipes](docs/RECIPES.md) for GitHub Actions, cloud agents, or local CLIs whenever you are ready to automate.
 
 ### What Ace posts on a PR
@@ -29,7 +29,7 @@ Writing code is no longer the bottleneck. Reviewing, verifying, and getting pull
 ```markdown
 Model: claude-sonnet-4-6
 
-Spec: matches #42.
+Spec matches.
 
 Fixed:
 - `src/billing/webhook.ts`: reject empty signatures before parsing the payload

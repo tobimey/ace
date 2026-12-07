@@ -159,7 +159,7 @@ If you use a hosted agent hooked directly into GitHub (such as Cursor Cloud Agen
 | Job | Trigger | Prompt to paste | Notes |
 |---|---|---|---|
 | **PR review** | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for and comment on it.` | Run once per PR so review and babysit stay out of a loop. Use a different model than the author model. |
-| **PR babysit** | PR CI failed or review comment posted | `Run ace-babysit-pr on the pull request this run was started for.` | Fixes CI, merges conflicts, answers comments, and stops when a person must decide. |
+| **PR babysit** | PR CI failed, review posted, or a comment that starts with `Ace` | `Run ace-babysit-pr on the pull request this run was started for.` | Fixes CI, merges conflicts, answers comments, and stops when a person must decide. |
 | **Ticket worker** | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Limit concurrency to 1 run at a time. Add `Open the pull request as a draft.` if you prefer drafts. |
 | **Scheduled audit** | Weekly schedule | `Run ace-audit security.` | Swap `security` for `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`. |
 

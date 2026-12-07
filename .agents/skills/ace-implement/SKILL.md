@@ -1,45 +1,48 @@
 ---
 name: ace-implement
-description: Implements a given plan, spec, or ticket with the smallest change that does the job.
-disable-model-invocation: true
+description: "Use when implementing a settled plan, spec, ticket, or multi-step refactor (keeping behavior the same). Skip for trivial, fully specified one-line edits; use ace-fix for bugs."
 ---
 
 # Implement
 
-Implement the plan, spec, or ticket the caller gives. Done means each behavior the plan names works and has a test, nothing outside the request was built, the diff follows the coding standards, and `ace-verify` passes.
+Implement a plan, spec, ticket, or refactor with the smallest change that does the job. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means each planned behavior works and has a test, nothing outside scope was built, coding standards and `ace-verify` pass, and any requested PR or review step finished.
 
 ## Requires
 
+- `ace-plan`
 - `ace-verify`
+- `ace-open-pr`
+- `ace-review`
 
 ## Approach
 
 Aim for ambitious ideas, simple systems, and software that feels obvious.
 
-- Question existing complexity. Find out why it is there, then remove it when the reason no longer holds.
-- Make the change easy, then make the easy change. When the code makes the change awkward, refactor first with the tests green, then add the behavior. Keep the two steps apart.
-- When the change spans several layers, get one thin path working end to end first, then fill in the rest.
+- Question existing complexity; remove it when its reason no longer holds.
+- Make the change easy, then make the easy change. Refactor first with tests green, then add behavior; keep the two steps apart.
+- Across several layers, get one thin path working end to end first, then fill in the rest.
 
 ## Constraints
 
-- Build only what the plan asks for. Name anything else you noticed in the report.
-- Fit the change in one pull request: stay under `pull_requests.max_added_lines` in `ace/config.json` (default `1000`, `0` is off; `ace-open-pr` does the exact count). When the plan clearly needs more, or the diff nears the budget with work left, stop and propose where to cut.
-- Leave every change uncommitted. The user commits, or `ace-open-pr` does when the user asks for a pull request.
-- Look up facts in the code yourself. Ask only for decisions the plan leaves open.
-- Give each planned behavior and edge case its own test. Prefer the public interface so refactors stay green. Add focused unit tests only for tricky internal logic or legacy seams.
-- Check your own change against the coding standards only. Leave the spec, code, and custom auditors to `ace-review`, best run by a model other than the one that wrote the change.
-- Past decisions in tickets, ADRs in `ace/adrs/`, docs, or comments explain the current state. When the plan contradicts one, follow the plan, and update or delete a contradicted doc or comment in the same change. Keep a contradicted ADR: set its Status to `Superseded by` and the plan or ticket that replaced it, and leave the rest of it as it is.
+- **Small `S`-edit shortcut:** For a small, obvious change across one to a few files, edit directly, check `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and jump to step 6.
+- Build only what the plan asks for; name anything else noticed in the summary.
+- Fit in one pull request: stay under `pull_requests.max_added_lines` in `ace/config.json` (default `1000`, `0` is off). If the plan clearly needs more or nears the budget with work left, stop and propose where to cut, asking per [QUESTIONS.md](../ace/shared/QUESTIONS.md).
+- Leave changes uncommitted unless the user asked to open a pull request.
+- Look up facts in the code yourself. Ask only for open material decisions.
+- Give each planned behavior and edge case a test at the public interface (focused unit tests only for tricky internal logic or legacy seams).
+- Run only the coding-standards auditor on your own diff; leave spec, code, and custom auditors to `ace-review` (best on another model).
+- When the plan contradicts a ticket, ADR (`ace/adrs/`), doc, or comment, follow the plan and update/delete contradicted docs or comments in the same change. For a contradicted ADR, set Status to `Superseded by <plan or ticket>` and leave the rest intact.
 
 ## Workflow
 
-1. Read the plan and the code it touches. List each behavior the plan names. When the plan keeps behavior the same, such as a refactor or a speedup, those are the behaviors the touched code has now.
-2. Pick the smallest shape that does the job and makes the correct behavior unsurprising.
-3. Build it in slices. For each behavior:
-   1. Write a test for it and run it. For a bug fix or non-trivial logic, confirm it fails before changing code; for a kept behavior, confirm it passes (or reuse its existing test).
+1. **Read inputs.** If the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md`. If it names a file in `ace/temporary-plans/`, read it as the plan. If open material decisions remain (behavior, UX, data shape, or public contracts), run [ace-plan](../ace-plan/SKILL.md) on them first (keep a named ticket as one ticket); for low-stakes reversible details, state defaults in one line and proceed. List each planned behavior (for a refactor, the existing behaviors of the touched code).
+2. **Design.** Pick the smallest shape that makes correct behavior unsurprising.
+3. **Build in slices.** For each behavior:
+   1. Write a test and run it (confirm failure first for bug fixes or non-trivial logic; confirm pass or reuse existing test for kept behavior).
    2. Write the least code that makes it pass.
-   3. Clean up while the tests stay green.
+   3. Clean up while tests stay green.
 
-   Skip the test when the behavior has no logic to test, such as layout, config, or wiring, or when the "Checks" section of `ace/VERIFY.md`, and of each package verify file for the touched path, has no test command. Name each skipped test in the report.
-4. Check the diff against the coding standards, as the Before scanning, Find, and Drop sections of [STANDARDS.md](../ace-mode/shared/auditors/STANDARDS.md) say. Fix each finding yourself, with behavior unchanged.
-5. Follow [ace-verify](../ace-verify/SKILL.md). Fix and repeat until it passes.
-6. Give one short summary: what changed, plus any skipped tests, fixed coding-standards breaks, intentional omissions, or verify issues. Omit empty items instead of writing "none".
+   Skip a test when there is no logic to test (layout, config, wiring) or when `ace/VERIFY.md` (and touched package verify files) has no test command; name skipped tests in the summary.
+4. **Standards auditor.** Scan the diff per Before scanning, Find, and Drop in [STANDARDS.md](../ace/shared/auditors/STANDARDS.md) and fix each finding without changing behavior.
+5. **Verify.** Follow [ace-verify](../ace-verify/SKILL.md). Fix and repeat until it passes.
+6. **Finish.** Give one short summary (what changed, plus skipped tests, fixed standards breaks, omissions, or verify notes). When `ace-fix` or `ace-garden` called you, stop here: the caller finishes. Otherwise, if the user asked to ship or open a pull request, run [ace-open-pr](../ace-open-pr/SKILL.md). If they asked to review it, run [ace-review](../ace-review/SKILL.md) (subject to `review.require_other_model`). Otherwise follow `ace/CYCLE.md` or end with `Next: /ace-open-pr, or /ace-review (best on another model)`.

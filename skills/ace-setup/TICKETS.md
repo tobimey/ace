@@ -24,7 +24,7 @@ Ask all 3 questions together in one step card (numbered `1` to `3` per [QUESTION
 - **On confirm:**
   - Create `ace/config.json` from [templates/config.json](templates/config.json) (setting `<SCHEMA>` per [SETTINGS.md](SETTINGS.md)) if missing, set `"ticket_tracker": "github-issues"`, and run `gh label create` for the 4 labels unless skipped.
   - On 2B, write `ace/TICKET_TRACKER.md` with a `Defaults` section naming the assignee.
-  - On 3B, run `gh project list --owner OWNER`, ask which project in one follow-up turn, look up `<ORG>`, `<PRIORITY_FIELD_ID>`, and `<SIZE_FIELD_ID>` using the lookup command in [templates/GITHUB_PROJECT_FIELDS.md](templates/GITHUB_PROJECT_FIELDS.md) (omitting missing fields), preview, and append that template section to `ace/TICKET_TRACKER.md` (creating it if missing).
+  - On 3B, run `gh project list --owner OWNER`, ask which project in one follow-up turn, find its single-select Priority and Size fields with `gh project field-list NUMBER --owner OWNER --format json` (omitting missing fields), fill `<PROJECT_OWNER>`, `<PROJECT_NUMBER>`, `<PRIORITY_FIELD>`, and `<SIZE_FIELD>` in [templates/GITHUB_PROJECT_FIELDS.md](templates/GITHUB_PROJECT_FIELDS.md), preview, and append that template section to `ace/TICKET_TRACKER.md` (creating it if missing).
 
 ## Path B: Another tracker
 

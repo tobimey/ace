@@ -34,7 +34,7 @@ Every line you write that steers agents follows these rules, in skills, agents f
 - When a setting in `ace/config.json` covers the misbehaviour, such as who sets a ticket ready, change that setting and edit no skill.
 - Prefer infrastructure over prose: a lint check, narrow tool, exit cap, or permission wall before a rule in a skill or agents file. Prefer a small edit over a new skill, and a new skill over a new architecture.
 - When a fix edits a skill, follow [SKILLS.md](SKILLS.md). When it edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md), even when the fix is obvious.
-- Look up facts yourself. Ask the user only for decisions, with [QUESTIONS.md](../ace-mode/QUESTIONS.md), and wait for the answers.
+- Look up facts yourself. Ask the user only for decisions, with [QUESTIONS.md](../ace/shared/QUESTIONS.md), and wait for the answers.
 
 ## Workflow
 

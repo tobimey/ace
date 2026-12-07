@@ -23,7 +23,7 @@ Write an explainer for a change so a reviewer understands it before they judge i
 
 ## 1. Get the diff
 
-Get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says. Stop if the diff is empty and there is no untracked work.
+Get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says. Stop if the diff is empty and there is no untracked work.
 
 Read the call sites the change affects, not only the changed lines. Pick the few changes that matter most. Tests, renames, and generated code rarely are.
 
@@ -33,7 +33,7 @@ Follow [How](HOW.md) for how the changed area works and [Why](WHY.md) for why th
 
 ## 3. Write the explainer
 
-Write Markdown in the shape below. Start with the marker line exactly as shown, so a later run finds this comment, followed by the `Model:` line as [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says.
+Write Markdown in the shape below. Start with the marker line exactly as shown, so a later run finds this comment, followed by the `Model:` line as [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says.
 
 ```
 <!-- ace-explain -->
@@ -81,7 +81,7 @@ Model: <model id>
 
 ## 4. Post it
 
-When the caller passed a pull request, post the explainer as "Comment on a pull request" in [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md) says, passing `--marker ace-explain` so an earlier explainer comment is replaced.
+When the caller passed a pull request, post the explainer as "Comment on a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says, passing `--marker ace-explain` so an earlier explainer comment is replaced.
 
 Without a pull request, the explainer is the reply.
 

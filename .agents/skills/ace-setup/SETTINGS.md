@@ -4,7 +4,7 @@ Configures `ace/config.json` in two steps (grouped questions, then save). All ke
 
 ## Step 1 of 2 · ⚙️ Project settings
 
-Ask all 5 questions together in one step card (numbered `1` to `5` per [QUESTIONS.md](../ace-mode/QUESTIONS.md)). Tell the user they can reply `"save defaults"` to write defaults directly, or answer only what they want to change (such as `"1C, 4B"`).
+Ask all 5 questions together in one step card (numbered `1` to `5` per [QUESTIONS.md](../ace/shared/QUESTIONS.md)). Tell the user they can reply `"save defaults"` to write defaults directly, or answer only what they want to change (such as `"1C, 4B"`).
 
 - **Why:** Sets how much Ace fixes or automates on its own, how it talks to you, review and PR guardrails, and whether planning records ADRs.
 - **Questions:**
@@ -22,4 +22,4 @@ Resolve `<SCHEMA>`: `../.agents/skills/ace-setup/config.schema.json` if present,
 - **Summary:** **autonomy:** `review_fixes: <v>`, `ready_approved_tickets: <v>`, `close_rejected_tickets: <v>` · **communication:** `<v>` · **review.require_other_model:** `<v>` · **pull_requests:** `draft: <v>`, `max_added_lines: <v>` · **write_adrs:** `<v>` · **File:** `ace/config.json`
 - **Question:** Save these settings? **A)** Yes, save `ace/config.json` · **B)** Change a setting first
 - **Recommend:** **A)** You can edit `ace/config.json` anytime with schema autocomplete.
-- **On confirm:** write `ace/config.json` from [templates/config.json](templates/config.json) with the confirmed values and `<SCHEMA>`, then print a one-line `🎉 Settings saved!` (or advance to the next module in `full`).
+- **On confirm:** write `ace/config.json` from [templates/config.json](templates/config.json) with the confirmed values and `<SCHEMA>`. When `communication` is `"product"`, add `- Speak in user-facing behavior, flows, and glossary terms; omit file paths, symbols, and code unless asked.` to the `## Ace` block in the root agents file (and remove that line when set back to `"code"`). Then print a one-line `🎉 Settings saved!` (or advance to the next module in `full`).

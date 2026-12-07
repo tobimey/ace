@@ -54,7 +54,7 @@ Use `closingIssuesReferences` first, then look for ticket references in the body
 
 ## Pull request state
 
-Run `bash <dir>/pr-state.sh NUMBER --repo REPO` (add `--wait 90` to poll while `WAITING`; re-run to keep waiting). It prints JSON with `verdict` (`ACTION`, `WAITING`, `READY`, `MERGED`, `CLOSED`), `reasons` (`draft` on `READY` means a person marks it ready), and `review_reports` (latest `<!-- ace-review -->` report per set of auditors). Run `--help` for details.
+Run `bash <dir>/pr-state.sh NUMBER --repo REPO` (add `--wait 90` to poll while `WAITING`; re-run to keep waiting). It prints JSON with `verdict` (`ACTION`, `WAITING`, `READY`, `MERGED`, `CLOSED`) and `reasons` (`draft` on `READY` means a person marks it ready). Run `--help` for the other fields.
 
 ## Check logs
 

@@ -26,7 +26,7 @@ flowchart LR
 
 **Also available:**
 
-- **Explain (`ace-explain`):** Ask `"How does X work?"`, `"Why is Y built this way?"`, or `/ace-explain` to post a PR explainer with a code walkthrough and quiz.
+- **Explain (`ace-explain`):** Ask `"How does X work?"`, `"Why is Y built this way?"`, or `/ace-explain` for a PR explainer with a code walkthrough and quiz (it posts on the pull request only when you ask).
 - **Help & continue (`ace`):** Ask `"what can Ace do"`, `"what's set up here"`, or `"what's next"` (or `/ace`) to see where current work stands and which `/ace-*` skill to run next.
 - **Improve the setup (`/ace-optimize-factory`):** Run a retro on a session, fix a named agent misbehaviour, check your `AGENTS.md`, or create and edit skills.
 
@@ -47,8 +47,8 @@ Safe local workflows work from plain English or `/ace-*`. Invoke explicit-only s
 
 You can steer how fast Ace moves without changing your settings:
 
-- **Fast-track:** `"just build it"` or `"go with your recommendations"` skips optional pauses and remaining planning rounds in `ace-plan`, states assumed defaults in one line, and hands off to `ace-implement`.
-- **Quick fix:** `"quick fix ..."` skips the full hypothesis and shrink loop in `ace-fix` (`DIAGNOSE.md`) when the root cause is clear.
+- **Fast-track:** `"just build it"` or `"go with your recommendations"` skips optional pauses and remaining planning rounds in `ace-plan`, states assumed defaults in one line, and ends with the `/ace-implement` command for you to run. Planning never starts implementation on its own.
+- **Quick fix:** `"quick fix ..."` skips steps 2 to 4 of `DIAGNOSE.md` in `ace-fix` (the hypothesis and shrink loop) when the root cause is clear, and still reports the cause and seam.
 - **Chain to finish:** `"... and open a PR"`, `"... and review it"`, or `"fix and ship"` runs the named trailing steps in `ace-implement` or `ace-fix` without pausing to offer them.
 
 Verification (`ace-verify`), coding standards, and the no-merge rule always stay on.
@@ -75,7 +75,7 @@ Ace ships 15 self-contained skills as one set so they can load each other. Six s
 
 | Skill | What it does |
 |---|---|
-| `ace-babysit-pr` | Uses a temporary worktree on a dirty tree or another branch. Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review comments from people and bots. Never merges. |
+| `ace-babysit-pr` | Uses a temporary worktree on a dirty tree or another branch. Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review threads, requested changes, `ace-review` findings, and member comments that start with `Ace` (such as `Ace, rename this.`). Other comments are left alone. It asks in a questions comment, and you answer with `Ace, ...`. Never merges. |
 | `ace-audit` | Audits the whole codebase per domain (security, logic, performance, architecture, health, and custom auditors) and files up to three tickets per domain by default. |
 | `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick (`naming`, `comments`, `tests`, `pass-through`, `deps`, or a custom auditor) with behavior unchanged. |
 | `ace-work-ticket` | Takes the next ready ticket, runs `ace-implement` (or `ace-fix`) and `ace-open-pr`, skips tickets covered by an open PR, and rejects tickets that are already done or wrong with evidence. |

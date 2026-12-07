@@ -5,12 +5,11 @@ description: "Use when settling what to build before changing code: picking a pr
 
 # Ace plan
 
-Settle **what** to build (decisions and behavior, not a code blueprint): **which** direction, **whether** a change is worth it, and **how** to build it. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means the How frontier is empty, the settled plan is summarized and saved (ticket, `ace/temporary-plans/`, or chat for `S` work), and the user either starts a fresh session or hands off to `ace-implement`. A run also ends when the user picks no direction, finishes a prototype, or stops after a verdict.
+Settle **what** to build (decisions and behavior, not a code blueprint): **which** direction, **whether** a change is worth it, and **how** to build it. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means the How frontier is empty, the settled plan is summarized and saved (ticket, `ace/temporary-plans/`, or chat for `S` work), and the reply names `/ace-implement` as the next step. A run also ends when the user picks no direction, finishes a prototype, or stops after a verdict.
 
 ## Requires
 
 - `ace-to-ticket`
-- `ace-implement`
 
 ## Constraints
 
@@ -55,7 +54,7 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 1. Summarize each settled decision and noted glossary term, and add approved terms per "Docs".
 2. When `write_adrs` in `ace/config.json` is `true` (default `false`), write an ADR for each decision meeting [ADR.md](ADR.md) and name it.
 3. When a ticket is known or chosen, run [ace-to-ticket](../ace-to-ticket/SKILL.md) (rewrite known ticket; pass single-ticket mode when asked). Else for work bigger than `S`, write `ace/temporary-plans/<slug>.md` and ensure `ace/temporary-plans/` is in `.gitignore`.
-4. **Handoff:** When the user asked to implement or fast-track and planning opened no sub-tickets, run [ace-implement](../ace-implement/SKILL.md) directly. Otherwise ask one question per [QUESTIONS.md](../ace/shared/QUESTIONS.md): start a fresh session (`Implement <ticket or plan path>`, recommended for >`S`, sub-tickets, or waiting work) or implement here now via `ace-implement` (recommended for `S` work)? Wait; on fresh session, follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>`.
+4. **Handoff:** Never run `ace-implement` yourself; only the user starts it. Follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
 
 ## Docs
 

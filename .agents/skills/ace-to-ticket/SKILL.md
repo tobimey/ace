@@ -10,7 +10,7 @@ Turn an existing spec into **ticket(s)**. **One ticket** fills the spec ticket i
 
 To open one ticket with no spec to slice, follow only [OPEN_TICKET.md](OPEN_TICKET.md).
 
-Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` (with [GITHUB_ISSUES.md](../ace-mode/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`) to read and update tickets, and to link sub-tickets and blockers.
+Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` (with [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`) to read and update tickets, and to link sub-tickets and blockers.
 
 ## Constraints (always)
 

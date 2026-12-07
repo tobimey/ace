@@ -6,10 +6,10 @@ Brings an existing `ace/` setup up to date after an Ace release, updating only t
 
 Inspect what already exists (including monorepo package `ace/` folders):
 
-1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace-mode/shared/contracts/TICKET_TRACKER.md) for a custom tracker, [CYCLE.md](CYCLE.md) for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`.
+1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for a custom tracker, [CYCLE.md](CYCLE.md) for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`.
 2. Check `ace/config.json` (when present) per "Schema update" below.
-3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (vs. the 2-bullet block in [CORE.md](CORE.md)).
-4. Find duplicate skills and, when `ace/CODING_STANDARDS.md` is missing, existing coding standards docs, as the scan in [CORE.md](CORE.md) says.
+3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (such as an old router block referencing `ace-mode`, vs. the `## Ace` block in [CORE.md](CORE.md)).
+4. Find duplicate skills, stale retired skill folders (`ace-mode` or `ace-diagnose` under `.agents/skills/` or `.claude/skills/`), and (when `ace/CODING_STANDARDS.md` is missing) existing coding standards docs, as the scan in [CORE.md](CORE.md) says.
 
 If nothing is missing or outdated, print this and stop:
 
@@ -24,7 +24,7 @@ All existing files in `ace/` and `<root agents file>` are current. Ask "what's s
 Print the step card with the heading `🔄 **Ace Setup Update**` in place of the step line.
 
 - **Why:** A newer version of Ace updated sections, settings, or the `## Ace` block. Your choices stay intact.
-- **Planned updates:** `<file>`: add `<sections>` (or remove `<retired key>`) · `<root agents file>`: <missing Glossary lines or swap older `## Ace` block to 2-bullet block> · duplicate skills to delete (`<skill>` → `<Ace skill>`) · `ace/CODING_STANDARDS.md`: pointer to `<docs>`
+- **Planned updates:** `<file>`: add `<sections>` (or remove `<retired key>`) · `<root agents file>`: <missing Glossary lines or swap older `## Ace` block to current block> · stale/duplicate skills to delete (`<skill>` → `<Ace skill>` or retired `ace-mode`/`ace-diagnose`) · `ace/CODING_STANDARDS.md`: pointer to `<docs>`
 - **Question:** Apply these updates? **A)** Yes, apply updates · **B)** Skip specific items (tell me which)
 - **Recommend:** **A)** Keeps your setup aligned with the installed Ace version.
 

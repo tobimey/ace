@@ -164,19 +164,16 @@ case "$cmd" in
         print_cmd gh pr comment "$number" --repo "$repo" --body-file "$body_path"
         exit 0
       fi
-      # Installation tokens (such as GitHub Actions GITHUB_TOKEN) return 403 on /user.
+      # App installation tokens (GitHub Actions GITHUB_TOKEN, claude-code-action, cloud agents) return 403 on /user.
+      # Then we post as a bot, so match the marker on bot comments.
       viewer=$(gh api user --jq .login 2>/dev/null || true)
-      if [ -z "$viewer" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
-        viewer="github-actions[bot]"
-      fi
-      if [ -n "$viewer" ]; then
-        existing_id=$(gh api "repos/${repo}/issues/${number}/comments" --paginate \
-          | jq -sr --arg viewer "$viewer" --arg needle "$needle" \
-            '(add // []) | [.[] | select((.user.login // "") == $viewer and ((.body // "") | contains($needle))) | .id] | first // empty')
-        if [ -n "$existing_id" ]; then
-          if gh api -X PATCH "repos/${repo}/issues/comments/${existing_id}" -F "body=@${body_path}" --jq .html_url; then
-            exit 0
-          fi
+      existing_id=$(gh api "repos/${repo}/issues/${number}/comments" --paginate \
+        | jq -sr --arg viewer "$viewer" --arg needle "$needle" \
+          '(add // []) | [.[] | select(((.user.login // "") == $viewer or ($viewer == "" and .user.type == "Bot"))
+            and ((.body // "") | contains($needle))) | .id] | last // empty')
+      if [ -n "$existing_id" ]; then
+        if gh api -X PATCH "repos/${repo}/issues/comments/${existing_id}" -F "body=@${body_path}" --jq .html_url; then
+          exit 0
         fi
       fi
     fi

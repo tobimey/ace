@@ -6,7 +6,7 @@ When the project keeps its standards in its own docs (a pointer in `ace/CODING_S
 
 ## Step 1 of 2 · 📏 Coding standards
 
-Ask these questions together in one step card (numbered per [QUESTIONS.md](../ace-mode/QUESTIONS.md); include Question 4 only in a monorepo with package `ace/` folders). Tell the user they can reply `"save defaults"` to save immediately or answer only what changes.
+Ask these questions together in one step card (numbered per [QUESTIONS.md](../ace/shared/QUESTIONS.md); include Question 4 only in a monorepo with package `ace/` folders). Tell the user they can reply `"save defaults"` to save immediately or answer only what changes.
 
 - **Why:** Sets trust boundaries, ignored paths, accepted risks, and coding rules that reviews and audits enforce alongside your linter.
 - **Starter rules:** **Rules:** <1-line summary of the 6 rules> · **Tests:** <1-line summary of the 3 test rules> · **Smells:** <1-line summary of the 5 code smells>, summarized from [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) · **Defaults already skipped:** Generated code, vendored code, lockfiles.

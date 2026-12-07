@@ -40,7 +40,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # Replace with your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Review pull request #${PR_NUMBER} and comment on it."
+          claude -p --dangerously-skip-permissions "Run ace-review on pull request #${PR_NUMBER} and comment on it."
 ```
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
@@ -127,7 +127,7 @@ jobs:
 
 | Job | Trigger | Prompt | Rule |
 |---|---|---|---|
-| PR review | PR opened or marked ready (same-repo PRs) | `Review the pull request this run was started for and comment on it.` | Run once per PR, ideally on another model. |
+| PR review | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for and comment on it.` | Run once per PR, ideally on another model. |
 | PR babysit | CI failed or review comment posted | `Run ace-babysit-pr on the pull request this run was started for.` | Stops when a person must decide. |
 | Ticket worker | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Concurrency 1. Add `Open the pull request as a draft.` for drafts. |
 | Scheduled audit | Weekly schedule | `Run ace-audit <domain>.` | Domains: `security`, `logic`, `performance`, `architecture`, `health`, or a custom auditor. |
@@ -136,7 +136,7 @@ jobs:
 
 Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (git, gh, the verify checks) in the CLI's settings, or skip prompts inside a throwaway container or VM (`claude -p --dangerously-skip-permissions`, run as a non-root user).
 
-- PR review: `codex exec "Review pull request #12 and comment on it."`
-- PR babysit (watch): `claude -p "Watch PR #12 until it is green"`
+- PR review: `codex exec "Run ace-review on pull request #12 and comment on it."`
+- PR babysit (watch): `claude -p "Run ace-babysit-pr on PR #12 in watch mode."`
 - Ticket worker: `claude -p "Run ace-work-ticket."`
 - Audit: `claude -p "Run ace-audit security."`

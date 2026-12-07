@@ -13,7 +13,7 @@ Find out why the code is the way it is, from the record, not from the code. The 
 1. Find the code the question is about.
 2. Walk its history. Find the commit that introduced it and each later commit that changed its behavior, for example with `git log -S`, `git log -L`, and `git blame`. Skip formatting and move-only commits.
 3. Read the discussion behind each commit that matters:
-   - Pull requests: follow [GITHUB_PR.md](../ace-mode/shared/github/GITHUB_PR.md), including its "Linked tickets" section.
+   - Pull requests: follow [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md), including its "Linked tickets" section.
    - Tickets: follow the "Read a ticket" and "Search tickets" sections of `ace/TICKET_TRACKER.md`.
    - ADRs in `ace/adrs/`. An ADR that covers the code is the strongest stated reason.
    - Other docs the repo keeps, such as specs and the glossary.
