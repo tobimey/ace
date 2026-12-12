@@ -18,6 +18,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
    - **Change**: what must start working, stop happening, or be added, quoting the user. "New skill" or "checklist only" when that is the ask.
 
    If any of these is unclear, ask and wait.
+
 3. For a new skill, read the name and description of every installed skill. When one already does most of the job, stop and propose editing it instead. When the new skill needs a step another skill already does, call that skill.
 4. For a requested change, find why the skill fails at X. Typical causes:
    - The instruction is missing, buried in a sibling file, or contradicted.
@@ -26,6 +27,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
    - The agent is told to audit or report, but not to change behaviour.
 
    Write the smallest instruction or script that makes X the default path, as a step the agent must take.
+
 5. Write. Edit surgically: the requested behaviour first, then each Checklist miss. Start a new skill from this skeleton, and drop Report when the skill hands nothing back:
 
    ```markdown
@@ -51,6 +53,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 
    <The shape of what the skill hands back.>
    ```
+
 6. Audit:
    1. Run the wording check from Steering text in [SKILL.md](SKILL.md) on the skill folder and fix each line.
    2. Score the skill against the Checklist and fix each miss.

@@ -7,7 +7,7 @@ Check the repo's `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` files (root and neste
 - Show numbered, surgical edits (exact text to add, change, or remove) first. Apply only what the user approves, as changed.
 - Keep the user's voice and structure. Touch only lines a rule below calls for; leave compliant lines as they are.
 - Prefer cutting or moving lines out over adding lines.
-- Mark every section Ace adds with `<!-- added by ace -->` on the line above it.
+- Mark every section Ace adds with `<!-- added by ace -->` and a blank line above it.
 
 ## Rules
 

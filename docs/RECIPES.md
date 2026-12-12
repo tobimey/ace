@@ -17,9 +17,12 @@ Run `/ace-setup cycle` to record your active jobs in `ace/CYCLE.md` (and optiona
 
 ## 1. GitHub Actions
 
-Each workflow below sets a git identity for commits and runs a single agent CLI step (`claude -p --dangerously-skip-permissions "$PROMPT"`; the flag lets it run git, gh, and your checks with nobody there to approve them, which is safe on a throwaway runner). Swap that one line for your preferred agent CLI or official action (such as `codex exec "$PROMPT"`, `opencode run "$PROMPT"`, `anthropics/claude-code-action`, or `openai/codex-action`), with its matching flag.
+Each workflow below sets a git identity for commits and runs a single agent CLI step (`claude -p --allowedTools ... "$PROMPT"`). `--allowedTools` only lets the job run without asking; it is not a sandbox. `Bash(bash:*)`, which Ace's helper scripts need, and `Bash(git:*)` can run any code, so the real limits are the job's token permissions, skipping fork PRs, and a throwaway runner. Swap that one line for your preferred agent CLI or official action (such as `codex exec "$PROMPT"`, `opencode run "$PROMPT"`, `anthropics/claude-code-action`, or `openai/codex-action`) with matching scoped tool permissions.
 
-Store your provider API key as a repository secret (for example `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`). Ace uses `GITHUB_TOKEN` through `gh` and asks for no separate Ace token.
+Store your provider API key as a repository secret (for example `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`). Ace itself needs no token: it uses whatever `gh` and `git` are logged in with. On a GitHub Actions runner, the recipes log them in with `secrets.ACE_GH_TOKEN` if you set one, else the built-in `GITHUB_TOKEN`.
+
+> [!IMPORTANT]
+> GitHub starts no workflows for events made with the built-in `GITHUB_TOKEN`. With it, each job works on its own, but a pull request opened by the ticket worker gets no Ace review or CI, and fixes the review pushes get no CI. To chain the jobs, create a GitHub App or fine-grained personal access token with contents, pull requests, and issues write access, and store it as the `ACE_GH_TOKEN` repository secret. Without it, the ticket worker also needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**.
 
 ### PR review with Merge Danger (`.github/workflows/ace-review.yml`)
 
@@ -34,6 +37,7 @@ on:
 
 permissions:
   contents: write
+  issues: read
   pull-requests: write
 
 jobs:
@@ -43,6 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
 
@@ -53,17 +58,17 @@ jobs:
 
       - name: Run Ace review
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # Swap this command for your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-review on pull request #${PR_NUMBER} and comment on it."
+          # Swap this command for your agent CLI or official GitHub Action; add your ace/VERIFY.md check commands to --allowedTools.
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER} and comment on it."
 ```
 
 > [!TIP]
-> To also post a PR explainer with a walkthrough and quiz, change the prompt to:
+> To also post a PR explainer with a code walkthrough, change the prompt to:
 > `Run ace-review on pull request #${PR_NUMBER} and comment on it. Then run ace-explain to post a pull request explainer.`
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
@@ -93,6 +98,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set git identity
@@ -102,12 +108,12 @@ jobs:
 
       - name: Work next ready ticket
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
         run: |
-          # Swap this command for your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-work-ticket."
+          # Swap this command for your agent CLI or official GitHub Action; add your ace/VERIFY.md check commands to --allowedTools.
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-work-ticket."
 ```
 
 ### Scheduled repo audit (`.github/workflows/ace-audit.yml`)
@@ -141,13 +147,13 @@ jobs:
 
       - name: Run Ace audit
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
           DOMAIN: ${{ inputs.domain || 'security' }}
         run: |
-          # Swap this command for your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-audit ${DOMAIN}."
+          # Swap this command for your agent CLI or official GitHub Action (read-only code access plus gh/bash for tickets).
+          claude -p --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*)" "Run ace-audit ${DOMAIN}."
 ```
 
 ---
@@ -185,6 +191,6 @@ claude -p "Run ace-work-ticket."
 claude -p "Run ace-audit security."
 ```
 
-Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (git, gh, your verify checks) in your CLI's settings, or skip prompts inside a throwaway container or VM (`claude -p --dangerously-skip-permissions`, run as a non-root user).
+Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (`git`, `gh`, `bash` for its helper scripts, and your verify checks) in your CLI's settings or `--allowedTools` flag, and run headless jobs in an isolated container or VM as a non-root user.
 
 Set `ACE_MODEL` in your environment if your CLI does not expose the model id automatically, so posted comments and PRs show which model wrote them.

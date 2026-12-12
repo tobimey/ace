@@ -76,7 +76,7 @@ For each direction the user neither picked nor dropped, search the tickets for o
 
 - Title: the direction's name.
 - Type: `Feature`, or `Chore` when nobody using the product would notice the change.
-- Priority `Low`. Size as step 3 rated it. Risk as that file defines it.
+- Size as step 3 rated it. Risk as that file defines it.
 - Who this is from: Plan.
 - Goal: the direction's What. Task: its Why, its Rules out, and one line that says it was parked when the user picked another direction, and is planned with `ace-plan` before anyone builds it.
 - Done when: `- [ ] A person picked this direction, and its plan is settled in tickets.`

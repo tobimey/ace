@@ -14,7 +14,7 @@ Break the work into **tracer bullet** tickets.
 
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window and one pull request (see single-ticket mode in [SKILL.md](SKILL.md))
+- Each slice is sized to fit in a single fresh context window and one pull request (see step 2 in [SKILL.md](SKILL.md))
 - Any prefactoring should be done first
 
 </vertical-slice-rules>
@@ -38,6 +38,4 @@ Iterate until the user approves the breakdown.
 - If the spec is a plan from the conversation, first open the parent. Its Goal and Task come from the plan, and its Done when is the plan's overall acceptance checks.
 - Use the parent from step 1, or the one you just opened, as the only parent, and leave its body as it is.
 
-Open one ticket per approved ticket, **blockers first**, so each blocking edge can name a real ticket number. After each create, attach it as a sub-ticket of the parent and set its blockers, both as the ticket tracker says.
-
-Then finish with "Ticket state (both modes)" and "Ticket body (both modes)" in [SKILL.md](SKILL.md).
+Open one ticket per approved ticket with "Ticket state (both modes)" and "Ticket body (both modes)" in [SKILL.md](SKILL.md), **blockers first**, so each blocking edge can name a real ticket number. After each create, attach it as a sub-ticket of the parent and set its blockers, both as the ticket tracker says.

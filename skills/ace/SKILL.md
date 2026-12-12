@@ -7,18 +7,6 @@ description: "Use when the user asks about Ace itself ('help', 'what can Ace do'
 
 Answer questions about Ace, or check where current work stands and recommend the next `/ace-*` skill. Stay read-only until the user confirms an action. Follow [CONVENTIONS.md](shared/CONVENTIONS.md).
 
-## Requires
-
-- `ace-plan`
-- `ace-to-ticket`
-- `ace-work-ticket`
-- `ace-implement`
-- `ace-fix`
-- `ace-open-pr`
-- `ace-review`
-- `ace-babysit-pr`
-- `ace-optimize-factory`
-
 ## Help
 
 For `"help"`, `"what can Ace do"`, `"how do I configure X"`, or `"what's set up here"`:

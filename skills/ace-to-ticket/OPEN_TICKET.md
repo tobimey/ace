@@ -7,24 +7,22 @@ Write one ticket body and open the ticket. Done means the ticket exists, its bod
 ## Constraints
 
 - Open the ticket only as the "Open a ticket" section of `ace/TICKET_TRACKER.md` (or [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`), or its default, says. Read that section before you write the body.
-- Send type, Priority, Size, and Risk to the ticket tracker as that section says, and leave Priority and Size out when it records none. Keep all four out of the body.
+- Send type, Risk, and Size to the ticket tracker as that section says, leaving Size out when it records none. Keep all three out of the body.
 - Use only the `###` headings below.
 - Omit Rules when there are none.
 - Omit Parent and Blocked by unless the caller supplied them. Leave the caller's text in those two sections.
 
 ## Inputs
 
-The caller supplies the title, type, Priority, Size, Risk, the role for Who this is from, and the facts for Goal, Task, and Done when. It may also supply Rules, Parent, and Blocked by, and say to set the ticket ready. When a required input is missing, take it from the conversation. Ask only for what the conversation does not settle.
+The caller supplies the title, type, Size, Risk, the role for Who this is from, and the facts for Goal, Task, and Done when. It may also supply Rules, Parent, and Blocked by, and say to set the ticket ready. When a required input is missing, take it from the conversation. Ask only for what the conversation does not settle.
 
 A caller may add a rule for what goes inside a section. Follow that rule. The headings stay the ones below.
 
-## Type, Priority, Size, and Risk
+## Type, Size, and Risk
 
 The caller chooses these.
 
 Type is `Bug` for a fix, `Feature` for new behavior, `Chore` when nothing a person using the product would notice changes.
-
-Priority is `Urgent`, `High`, `Medium`, or `Low`.
 
 Size is how much work it is:
 
@@ -82,7 +80,7 @@ Fold any other top-level heading into Task or Rules.
 
 ## 2. Open the ticket
 
-Open it with the caller's title, type, Priority, Size, and Risk.
+Open it with the caller's title, type, Size, and Risk.
 
 ## 3. Set it ready, when the caller says so
 

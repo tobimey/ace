@@ -7,10 +7,14 @@ How to prove a change works in this project. Every ace skill that runs checks or
 Run every command below: lint, typecheck, tests, build, and any other check CI runs. A change is done only when each one passes.
 
 ```sh
+npx --yes oxfmt@0.80.0 --check skills  # fix with: npx --yes oxfmt@0.80.0 skills
 node scripts/lint-skills.mjs
 tests/pr-state/run.sh
 tests/pr-write/run.sh
 tests/issue-write/run.sh
+tests/diff-budget/run.sh
+tests/worktree/run.sh
+tests/project-context/run.sh
 ```
 
 ## Run the app

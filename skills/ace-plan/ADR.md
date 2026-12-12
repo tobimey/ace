@@ -15,8 +15,8 @@ A decision that misses one of these stays in the summary and the ticket.
 ```markdown
 # NNNN. Title
 
-Status: Accepted
-Date: YYYY-MM-DD
+- Status: Accepted
+- Date: YYYY-MM-DD
 
 ## Context
 

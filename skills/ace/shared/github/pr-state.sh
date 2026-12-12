@@ -18,6 +18,16 @@
 # receipt in "<!-- ace-handled: ID@UPDATED_AT ... -->"; an edit brings it back.
 # A questions comment stays open until a member writes "Ace ..." after it.
 # Outside contributors only show up in outside_posts.
+#
+# Fields: verdict, reasons[], number, url, state, draft, from_fork, head, base,
+# head_sha, merge_state, mergeable, review_decision, pending_checks[] (names),
+# passing_checks (count), answered_threads (count), open_question (URL or null),
+# outside_posts (count),
+# failing_checks[]: name, required, state, conclusion, run_id, link,
+# unresolved_threads[]: thread_id, path, line, outdated, comments[] (id, author,
+#   bot, body, created_at, url),
+# inbox[]: kind (request, changes-requested, review-findings), receipt, author,
+#   body, updated_at, url.
 set -euo pipefail
 
 number=""

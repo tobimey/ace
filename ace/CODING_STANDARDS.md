@@ -46,7 +46,7 @@ Rules for the Ace skills in `skills/`, on top of the skill rules in `ace-optimiz
 - The body works for any caller (slash command, UI, parent skill, runner) and on any machine. A job skill takes its input from the caller: a pull request, a diff, a base ref, or a ticket.
 - Name a document by its role (coding standards, glossary) or its `ace/` path. Name another path only when that path is the work.
 - A skill that follows, loads, or runs another skill lists it in `## Requires`, before the first other section, as names only. A skill named only to mark scope needs no entry.
-- Keep lookup order, monorepo package walk, and handoff rules in `skills/ace/shared/CONVENTIONS.md`, and signing, runner-override, and branch rules in `skills/ace/shared/github/GITHUB_PR.md` and `GITHUB_ISSUES.md`. Write a line in an individual skill only when it differs.
+- Keep lookup order, monorepo package walk, and handoff rules in `skills/ace/shared/CONVENTIONS.md`, and signing, runner-override, and branch rules in `skills/ace/shared/github/GITHUB_PR.md` and `GITHUB_ISSUES.md`. Write a line in an individual skill only when it differs, or when a run or sub-agent reads that skill without the shared file.
 - Omit `disable-model-invocation` and `agents/openai.yaml` only on the 6 safe auto-discovered local workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`). Set `disable-model-invocation: true` and `agents/openai.yaml` (`allow_implicit_invocation: false`) on every other skill.
 - Add a new skill to `skills/ace/SKILL.md` (and `CONTINUE.md` if it owns a workflow state). Add a new project-file section to its template in `ace-setup` (and its contract file when shared).
 

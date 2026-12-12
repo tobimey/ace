@@ -10,6 +10,7 @@ Settle **what** to build (decisions and behavior, not a code blueprint): **which
 ## Requires
 
 - `ace-to-ticket`
+- `ace-setup`, for its [PRODUCT.md template](../ace-setup/templates/PRODUCT.md)
 
 ## Constraints
 
@@ -33,9 +34,9 @@ When the message asks for an opinion ("what do you think") or the verdict is not
 
 ## Ticket
 
-With no ticket tracker (`ticket_tracker` unset and no `ace/TICKET_TRACKER.md`), skip all ticket steps. Work bigger than `S` with no ticket goes to `ace/temporary-plans/<slug>.md` at Close (`S` plans stay in chat).
+With no ticket tracker (`ticket_tracker` unset and no `ace/TICKET_TRACKER.md`), skip all ticket steps.
 
-When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` before round 1 and ask only what remains open. Otherwise skip asking for a ticket in round 1, and ask whether to link or open one in the final round only for `L`/`XL`, multi-window, or waiting work.
+When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` before round 1 and ask only what remains open.
 
 ## How
 
@@ -44,6 +45,7 @@ Map only material decisions (behavior, UX, data shape, or public contracts) as a
 Work the tree in rounds. Ask the entire ready frontier in one round using [QUESTIONS.md](../ace/shared/QUESTIONS.md), then wait. When a frontier question turns on running code, run Prototype and bring its result to the question. When it needs codebase or tool facts, dispatch a sub-agent and ask the user only for decisions while keeping independent questions moving.
 
 In the last round, include only when relevant:
+
 - **Glossary:** new terms noted, asking whether to add them (and which are core when `ace/GLOSSARY.md` exists).
 - **Ticket:** if a tracker is configured, no ticket is known, and the work is `L`/`XL`, multi-window, or waiting.
 
@@ -54,7 +56,7 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 1. Summarize each settled decision and noted glossary term, and add approved terms per "Docs".
 2. When `write_adrs` in `ace/config.json` is `true` (default `false`), write an ADR for each decision meeting [ADR.md](ADR.md) and name it.
 3. When a ticket is known or chosen, run [ace-to-ticket](../ace-to-ticket/SKILL.md) (rewrite known ticket; pass single-ticket mode when asked). Else for work bigger than `S`, write `ace/temporary-plans/<slug>.md` and ensure `ace/temporary-plans/` is in `.gitignore`.
-4. **Handoff:** Never run `ace-implement` yourself; only the user starts it. Follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
+4. **Handoff:** When `ace-implement` called you, skip the temporary plan in step 3 and this handoff, and return the settled decisions to it. Otherwise never run `ace-implement` yourself; only the user starts it. Follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
 
 ## Docs
 

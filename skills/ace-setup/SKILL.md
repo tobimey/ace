@@ -10,11 +10,15 @@ Guide the user step by step through setting up Ace in this project. Core setup t
 
 Done means every step of the chosen run finished, every written file has no `<PLACEHOLDER>` left, and the user received the final summary.
 
+## Requires
+
+- `ace-verify`, for its [DEFAULTS.md](../ace-verify/DEFAULTS.md)
+
 ## Step-by-step experience
 
 Follow these rules on every turn of setup:
 
-1. **One step at a time**: silently inspect the project first, print the step card, wait for the user's reply, then apply the confirmed change and advance. Group related independent questions into one step card (numbered `1`, `2`, `3`, like `ace-plan`), and split turns when a later step depends on an answer or previews files.
+1. **One step at a time**: inspect the project first, print the step card, wait for the user's reply, then apply the confirmed change and advance. Group related independent questions into one step card (numbered `1`, `2`, `3`, like `ace-plan`), and split turns when a later step depends on an answer or previews files.
 2. **Use the step card**: print each step's heading, **Why**, and summary label (`·`-separated items) using the guide's wording and project `<slots>`, then ask its decision(s) per [QUESTIONS.md](../ace/shared/QUESTIONS.md) (numbered when grouped; keep emojis in native question tools where supported). Omit `of <Y>` while the total depends on an answer.
 
    ```markdown
@@ -23,6 +27,7 @@ Follow these rules on every turn of setup:
    **Why:** <one or two short sentences>
 
    **<summary label>:**
+
    - <one compact bullet per item>
 
    **❓ 1 - <Question>**
@@ -32,6 +37,7 @@ Follow these rules on every turn of setup:
 
    ➡️ <recommendation>
    ```
+
 3. **No internal jargon**: keep internal Ace terms (such as "adapter", "contract", or "provider") and internal skill paths out of chat replies. Name only the project files being created or updated.
 4. **Fast-track on request**: when the user asks to use defaults, run automatically, or skip confirmations, write the remaining drafts directly and show one compact final recap.
 
@@ -39,14 +45,14 @@ Follow these rules on every turn of setup:
 
 Load only the sibling file(s) needed for this run:
 
-- **No argument, no `ace/`**: core setup. Load [CORE.md](CORE.md) for Steps 1 to 4, then stop with tailored starter prompts.
+- **No argument, Ace not set up** (no `ace/VERIFY.md` and no `<!-- added by ace -->` `## Ace` block in the root agents file; `ace-plan` may have made other `ace/` files): core setup. Load [CORE.md](CORE.md) for Steps 1 to 4, then stop with tailored starter prompts.
 - **Module name(s) or `full`**: run requested modules in table order (`full` first runs each [CORE.md](CORE.md) step whose files are missing or incomplete, then remaining modules).
-- **No argument, existing `ace/`**: update after an Ace update. Load [UPDATE.md](UPDATE.md).
+- **No argument, Ace set up**: update after an Ace update. Load [UPDATE.md](UPDATE.md) and [CORE.md](CORE.md).
 
 | Group | Module | Guide | Writes | Unlocks |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Customize chat & reviews | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Project coding rules, trust boundaries, accepted risks |
-| Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `communication`, `review`, `pull_requests`, `write_adrs` |
+| Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `review`, `pull_requests`, `write_adrs` |
 | Tickets & automation | `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | Tickets, `ace-audit`, `ace-work-ticket`, spec auditor |
 | Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated runners (CI, schedules, cloud agents) |
 

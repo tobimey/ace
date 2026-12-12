@@ -40,7 +40,7 @@ Follow these rules on every turn of setup:
 Load only the sibling file(s) needed for this run:
 
 - **No argument, no `ace/`**: core setup. Load [CORE.md](CORE.md) for Steps 1 to 4, then stop with tailored starter prompts.
-- **Module name(s) or `full`**: run requested modules in table order (`full` runs [CORE.md](CORE.md) first if `ace/` is missing, then remaining modules).
+- **Module name(s) or `full`**: run requested modules in table order (`full` first runs each [CORE.md](CORE.md) step whose files are missing or incomplete, then remaining modules).
 - **No argument, existing `ace/`**: update after an Ace update. Load [UPDATE.md](UPDATE.md).
 
 | Group | Module | Guide | Writes | Unlocks |

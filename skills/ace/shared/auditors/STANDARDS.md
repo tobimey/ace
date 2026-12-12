@@ -7,6 +7,7 @@ Does the change follow the project's coding standards.
 Read `ace/CODING_STANDARDS.md` in full, plus each package `CODING_STANDARDS.md` for the changed paths (root wins on conflict; pointer lines such as ``Read `docs/CODING_STANDARDS.md` in full.`` include that doc).
 
 When `ace/CODING_STANDARDS.md` or a section is missing, use these defaults:
+
 - **Out of scope**: generated code, vendored code, lockfiles.
 - **Trust boundaries**: none (treat every caller as untrusted).
 - **Accepted risks**: none.

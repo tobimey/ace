@@ -10,8 +10,7 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 - Find facts yourself. Ask the user only for access, a captured artifact, or a decision.
 - Redact every secret in commands, output, and artifacts you show: write `<REDACTED>` in its place. Pass credentials through environment variables.
 - Take the test command from the "Checks" section of `ace/VERIFY.md`, how to start the app from "Run the app", and how to try a behavior from "Check behavior". When one is missing, build the loop without it and name the gap in the report.
-- Slowness with correct results belongs to [PERF.md](PERF.md), not here.
-- On a `"quick fix"` request where the root cause is clear from the symptom and code, skip steps 2 to 4 and report the cause and seam.
+- Slowness with correct results belongs to `ace-fix`'s slowness path, not here.
 
 ## Workflow
 
@@ -43,7 +42,7 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 Symptom: what the user saw, as the loop shows it
 Loop: `command`, and its red output, redacted
 Repro: the smallest input or steps that still fail
-Cause: the confirmed hypothesis, its evidence, and (when `communication` is `code`) `path:line`
+Cause: the confirmed hypothesis, its evidence, and `path:line`
 Ruled out: each other hypothesis and the probe that ruled it out
 Regression test: the seam and kept failing test, or "no seam" and why
 Gaps: missing `ace/VERIFY.md` sections

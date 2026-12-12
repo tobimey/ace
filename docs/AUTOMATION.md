@@ -5,7 +5,7 @@
 Ace works in interactive chat with no ticket tracker or runner. When you are ready to run Ace on a backlog or from CI, configure tickets (`/ace-setup tickets`) and automated runs (`/ace-setup cycle`).
 
 > [!NOTE]
-> On public repositories, trigger automated PR reviews only for trusted contributors or via a manual label, and keep write tokens off untrusted fork PRs. Ace skips edits on forks, ignores comments from outside contributors, and leaves control files (`.github/workflows/`, `AGENTS.md`, `CLAUDE.md`, `ace/`) untouched.
+> On public repositories, trigger automated PR reviews only for trusted contributors or via a manual label, and keep write tokens off untrusted fork PRs. Ace skips edits on forks, ignores comments from outside contributors, and leaves control files (`.github/workflows/`, `AGENTS.md`, `CLAUDE.md`, `ace/`, `.agents/`, `.claude/`) untouched.
 
 ## Ticket states
 
@@ -43,6 +43,6 @@ Common runner prompts:
 - **PR review:** `Run ace-review on pull request #12 and comment on it.` For review stages, such as one per label, name the auditors: `Run ace-review on pull request #12 with the spec auditor and comment on it.` Each set of auditors keeps its own comment.
 - **Ticket worker:** `Run ace-work-ticket.` (or `Run ace-work-ticket. Open the pull request as a draft.`). Run at most one ticket worker at a time.
 - **Scheduled audit:** `Run ace-audit security.` (or another domain: `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`).
-- **PR explainer:** Add `ace-explain` to your review step to post a walkthrough and quiz on every pull request.
+- **PR explainer:** Add `ace-explain` to your review step to post a code walkthrough on every pull request.
 
 Leave every merge to a person. Ace stops at an open pull request.

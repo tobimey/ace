@@ -1,6 +1,6 @@
 # Explainer
 
-Write an explainer for a change so a reviewer understands it before they judge it. Done means one explainer is on the pull request, replacing any earlier one, or it is in the reply when there is no pull request.
+Write an explainer for a change so a reviewer understands it before they judge it. Done means the explainer is in the reply, or on the pull request (replacing any earlier one) when the caller asked to post it.
 
 ## Constraints
 
@@ -81,8 +81,8 @@ Model: <model id>
 
 ## 4. Post it
 
-When the caller passed a pull request, post the explainer as "Comment on a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says, passing `--marker ace-explain` so an earlier explainer comment is replaced.
+When the caller asked to post or comment on a pull request, post the explainer as "Comment on a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says, passing `--marker ace-explain` so an earlier explainer comment is replaced.
 
-Without a pull request, the explainer is the reply.
+Otherwise, the explainer is the reply.
 
-**Reply:** with a pull request, the comment URL. Without one, the explainer.
+**Reply:** when posted, the comment URL. Otherwise, the explainer.

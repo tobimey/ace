@@ -4,31 +4,14 @@ Tickets live in GitHub Issues, as `ticket_tracker` in `ace/config.json` says. Ac
 
 ## Project and fields
 
-Priority field id `<PRIORITY_FIELD_ID>`. Size field id `<SIZE_FIELD_ID>`. Both are org issue fields of `<ORG>`. Project: `<PROJECT_OWNER>` project `<PROJECT_NUMBER>`.
+Project: `<PROJECT_OWNER>` project `<PROJECT_NUMBER>`, with single-select fields `<PRIORITY_FIELD>` and `<SIZE_FIELD>`. This works for projects owned by a user or an org.
 
-Set Priority and Size, when the caller supplied them:
-
-```bash
-gh api --method POST "/repos/OWNER/REPO/issues/NUMBER/issue-field-values" \
-  --input - <<'EOF'
-{"issue_field_values":[{"field_id":<PRIORITY_FIELD_ID>,"value":"High"},{"field_id":<SIZE_FIELD_ID>,"value":"M"}]}
-EOF
-```
-
-Replace both `value` strings. Use POST, which keeps the other fields.
-
-If the field post returns 422, load the ids and post once more. Keep the ticket either way.
-
-```bash
-gh api "/orgs/<ORG>/issue-fields" \
-  -H "X-GitHub-Api-Version: 2026-03-10" \
-  --jq '.[] | select(.name=="Priority" or .name=="Size") | {id, name}'
-```
-
-Add the ticket to the project:
+Add the ticket to the project, then set Priority and Size when the caller supplied them (one field per call):
 
 ```bash
 gh project item-add <PROJECT_NUMBER> --owner <PROJECT_OWNER> --url TICKET_URL
+gh project item-edit <PROJECT_NUMBER> --owner <PROJECT_OWNER> --url TICKET_URL --field "<PRIORITY_FIELD>" --value High
+gh project item-edit <PROJECT_NUMBER> --owner <PROJECT_OWNER> --url TICKET_URL --field "<SIZE_FIELD>" --value M
 ```
 
-If this fails, keep the ticket.
+Replace both values with the option names. If a command fails, keep the ticket and name the failure in the reply (an old `gh` without `--field` needs `gh upgrade`).

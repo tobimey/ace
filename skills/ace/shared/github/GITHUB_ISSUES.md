@@ -1,6 +1,6 @@
 # Ticket tracker: GitHub Issues
 
-Built-in tracker used when `ticket_tracker` in `ace/config.json` is `github-issues`. Any section in the project's `ace/TICKET_TRACKER.md` replaces the matching job below, so a project overrides only what differs (such as `Defaults: Assignee` or `Project and fields`). Without `ticket_tracker: "github-issues"` and without `ace/TICKET_TRACKER.md`, there is no tracker.
+Built-in tracker used when `ticket_tracker` in `ace/config.json` is `github-issues`. Any section in the project's `ace/TICKET_TRACKER.md` replaces the matching job below, so a project overrides only what differs (such as `Defaults: Assignee`). Without `ticket_tracker: "github-issues"` and without `ace/TICKET_TRACKER.md`, there is no tracker.
 
 - `REPO`: `gh repo view --json nameWithOwner --jq .nameWithOwner`
 - Keep `ace-created` on every ticket that has it; it marks Ace as author, separate from ticket state.
@@ -34,8 +34,6 @@ Creates the ticket with `ace-created`, state label (`ace:needs-human`, or `ace:r
 bash <dir>/issue-write.sh open --repo REPO --title-file TITLE_FILE --body-file - --type TYPE --risk low|high [--assignee LOGIN] [--ready]
 ```
 
-After create, follow the "Project and fields" section of `ace/TICKET_TRACKER.md` when it exists, using the printed issue number.
-
 ## Update a ticket
 
 Updates title, body, `risk:high`, and type while keeping other labels. Prints JSON `{number, url, type_set}`.
@@ -43,8 +41,6 @@ Updates title, body, `risk:high`, and type while keeping other labels. Prints JS
 ```bash
 bash <dir>/issue-write.sh update NUMBER --repo REPO --title-file TITLE_FILE --body-file - [--type TYPE] [--risk low|high]
 ```
-
-Follow "Project and fields" in `ace/TICKET_TRACKER.md` when it exists.
 
 ## Set a ticket state
 

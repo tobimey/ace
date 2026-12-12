@@ -1,6 +1,6 @@
 # Standards module (`standards`)
 
-Configures `ace/CODING_STANDARDS.md` (and optional package standards in a monorepo) in two steps (grouped questions, then save). Read [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) silently first.
+Configures `ace/CODING_STANDARDS.md` (and optional package standards in a monorepo) in two steps (grouped questions, then save). Read [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) first.
 
 When the project keeps its standards in its own docs (a pointer in `ace/CODING_STANDARDS.md`, or docs found as Step 1 of [CORE.md](CORE.md) says), keep them there: read them, ask only for what they lack, and on save write the answers into `ace/CODING_STANDARDS.md` next to its pointer lines, which you create when missing. In Question 3, offer only the starter rules they lack.
 
@@ -14,7 +14,7 @@ Ask these questions together in one step card (numbered per [QUESTIONS.md](../ac
   1. **Trust boundaries**: Which parties does this project trust? **A)** None (treat every caller as untrusted) · **B)** Specific parties (name them, such as admins, backend services, or internal network). Recommend **A**.
   2. **Skipped paths & accepted risks**: Add extra skipped paths or accepted risks? **A)** Keep defaults only · **B)** Add paths or accepted risks (list them). Recommend **A**.
   3. **Starter coding rules**: Keep these starter rules? **A)** Keep all of them · **B)** Remove or add specific rules (tell me which). Recommend **A**.
-  4. *(Monorepo with package `ace/` folders only)* **Package-specific rules** (`<package list>`): Do any packages need their own rules? **A)** No, root coding standards cover all packages · **B)** Yes (name the package and its rules). Recommend **A**.
+  4. _(Monorepo with package `ace/` folders only)_ **Package-specific rules** (`<package list>`): Do any packages need their own rules? **A)** No, root coding standards cover all packages · **B)** Yes (name the package and its rules). Recommend **A**.
 
 ## Step 2 of 2 · ✅ Save coding standards
 

@@ -18,4 +18,4 @@ File only a break later editors are likely to copy. Drop a one-off nit. Ties go 
 
 ## Ticket
 
-Title starts with `Chore: `. Type is `Chore`. Priority is `Medium`. Who this is from is Health Auditor. Goal is what a later editor of this code can rely on, in everyday words. Task is the concrete refactor, with `path:lines` and the rule. Done when is the named code matching that rule, with behavior unchanged.
+Title starts with `Chore: `. Type is `Chore`. Who this is from is Health Auditor. Goal is what a later editor of this code can rely on, in everyday words. Task is the concrete refactor, with `path:lines` and the rule. Done when is the named code matching that rule, with behavior unchanged.
