@@ -36,4 +36,4 @@ When the user asks about your own choices in this session, also answer from the 
 5. **Show it.** Open the diff or the code when that is the fastest way to land a point. For anything with three or more moving parts, draw a series of diagrams, each one redrawing the last and adding one part, so the user watches the system assemble. A simple point needs no diagram.
 6. **Close the loop.** When the user and you settled on a term that the glossary lacks or defines differently, propose the change to the glossary, as [GLOSSARY.md](../ace/shared/contracts/GLOSSARY.md) says.
 
-**Reply:** the main point first, then the plain account of what, how, and why, with each source's hedges intact. End with the open questions worth following up, such as a why the record left open. With no live user, deliver it in one pass and put the offer to go deeper at the end.
+**Reply:** the main point first, then the plain account of what, how, and why, with each source's hedges intact. End with open questions worth following up (such as a why the record left open) or an offer to go deeper.

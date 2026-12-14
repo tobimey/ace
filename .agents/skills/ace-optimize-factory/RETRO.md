@@ -18,7 +18,7 @@ Suggest improvements to the coding agent's **environment** so future runs go bet
 3. Look for candidates for improvement in these categories.
 
 - **Navigation**: did the agent struggle to locate files or hidden dependencies? Add a navigation pointer.
-- **Automated checks**: read the repo's lint, typecheck, test, and CI config first. Flag mistakes a deterministic check could catch, unwired or silently passing checks, or a repo with no pre-commit or CI guardrail.
+- **Automated checks**: read the repo's lint, typecheck, test, and CI config first. Flag mistakes a deterministic check could catch, unwired or silently passing checks, a repo with no pre-commit or CI guardrail, or no end-of-turn check hook for an agent the team uses.
 - **Coding standards**: the reviewer reads only a diff and has the least context pressure. Send mechanical violations (banned APIs, import shapes, file locations) to a linter, hook, or CI check. Keep `ace/CODING_STANDARDS.md` for judgement calls no check can replace, and add navigation pointers to docs folders once it passes 1,000 lines.
 - **Glossary**: did mismatched terms cause confusion? Add or sharpen the term in the glossary.
 - **AGENTS.md**: does any agents file break [AGENTS_FILE.md](AGENTS_FILE.md) or hold rules that belong in checks or coding standards?

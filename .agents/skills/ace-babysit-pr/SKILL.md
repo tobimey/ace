@@ -88,7 +88,7 @@ One pull request at a time, in this order.
 
    A bot that raises a point again after a reply with proof gets one reply that links the first one, and no code change.
 
-5. **Run the checks** in the "Checks" section of `ace/VERIFY.md` (and package verify files). When a fix breaks a check, revert that fix and turn its comment into a reply that proposes it.
+5. **Run the checks** with `bash ace/check.sh` (without it, the "Checks" commands of `ace/VERIFY.md` and package verify files). When a fix breaks a check, revert that fix and turn its comment into a reply that proposes it.
 6. **Commit and push.** Commit the fixes with conventional titles, `fix:` for a check or a bug, `refactor:` or `test:` where that fits, and push (per Constraints).
 7. **Reply** after the push, so each reply can name its commit. Reply inside the thread as "Reply to a review thread" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says, passing `--resolve` only for a thread a bot opened (its first comment has `bot: true`), or answer the inbox items in one comment quoting each point.
 
@@ -119,8 +119,7 @@ Drop each list that is empty.
 
 ## Stop for a person
 
-Use this when a step above says so, or when a skill you follow would ask the user.
+Use this when a step above says so, or when a skill you follow raises an open question.
 
 1. Keep the commits that pass the checks, and push them.
-2. When a person is in the session, ask each question in the question format in [QUESTIONS.md](../ace/shared/QUESTIONS.md) after the report, and continue once they answer.
-3. When nobody answers in the session, post them as one comment with marker `ace-babysit-questions` (in place of `ace-babysit`), ending with `Reply with "Ace, ..." to answer.` Replace the state's `open_question` if set; otherwise post a new one.
+2. Post the questions in the format of [QUESTIONS.md](../ace/shared/QUESTIONS.md) as one comment with marker `ace-babysit-questions` (in place of `ace-babysit`), ending with `Reply with "Ace, ..." to answer.` Replace the state's `open_question` if set; otherwise post a new one.

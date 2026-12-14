@@ -1,16 +1,17 @@
 ---
 name: ace-garden
-description: Makes one small cleanup in one scope, for a topic such as naming, comments, tautological tests, pass-through code, outdated dependencies, or a custom auditor in ace/auditors/.
+description: Makes one small cleanup in one scope, for a topic such as naming, comments, tautological tests, unguarded code (mutants), pass-through code, outdated dependencies, or a custom auditor in ace/auditors/.
 disable-model-invocation: true
 ---
 
 # Garden
 
-Make one small cleanup for the topic the caller names, in one scope, with behavior unchanged. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means one finding is fixed and `ace-implement` passed, or no finding has a clean fix and the report names up to three candidates.
+Make one small cleanup for the topic the caller names, in one scope, with behavior unchanged. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means one finding is fixed and `ace-implement` passed (plus `ace-open-pr` when asked), or no finding has a clean fix and the report names up to three candidates.
 
 ## Requires
 
 - `ace-implement`
+- `ace-open-pr`
 - `ace-plan`, for its [ADR.md](../ace-plan/ADR.md)
 
 ## Topics
@@ -18,6 +19,7 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 - [Naming](NAMING.md): names that hide why a thing exists or what it does.
 - [Comments](COMMENTS.md): tautological, stale, or excuse comments and unjustified suppressions.
 - [Tests](TESTS.md): tests that cannot fail.
+- [Mutants](MUTANTS.md): code no test guards, found by the mutation tool in "Deep checks".
 - [Pass-through](PASS_THROUGH.md): wrappers and values that only forward.
 - [Deps](DEPS.md): outdated dependencies, bumped as one batch.
 - Custom: each auditor in `ace/auditors/`, by its name, such as `caching` for `ace/auditors/CACHING.md`. Read with defaults from [CUSTOM.md](../ace/shared/auditors/CUSTOM.md); its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. An auditor that says every finding needs a person runs as a report.
@@ -33,10 +35,10 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 
 ## Workflow
 
-1. **Pick the topic and scope.** Run the topic the caller names. When it names none, ask which and list the topics. With nobody to ask, stop and name them. The scope is the folder, feature, or files the caller names. Otherwise it is the folder that changed most in the commit history of the last few months. Deps always covers the whole repository.
+1. **Pick the topic and scope.** Run the topic the caller names; when none is named, list the topics and stop. The scope is the folder, feature, or files the caller names, else the folder most changed in recent commit history. Deps always covers the whole repository.
 2. **Scan.** Read the topic file, do its Before scanning section, then find what its Find section lists in the scope.
 3. **Drop and pick.** Apply its Drop section. Pick the finding with the clearest fix, not the biggest. When none has a clean fix, report up to three candidates and stop.
-4. **Fix.** Follow `ace-implement` with the fix as the plan, shaped as the topic's Fix section says. When the fix outgrows the constraints, revert it, report it as a candidate, and stop.
+4. **Fix.** Follow `ace-implement` with the fix as the plan (implement only), per the topic's Fix section. When the fix outgrows the constraints, revert it, report it as a candidate, and stop. If the fix passed and the caller asked to open a pull request, run [ace-open-pr](../ace-open-pr/SKILL.md).
 
 ## Report
 

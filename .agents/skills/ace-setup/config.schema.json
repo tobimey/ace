@@ -19,10 +19,10 @@
           "type": "string",
           "enum": ["none", "obvious", "reasonable"],
           "default": "obvious",
-          "description": "Which findings and valid review comments ace-review (in automated runs or when asked to fix) and ace-babysit-pr fix automatically. Spec and architecture findings, and fixes that change a product decision, a public contract, stored data or a migration, auth, or billing, always wait for a person.",
+          "description": "Which findings and valid review comments ace-review (when asked to fix without naming a level) and ace-babysit-pr fix automatically. Spec and architecture findings, and fixes that change a product decision, a public contract, stored data or a migration, auth, or billing, always wait for a person.",
           "enumDescriptions": [
             "Fix nothing automatically; report findings or reply with proposals.",
-            "Fix only issues with one clearly correct fix (interactive reviews stay read-only and offer fixes locally).",
+            "Fix only issues with one clearly correct fix.",
             "Also pick the best fix when several fixes are reasonable."
           ]
         },
@@ -54,7 +54,7 @@
         "require_other_model": {
           "type": "boolean",
           "default": false,
-          "description": "When true, a session never reviews a change it built: it gives the line to send to another model, such as a new session on a different model or the user's runner. When false, it reviews the change on request and adds a one-line tip that a different model catches more."
+          "description": "When true, ace-review never reviews a change this model built: it gives the line to send to another model, such as a new session on a different model or the user's runner. When false, it reviews the change on request and adds a one-line tip that a different model catches more."
         }
       }
     },
