@@ -34,7 +34,7 @@ Packages whose major version only a person bumps: frameworks, compilers, and run
 - Use the terms in `ace/GLOSSARY.md` for names. One name per concept.
 - Validate input where it enters the system: requests, files, environment, third-party responses. Trust it after that.
 - Handle an error where something can be done about it. Never swallow an error silently.
-- Delete dead code, commented-out code, and unused exports. Version control keeps the history.
+- Simplify by cutting or merging existing code before adding a new layer, flag, or wrapper. Delete dead code, commented-out code, and unused exports. Version control keeps the history.
 - A comment says why, not what.
 
 ## Skills

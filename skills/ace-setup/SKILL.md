@@ -6,62 +6,43 @@ disable-model-invocation: true
 
 # Ace Setup
 
-Guide the user step by step through setting up Ace in this project. Core setup turns on interactive chat and verification; optional modules customize chat & reviews (`standards`, `settings`), set up tests (`testing`), or add tickets & automation (`tickets`, `cycle`).
+Guide the user step by step through setting up Ace. Core setup enables chat workflows and automatic checks; optional modules add testing, custom rules, settings, tickets, or automation.
 
-Done means every step of the chosen run finished, every written file has no `<PLACEHOLDER>` left, and the user received the final summary.
+Done means every step of the chosen run finished, no `<PLACEHOLDER>` remains, and the user received the summary and next steps.
 
 ## Requires
 
 - `ace-verify`, for its [DEFAULTS.md](../ace-verify/DEFAULTS.md)
 
-## Step-by-step experience
+## Rules for every turn
 
-Follow these rules on every turn of setup:
-
-1. **One step at a time**: inspect the project first, print the step card, wait for the user's reply, then apply the confirmed change and advance. Group related independent questions into one step card (numbered `1`, `2`, `3`, like `ace-plan`), and split turns when a later step depends on an answer or previews files.
-2. **Use the step card**: print each step's heading, **Why**, and summary label (`·`-separated items) using the guide's wording and project `<slots>`, then ask its decision(s) per [QUESTIONS.md](../ace/shared/QUESTIONS.md) (numbered when grouped; keep emojis in native question tools where supported). Omit `of <Y>` while the total depends on an answer.
-
-   ```markdown
-   ### <emoji> Step <X> of <Y> · <Title>
-
-   **Why:** <one or two short sentences>
-
-   **<summary label>:**
-
-   - <one compact bullet per item>
-
-   **❓ 1 - <Question>**
-
-   - **A)** <option>
-   - **B)** <option>
-
-   ➡️ <recommendation>
-   ```
-
-3. **No internal jargon**: keep internal Ace terms (such as "adapter", "contract", or "provider") and internal skill paths out of chat replies. Name only the project files being created or updated.
-4. **Fast-track on request**: when the user asks to use defaults, run automatically, or skip confirmations, write the remaining drafts directly and show one compact final recap.
+1. **One step at a time**: inspect the repo first, print the step card, wait for the reply, then write confirmed files and advance. Group independent questions in one card; split turns when a step depends on an answer or previews files. Write nothing before confirmation (unless fast-tracked).
+2. **Card & recommendations**: start with `### <emoji> Step <X> of <Y> · <Title>` (omit `of <Y>` when total depends on an answer), a 1–2 sentence **Why**, compact findings/preview, then decisions per [QUESTIONS.md](../ace/shared/QUESTIONS.md). Always list the recommended choice first, mark it `(recommended)`, and add a 1-line plain-English `➡️` reason why.
+3. **Write for beginners**: assume the user may be new to Ace and coding agents. Use everyday words first (technical term in brackets), state what each file or choice does in practice and what happens if skipped, and keep internal Ace jargon ("adapter", "contract", "provider", skill paths, raw config keys or section names) out of chat prompts. Name only project files being written.
+4. **Fast-track on request**: if asked to use defaults or skip confirmations, write the remaining drafts and print one final recap.
+5. **Close with next steps**: after any run (except between modules in `full`), recap saved files (editable drafts), then list unconfigured modules from the table below with their command, 1-line purpose, and recommendation for this repo (plus `/ace-setup full` if several remain).
 
 ## Pick the run
 
-Load only the sibling file(s) needed for this run:
+Load only the sibling guide(s) needed:
 
-- **No argument, Ace not set up** (no `ace/VERIFY.md` and no `<!-- added by ace -->` `## Ace` block in the root agents file; `ace-plan` may have made other `ace/` files): core setup. Load [CORE.md](CORE.md) for Steps 1 to 4, then stop with tailored starter prompts.
-- **Module name(s) or `full`**: run requested modules in table order (`full` first runs each [CORE.md](CORE.md) step whose files are missing or incomplete, then remaining modules).
-- **No argument, Ace set up**: update after an Ace update. Load [UPDATE.md](UPDATE.md) and [CORE.md](CORE.md).
+- **No argument, not set up** (no `ace/VERIFY.md` and no `<!-- added by ace -->` `## Ace` block in the root agents file): core setup ([CORE.md](CORE.md)).
+- **Module name(s) or `full`**: run requested modules in table order. For `full`, print a 1-line roadmap (core + modules), finish missing [CORE.md](CORE.md) steps, then run remaining modules.
+- **No argument, already set up**: update ([UPDATE.md](UPDATE.md) and [CORE.md](CORE.md)).
 
-| Group | Module | Guide | Writes | Unlocks |
+| Module | Guide | Writes | Adds | When to run |
 | --- | --- | --- | --- | --- |
-| Customize chat & reviews | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Project coding rules, trust boundaries, accepted risks |
-| Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `review`, `pull_requests`, `write_adrs` |
-| Testing | `testing` | [TESTING.md](TESTING.md) | Test tools, example tests, `ace/VERIFY.md` | Unit, end-to-end, property, and mutation tests |
-| Tickets & automation | `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | Tickets, `ace-audit`, `ace-work-ticket`, spec auditor |
-| Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated runners (CI, schedules, cloud agents) |
+| `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Custom review rules, trusted callers, ignored paths | **Recommended** to enforce team rules (defaults apply without it) |
+| `testing` | [TESTING.md](TESTING.md) | Test tools, examples, `ace/VERIFY.md` | Unit, E2E, property, and mutation tests | **Recommended next** if unit/E2E tests are missing |
+| `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | GitHub Issues, Linear, or Jira integration | **Optional (teams/backlogs)** — plans print in chat without it |
+| `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | Auto-fix level, draft PRs, PR cap, 2nd-model review, ADRs | **Optional** — only to change defaults |
+| `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated CI, cloud-agent, or scheduled runs | **Optional (automation)** — skip while starting runs in chat |
 
 ## Constraints
 
-- Keep `AGENTS.md` and `CLAUDE.md` at the repo root, and project config in `ace/` (move any stray root `VERIFY.md` there).
-- In a monorepo, packages with their own checks or app get `PACKAGE/ace/VERIFY.md` (and `PACKAGE/ace/CODING_STANDARDS.md` when they have package-specific rules; root coding standards win on conflict).
-- Preserve existing content in files; add only what is missing or confirmed.
-- Write only files for the chosen run; leave optional files absent so their defaults and [config.schema.json](config.schema.json) apply.
-- Write every required section using the headings in [templates/](templates/) (and [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for custom trackers). For built-in GitHub Issues ([GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)), write only sections that differ.
-- Ask for no tokens or secrets; write workflow files only when confirmed in `cycle`. Pull requests work on GitHub with no setup.
+- Keep `AGENTS.md` and `CLAUDE.md` at repo root, and Ace config in `ace/` (move any stray root `VERIFY.md` there).
+- Monorepo: packages with their own checks or app get `PACKAGE/ace/VERIFY.md` (and `PACKAGE/ace/CODING_STANDARDS.md` if needed; root rules win on conflict).
+- Preserve existing file content; add only missing or confirmed parts.
+- Write only files for the chosen run; leave optional files absent so defaults and [config.schema.json](config.schema.json) apply.
+- Match headings in [templates/](templates/) (and [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for custom trackers). For built-in GitHub Issues ([GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)), write only sections that differ.
+- Ask for no tokens or secrets; write workflow files only when confirmed in `cycle`. GitHub PRs work with no setup.

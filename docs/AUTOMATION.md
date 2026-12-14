@@ -40,9 +40,10 @@ Ace works with any runner: GitHub Actions, cloud agent UIs (such as Cursor Cloud
 
 Common runner prompts:
 
-- **PR review:** `Run ace-review on pull request #12 and comment on it.` For review stages, such as one per label, name the auditors: `Run ace-review on pull request #12 with the spec auditor and comment on it.` Each set of auditors keeps its own comment.
+- **PR review:** `Run ace-review on pull request #12, fix what it allows, and comment on it.` For review stages, such as one per label, name the auditors: `Run ace-review on pull request #12 with the spec auditor, fix what it allows, and comment on it.` Each set of auditors keeps its own comment. Leave out `fix what it allows` for a review that changes no code.
 - **Ticket worker:** `Run ace-work-ticket.` (or `Run ace-work-ticket. Open the pull request as a draft.`). Run at most one ticket worker at a time.
 - **Scheduled audit:** `Run ace-audit security.` (or another domain: `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`).
+- **Scheduled garden:** `Run ace-garden naming and open a pull request.` (or another topic: `comments`, `tests`, `mutants`, `pass-through`, `deps`, or a custom auditor in `ace/auditors/`). Needs no ticket tracker.
 - **PR explainer:** Add `ace-explain` to your review step to post a code walkthrough on every pull request.
 
 Leave every merge to a person. Ace stops at an open pull request.

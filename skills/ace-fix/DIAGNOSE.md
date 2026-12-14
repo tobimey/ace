@@ -36,7 +36,7 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 
 5. **Clean up.** Remove every tagged debug line and throwaway file, keeping only a failing test at the confirmed seam.
 
-6. **Report.** When called inside `ace-fix`, fold cause and seam into the combined reply. Otherwise print (omitting empty `Ruled out` or `Gaps`):
+6. **Report.** Print (omitting empty `Ruled out` or `Gaps`):
 
 ```
 Symptom: what the user saw, as the loop shows it

@@ -1,56 +1,41 @@
 # Update existing setup
 
-Brings an existing `ace/` setup up to date after an Ace release, updating the files the project already has and creating a missing `ace/VERIFY.md` and check hooks.
+Brings an existing `ace/` setup up to date after an Ace release, updating the files the project already has and adding a missing `ace/VERIFY.md` or check hooks.
 
 ## Step 0 · Audit setup
 
 Inspect what already exists (including monorepo package `ace/` folders):
 
-1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for a custom tracker, the `cycle` module for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`, and an `ace/CODING_STANDARDS.md` that only points to other docs. Note a missing `ace/VERIFY.md`, an `ace/check.sh` that is missing or differs from [templates/check.sh](templates/check.sh), and hook entries that are missing or differ from [HOOKS.md](HOOKS.md) (for the agents whose hook files hold an Ace entry, or the default agents when none does).
+1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section in its template under [templates/](templates/) (or [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for custom trackers, `cycle` for `CYCLE.md`) exists. Skip sections covered by built-in `github-issues` and a pointer-only `ace/CODING_STANDARDS.md`. Note a missing `ace/VERIFY.md`, a missing or outdated `ace/check.sh` vs. [templates/check.sh](templates/check.sh), and missing or outdated hook entries vs. [HOOKS.md](HOOKS.md) (for agents already hooked, or the default agents when none are hooked).
 2. Check `ace/config.json` (when present) per "Schema update" below.
-3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (vs. the `## Ace` block in [CORE.md](CORE.md)).
-4. Find duplicate skills and (when `ace/CODING_STANDARDS.md` is missing) existing coding standards docs, as the scan in [CORE.md](CORE.md) says.
+3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (vs. [CORE.md](CORE.md)).
+4. Find duplicate skills and (when `ace/CODING_STANDARDS.md` is missing) existing coding standards docs, per [CORE.md](CORE.md).
 
-If nothing is missing or outdated, print this and stop:
-
-```markdown
-✅ **Your Ace setup is up to date!**
-
-All existing files in `ace/` and `<root agents file>` are current. Ask "what's set up here" anytime to see your setup, or run `/ace-setup <module>` to add one.
-```
+If nothing is missing or outdated, print `✅ **Your Ace setup is up to date!**` (noting `"what's set up here"` shows current config anytime), list unconfigured optional modules per [SKILL.md](SKILL.md), and stop.
 
 ## Step 1 · Preview & confirm updates
 
-Print the step card with the heading `🔄 **Ace Setup Update**` in place of the step line.
+Print a step card titled `🔄 **Ace Setup Update**`:
 
-- **Why:** A newer version of Ace updated sections, settings, or the `## Ace` block. Your choices stay intact.
-- **Planned updates:** `<file>`: add `<sections>` (or remove `<retired key>`) · `<root agents file>`: <missing Glossary lines or swap older `## Ace` block to current block> · duplicate skills to delete (`<skill>` → `<Ace skill>`) · `ace/CODING_STANDARDS.md`: pointer to `<docs>` · `ace/VERIFY.md`: create (shown before saving) · `ace/check.sh` and `<hook files>`: create or update
-- **Question:** Apply these updates? **A)** Yes, apply updates · **B)** Skip specific items (tell me which)
-- **Recommend:** **A)** Keeps your setup aligned with the installed Ace version.
+- **Why:** A newer version of Ace updated sections, settings, or the `## Ace` block. Explain briefly in plain words what changed; reassure the user their own choices stay intact.
+- **Planned updates:** list each file and what will be added, updated, or removed (`ace/VERIFY.md` shown before saving; duplicate skills listed as `<skill>` → `<Ace skill>`).
+- **Question:** Apply these updates? **A)** Yes, apply updates (recommended — keeps your setup aligned with the installed Ace version) · **B)** Skip specific items (tell me which).
 
 ## Step 2 · Apply & verify
 
 On confirm:
 
-1. For each missing section in an existing `ace/` file, copy it from its template in [templates/](templates/) (or the matching module guide when the template omits it) and fill placeholders. For a non-GitHub ticket tracker, write the missing section using that tracker's tool as the `tickets` module says.
-2. Update `ace/config.json` per "Schema update", add missing Glossary lines, add or replace an older `## Ace` block in the root agents file, delete confirmed duplicate skills, and write the standards pointer, each per [CORE.md](CORE.md).
-3. If `ace/VERIFY.md` is missing, run Step 2 (**Checks & Verification**) from [CORE.md](CORE.md). Otherwise write `ace/check.sh` and the confirmed hook entries as [HOOKS.md](HOOKS.md) says.
-4. If any verify file was created or gained a new section, or `ace/check.sh` was created, run Step 4 (**Test your checks**) from [CORE.md](CORE.md) for that file before finishing.
+1. Add each missing section from its template in [templates/](templates/) (or matching module guide / custom tracker tool) and fill placeholders.
+2. Update `ace/config.json` per "Schema update", add missing Glossary lines, add or replace an older `## Ace` block, delete confirmed duplicate skills, and write any standards pointer, each per [CORE.md](CORE.md).
+3. If `ace/VERIFY.md` is missing, run Step 2 (**Checks & Verification**) from [CORE.md](CORE.md). Otherwise write `ace/check.sh` and confirmed hook entries per [HOOKS.md](HOOKS.md).
+4. If any verify file was created or gained a new section, or `ace/check.sh` was created, run Step 4 (**Test your checks**) from [CORE.md](CORE.md) for it.
 
-End with a compact recap:
-
-```markdown
-🎉 **Ace setup updated!**
-
-**Updated:**
-
-- ✅ `<file>`: <sections added or keys removed>
-```
+End with a compact `🎉 **Ace setup updated!**` list of updated files, then list unconfigured optional modules per [SKILL.md](SKILL.md).
 
 ## Schema update
 
 For an existing `ace/config.json`, ask no settings questions:
 
 1. Keep every value whose key is still in [config.schema.json](config.schema.json).
-2. Remove keys no longer listed in the schema and note each removed key in the summary.
-3. Leave missing settings absent so their defaults apply. Never add `ticket_tracker` here: when it is missing and the project uses GitHub Issues, end the recap with one line offering `/ace-setup tickets`.
+2. Remove retired keys no longer in the schema and note each in the summary.
+3. Leave missing settings absent so their defaults apply. Never add `ticket_tracker` here; if missing and the repo is on GitHub, highlight `/ace-setup tickets` in the closing module list.

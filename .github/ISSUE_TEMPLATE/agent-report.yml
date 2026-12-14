@@ -1,0 +1,43 @@
+name: Agent report
+description: A problem in an Ace skill or template, found while using Ace (often drafted by /ace-optimize-factory).
+title: "Agent report: "
+labels: [agent-report]
+body:
+  - type: markdown
+    attributes:
+      value: Describe the problem in Ace terms only. Leave out your project's code, paths, names, and session logs.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and step
+      placeholder: ace-review, step 3
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Ace commit
+      description: The skill's `commit` in `skills-lock.json`.
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and model
+      placeholder: Claude Code, claude-opus-5-5
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-fix
+    attributes:
+      label: Proposed fix

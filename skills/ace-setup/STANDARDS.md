@@ -1,27 +1,23 @@
 # Standards module (`standards`)
 
-Configures `ace/CODING_STANDARDS.md` (and optional package standards in a monorepo) in two steps (grouped questions, then save). Read [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) first.
+Configures `ace/CODING_STANDARDS.md` (and optional package files in a monorepo). Read [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) first.
 
-When the project keeps its standards in its own docs (a pointer in `ace/CODING_STANDARDS.md`, or docs found as Step 1 of [CORE.md](CORE.md) says), keep them there: read them, ask only for what they lack, and on save write the answers into `ace/CODING_STANDARDS.md` next to its pointer lines, which you create when missing. In Question 3, offer only the starter rules they lack.
+If the project already keeps standards in its own docs (pointer in `ace/CODING_STANDARDS.md` or found per [CORE.md](CORE.md)), keep them there: ask only for what they lack, offer only missing starter rules in Q3, and write answers alongside the pointer lines.
 
-## Step 1 of 2 · 📏 Coding standards
+## Step 1 of 1 · 📏 Coding standards
 
-Ask these questions together in one step card (numbered per [QUESTIONS.md](../ace/shared/QUESTIONS.md); include Question 4 only in a monorepo with package `ace/` folders). Tell the user they can reply `"save defaults"` to save immediately or answer only what changes.
+Ask in one step card (include Q4 only in a monorepo with package `ace/` folders). Note that Ace already uses sensible starter rules without this file, and the user can reply `"save defaults"` or answer only what changes.
 
-- **Why:** Sets trust boundaries, ignored paths, accepted risks, and coding rules that reviews and audits enforce alongside your linter.
-- **Starter rules:** **Rules:** <1-line summary of the 6 rules> · **Tests:** <1-line summary of the 3 test rules> · **Smells:** <1-line summary of the 5 code smells>, summarized from [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) · **Defaults already skipped:** Generated code, vendored code, lockfiles.
+- **Why:** Sets judgment-call rules a linter can't check, plus who is trusted to call your code, ignored folders, and known trade-offs your team accepts.
+- **Starter rules:** 1-line summary of the 5 coding rules and 3 test rules in [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) · **Already ignored:** generated code, vendored code, lockfiles.
 - **Questions:**
-  1. **Trust boundaries**: Which parties does this project trust? **A)** None (treat every caller as untrusted) · **B)** Specific parties (name them, such as admins, backend services, or internal network). Recommend **A**.
-  2. **Skipped paths & accepted risks**: Add extra skipped paths or accepted risks? **A)** Keep defaults only · **B)** Add paths or accepted risks (list them). Recommend **A**.
-  3. **Starter coding rules**: Keep these starter rules? **A)** Keep all of them · **B)** Remove or add specific rules (tell me which). Recommend **A**.
-  4. _(Monorepo with package `ace/` folders only)_ **Package-specific rules** (`<package list>`): Do any packages need their own rules? **A)** No, root coding standards cover all packages · **B)** Yes (name the package and its rules). Recommend **A**.
+  1. **Trusted callers (`Trust boundaries`)**: **A)** Treat every caller as untrusted (recommended — reviews never miss a permission check) · **B)** Trust specific callers (e.g. admins, internal services).
+  2. **Ignored folders & known trade-offs (`Accepted risks`)**: **A)** Keep defaults only (recommended — add exceptions later if needed) · **B)** Add skipped paths or accepted risks.
+  3. **Starter rules**: **A)** Keep all starter rules (recommended — covers common bugs without duplicating your linter) · **B)** Add or remove rules.
+  4. _(Monorepo only)_ **Package rules** (`<packages>`): **A)** Root rules cover all packages (recommended — simpler to maintain) · **B)** Add rules for specific packages.
 
-## Step 2 of 2 · ✅ Save coding standards
+## Save
 
-Skip asking if the user confirmed saving in Step 1 (such as `"save defaults"`).
+Preview and confirm if the user requested custom edits; write directly on `"save defaults"` or all **A**s.
 
-- **Why:** Writes your confirmed coding standards so future reviews and audits follow them.
-- **Summary:** **Trust boundaries:** <value or "None"> · **Extra skipped paths / accepted risks:** <value or "Defaults only"> · **Rules:** <"All starter rules" or short list of changes> · **Files:** `ace/CODING_STANDARDS.md` <plus any `PACKAGE/ace/CODING_STANDARDS.md`>
-- **Question:** Save coding standards? **A)** Yes, save · **B)** Change something first
-- **Recommend:** **A)** You can edit `ace/CODING_STANDARDS.md` anytime.
-- **On confirm:** create `ace/CODING_STANDARDS.md` from [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) with the confirmed values (adding `## Accepted risks` when provided, removing rejected rules). For each monorepo package with custom rules, create `PACKAGE/ace/CODING_STANDARDS.md` from [templates/PACKAGE_CODING_STANDARDS.md](templates/PACKAGE_CODING_STANDARDS.md) filling `<PACKAGE>`, `<PACKAGE_PATH>`, and `<PACKAGE_RULES>`. End with a one-line `🎉 Coding standards saved!` (or advance to the next module in `full`).
+Write `ace/CODING_STANDARDS.md` from [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) (adding `## Accepted risks` if given, removing rejected rules) and any `PACKAGE/ace/CODING_STANDARDS.md` from [templates/PACKAGE_CODING_STANDARDS.md](templates/PACKAGE_CODING_STANDARDS.md). Close per [SKILL.md](SKILL.md).

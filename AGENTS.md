@@ -43,13 +43,15 @@ Rules:
 
 ### Keep skills short
 
-Every line in a skill costs context and money on each run, so a skill must not grow with every feature. When I ask for a change or a new feature in `skills/`:
+Every line in a skill costs context on every run. Target zero or negative word delta on every change in `skills/`:
 
-- Before you add text, look for text to change instead: a rule that already covers the case, a step to widen, a section to merge, an example to swap.
-- Cut what the change makes redundant, outdated, or obvious to the model. A repeat is redundant only when every run and sub-agent that reads this file also reads the other copy (check skipped steps and sub-agent payloads); grep the callers before you cut or move it.
-- Prefer fewer sequential file hops. Keep every reference strictly one level deep from `SKILL.md` (no pass-through index files, no `shared/ -> shared/` chains). Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, (c) a shared leaf used by two or more skills, or (d) an isolated subagent payload; inline otherwise.
-- Add a new section only when none of the above works, and say why.
-- Give word counts from `wc -w`, also in proposals. When you finish, report the word count of each changed skill before and after. If a skill grew, say what you tried first and why it had to grow.
+- Start every proposal and edit by naming what you will cut, merge, or rewrite in place (rules that already cover the case, steps to widen, text obvious to a capable model). Grep callers first, and cut a repeat only when every run and sub-agent that reads this file also reads the other copy.
+- Keep references one hop deep from `SKILL.md` and follow the split rules in `skills/ace-optimize-factory/SKILLS.md`. Add a new section only when editing existing text cannot hold the change, and say why.
+- Report before/after word counts (`wc -w`, checked by `node scripts/lint-skills.mjs`) in proposals and final reports. When a skill grows, list what you cut first and why the remaining growth is unavoidable.
+
+### Same input, same behavior
+
+A skill never knows who or what called it: no branches on "when nobody answers", "when X called you", "in unattended runs", or "with a person in the session". Who wrote the input is part of the input; who called the skill is not. It changes code, commits, pushes, or posts only when the request asks for that; otherwise it stays read-only and returns its result (a skill's own report block on its target, such as Merge Danger in a pull request description, is part of its output). It never blocks on a question: open questions and proposed fixes go into its output, such as a `Next:` line (``Next: say `fix` to apply the 3 fixable findings.``). Callers that want side effects, such as runner prompts, ask for them in words.
 
 ### Glossary 
 

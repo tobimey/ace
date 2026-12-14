@@ -55,8 +55,8 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 
 1. Summarize each settled decision and noted glossary term, and add approved terms per "Docs".
 2. When `write_adrs` in `ace/config.json` is `true` (default `false`), write an ADR for each decision meeting [ADR.md](ADR.md) and name it.
-3. When a ticket is known or chosen, run [ace-to-ticket](../ace-to-ticket/SKILL.md) (rewrite known ticket; pass single-ticket mode when asked). Else for work bigger than `S`, write `ace/temporary-plans/<slug>.md` and ensure `ace/temporary-plans/` is in `.gitignore`.
-4. **Handoff:** When `ace-implement` called you, skip the temporary plan in step 3 and this handoff, and return the settled decisions to it. Otherwise never run `ace-implement` yourself; only the user starts it. Follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
+3. When a ticket is known or chosen, run [ace-to-ticket](../ace-to-ticket/SKILL.md) (rewrite known ticket; single-ticket mode when asked). Else for work bigger than `S` (except when asked for decisions only), write `ace/temporary-plans/<slug>.md` and ensure `ace/temporary-plans/` is in `.gitignore`.
+4. **Handoff:** Return the settled decisions without starting `ace-implement`. Unless asked for decisions only, follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
 
 ## Docs
 

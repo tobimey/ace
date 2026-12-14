@@ -118,7 +118,16 @@ else
   fail "antigravity hook returns a continue decision" "rc=$rc out=$out"
 fi
 
-# 8. Lets the agent finish after five blocks in a row.
+# 8. As a Cursor hook, keeps the agent working with a follow-up message.
+printf 'change for cursor\n' >>"$repo/README.md"
+run "$repo" --hook cursor
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | jq -e '.followup_message | contains("FAIL")' >/dev/null; then
+  ok "cursor hook returns a follow-up message"
+else
+  fail "cursor hook returns a follow-up message" "rc=$rc out=$out"
+fi
+
+# 9. Lets the agent finish after five blocks in a row.
 repo="$tmp/r8"
 make_repo "$repo" "exit 1"
 blocks=0
@@ -133,7 +142,7 @@ else
   fail "stops blocking after five blocks in a row" "blocks=$blocks last rc=$rc"
 fi
 
-# 9. Rejects an unknown hook.
+# 10. Rejects an unknown hook.
 run "$repo" --hook gemini
 if [ "$rc" -eq 2 ]; then
   ok "rejects an unknown hook"

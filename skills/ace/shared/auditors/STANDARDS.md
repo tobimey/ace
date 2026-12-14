@@ -12,7 +12,7 @@ When `ace/CODING_STANDARDS.md` or a section is missing, use these defaults:
 - **Trust boundaries**: none (treat every caller as untrusted).
 - **Accepted risks**: none.
 - **Dependencies**: frameworks, compilers, and runtimes need a person for major bumps.
-- **Rules, tests, and smells**: follow existing patterns, use glossary terms, validate at boundaries, handle errors visibly, delete dead code, prefer public-interface tests, and flag boolean flags, >4 params, deep nesting, repeated magic values, and 3+ duplicated blocks.
+- **Rules and tests**: follow existing patterns, use glossary terms, validate at boundaries, handle errors visibly, keep comments to external constraints or non-obvious invariants, and write public-interface tests that can fail (one behavior per test).
 
 ## Find
 

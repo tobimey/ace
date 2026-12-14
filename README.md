@@ -20,7 +20,7 @@ Writing code is no longer the bottleneck. Reviewing, verifying, and getting pull
 
 - 🧭 **Native discovery + explicit `/ace-*` skills.** Safe daily workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) work from plain English or `/ace-*` and survive context compaction. Heavy or external skills (`ace-babysit-pr`, `ace-audit`, `ace-garden`, `ace-work-ticket`, `ace-setup`) run only when you invoke them.
 - 🚦 **Merge Danger on every PR.** Every pull request gets a **Door** (`one-way` or `two-way`) and **Blast Radius** (`module`, `feature`, or `product`) rating so reviewers spot risk in two seconds.
-- 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality. In chat it offers safe fixes locally; in CI (or when asked) it pushes fixes your `autonomy.review_fixes` setting allows, runs your checks, and reverts any fix that breaks them.
+- 🛠️ **Reviews that fix and verify.** Ace checks a diff against its spec, your coding standards, and code quality. It offers the safe fixes it found; when asked to fix (as the CI recipe does), it applies or pushes the fixes your `autonomy.review_fixes` setting allows, runs your checks, and reverts any fix that breaks them.
 - 🤖 **PR babysitting to green.** Fixes failing CI, retries flaky checks once, resolves merge conflicts, and answers review threads, requested changes, `ace-review` findings, and comments that start with `Ace` (such as `Ace, rename this.`) until a person is ready to merge.
 - 🏭 **Chat today, factory tomorrow.** Start interactively with zero config. Add tickets and copy-paste [runner recipes](docs/RECIPES.md) for GitHub Actions, cloud agents, or local CLIs whenever you are ready to automate.
 
@@ -71,7 +71,7 @@ Use plain English or `/ace-*` for safe daily workflows, and explicit `/ace-*` co
 |---|---|---|
 | **Plan** | `"/ace-plan dark mode for settings"` or `"Plan dark mode"` | Challenges the idea, settles material decisions with you, and writes a plan or ticket. |
 | **Implement & fix** | `"/ace-fix the login redirect loop"` or `"Implement this plan"` | Finds the root cause or reads the plan, builds test-first, and runs your checks with real proof. |
-| **Review** | `"/ace-review"` or `"Review PR #12"` | Checks the diff against its spec, your coding standards, and code auditors, reports findings (asks before fixing locally; pushes safe fixes and posts its report in CI), and writes Merge Danger. |
+| **Review** | `"/ace-review"` or `"Review PR #12"` | Checks the diff against its spec, your coding standards, and code auditors, reports findings (fixes or posts a comment only when asked, as the CI recipe does), and writes Merge Danger. |
 | **Babysit PRs** | `"/ace-babysit-pr #12"` | Fixes failing CI, resolves conflicts, and answers review comments until ready for a person to merge. |
 | **Clean up & audit** | `"/ace-garden naming src/billing"` or `"/ace-audit security"` | Makes one focused cleanup with behavior unchanged, or audits a domain across the repo and files tickets. |
 
@@ -93,7 +93,7 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
 
 2. **Commit** what it installed: `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`. Every teammate, CI run, cloud agent, and fresh container then shares the same Ace version with no extra install step. To update later, run the install command again and commit.
 
-3. **Run `/ace-setup`** in your coding agent. It walks you through 4 quick steps (project overview and glossary in `AGENTS.md` / `CLAUDE.md`, verification checks in `ace/VERIFY.md` plus hooks that run them each time Claude Code, Codex, or Antigravity finishes a turn, turning Ace on, and optionally testing those checks), previewing every file before writing it (or say `"use all defaults"` to fast-track). It keeps the coding standards docs you already have, offers to delete your own skills that duplicate an Ace skill, and ends with 3 tailored prompts for your repo.
+3. **Run `/ace-setup`** in your coding agent. It walks you through 4 quick steps (project overview and glossary in `AGENTS.md` / `CLAUDE.md`, verification checks in `ace/VERIFY.md` plus hooks that run them each time Claude Code, Codex, Cursor, or Antigravity finishes a turn, turning Ace on, and optionally testing those checks), previewing every file before writing it (or say `"use all defaults"` to fast-track). It keeps the coding standards docs you already have, offers to delete your own skills that duplicate an Ace skill, and ends with 3 tailored prompts for your repo.
 
    <details>
    <summary>Skip setup and paste the minimal AGENTS.md block instead</summary>
@@ -135,6 +135,7 @@ Or run `/ace-setup full` to configure everything in one guided pass.
 - **GitHub only.** Pull requests work on GitHub only, through a logged-in `gh` CLI; Ace handles no tokens. Without GitHub, review, verify, and explain still work on your local diff. Tickets can live in GitHub Issues or another tracker, such as Linear or Jira.
 - **Runs anywhere.** Your laptop, a $5 VPS, a Docker container that starts fresh every time, GitHub Actions, or a cloud agent (such as Cursor Cloud Agents, Codex Cloud, or Claude Code Web). Ace keeps its state in your repo, your ticket tracker, and your pull requests, so a fresh clone with the committed skills is all it needs. It works in shallow and detached CI checkouts, and when a cloud agent picks its own branch or opens its own pull requests, Ace follows it. For a runner with quirks, such as a fixed prompt or a restricted token, write them once in `ace/CYCLE.md`. Copy-paste [runner recipes](docs/RECIPES.md) cover GitHub Actions, cloud agent UIs, and local CLI loops.
 - **Tools.** `git`, `bash`, and `jq`. For pull requests and GitHub Issues, also `gh` (logged in). Headless runs need permission to run shell commands, since nobody is there to approve them.
+- **Operating systems.** macOS and Linux. On Windows, use WSL, or Git Bash (part of Git for Windows) with its `bin` folder on `PATH`, so agents and their check hooks can run `bash`. Ace is untested on Windows.
 
 > [!TIP]
 > Review with a different model than the one that implemented the change. A model tends to miss the mistakes it made. Set `review.require_other_model` in `ace/config.json` to make it a rule.

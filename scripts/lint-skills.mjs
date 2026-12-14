@@ -7,7 +7,9 @@
 //   4. Every backticked ace-* skill referenced in skills/ace/SKILL.md or skills/ace/CONTINUE.md exists.
 //   5. Max reference depth = 1: no file under skills/ace/shared/ links to another .md file under skills/ace/shared/.
 //   6. Parity between disable-model-invocation: true and agents/openai.yaml (allow_implicit_invocation: false).
+//   7. Word-count delta vs HEAD for any touched skill under skills/ (warns on net growth).
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -157,6 +159,84 @@ for (const aceDoc of ['SKILL.md', 'CONTINUE.md']) {
     }
   }
 }
+
+function countWords(text) {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+function runGit(args) {
+  return execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+function reportWordDeltas(currentMdFiles) {
+  try {
+    runGit(['rev-parse', '--verify', 'HEAD']);
+  } catch (err) {
+    console.warn(`Note: skipped skill word-delta check (${err.message.split('\n')[0]}).`);
+    return;
+  }
+
+  const rawStatus = runGit(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--', 'skills']);
+  if (!rawStatus) return;
+
+  const touchedSkills = new Set();
+  const entries = rawStatus.split('\0').filter(Boolean);
+  for (let i = 0; i < entries.length; i += 1) {
+    const status = entries[i].slice(0, 2);
+    const filePath = entries[i].slice(3);
+    const paths = [filePath];
+    if (status.includes('R') || status.includes('C')) {
+      i += 1;
+      if (entries[i]) paths.push(entries[i]);
+    }
+    for (const p of paths) {
+      if (!p.endsWith('.md')) continue;
+      const parts = p.split('/');
+      if (parts[0] === 'skills' && parts[1]) touchedSkills.add(parts[1]);
+    }
+  }
+
+  if (touchedSkills.size === 0) return;
+
+  const currentBySkill = new Map();
+  for (const file of currentMdFiles) {
+    const parts = rel(file).split(path.sep);
+    if (parts[0] === 'skills' && parts[1]) {
+      const list = currentBySkill.get(parts[1]) ?? [];
+      list.push(file);
+      currentBySkill.set(parts[1], list);
+    }
+  }
+
+  console.log('Skill word-count deltas vs HEAD:');
+  for (const skill of [...touchedSkills].sort()) {
+    const headList = runGit(['ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', `skills/${skill}`])
+      .split('\0')
+      .filter((p) => p.endsWith('.md'));
+
+    let before = 0;
+    for (const p of headList) {
+      before += countWords(runGit(['show', `HEAD:${p}`]));
+    }
+
+    let after = 0;
+    for (const file of currentBySkill.get(skill) ?? []) {
+      after += countWords(fs.readFileSync(file, 'utf8'));
+    }
+
+    const delta = after - before;
+    if (before === 0) {
+      console.log(`  INFO: skills/${skill} new (${after} words)`);
+    } else if (delta > 0) {
+      console.warn(`  WARN: skills/${skill} grew by +${delta} words (${before} -> ${after})`);
+    } else {
+      console.log(`  OK:   skills/${skill} ${delta} words (${before} -> ${after})`);
+    }
+  }
+}
+
+reportWordDeltas(mdFiles);
 
 if (errors.length > 0) {
   console.error(`lint-skills failed with ${errors.length} error(s):`);

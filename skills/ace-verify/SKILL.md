@@ -24,7 +24,7 @@ Prove the current change works. Done means every "Checks" command passes with re
 
 ## Workflow
 
-When your harness can start sub-agents, run steps 2 and 3 in one sub-agent so raw test, build, and browser logs stay out of the main context; return only the Report block (plus exact failing output on failure). When it cannot, run them yourself and trim verbose passing output.
+When your harness supports sub-agents, run steps 2 and 3 in one sub-agent so raw logs stay out of the main context, returning only the Report (plus failing output on failure). Otherwise run them directly and trim verbose passing output.
 
 ```
 - [ ] 1. Get the change
@@ -41,17 +41,17 @@ Use the change the caller gave. Otherwise inspect local uncommitted changes, unt
 
 ## 2. Run the checks
 
-Run `bash ace/check.sh`, which runs the "Checks" commands of each verify file from the constraints and prints each command's last lines. Without it, run those commands yourself. Record each command's result and test or check count.
+Run `bash ace/check.sh` (runs each verify file's "Checks" commands); without it, run them directly. Record results and test or check counts.
 
 ## 3. Try the behavior
 
-Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command, try the behavior, and observe the result. If a ready command fails, fall back to an available tool below or ask the user before installing it locally; when nobody answers in the session, list the behavior under Not verified with the missing tool.
+Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command, try the behavior, and observe the result. If a ready command fails, fall back to an available tool per [DEFAULTS.md](DEFAULTS.md); otherwise list the behavior under Not verified with the missing tool (install nothing unasked).
 
 When no line matches a behavior, a tool cannot run here, or "Run the app" or "Check behavior" fails because the file is wrong (wrong port or start order), pick a tool per "Pick the tool" in [DEFAULTS.md](DEFAULTS.md), try the behavior, and note it for step 5.
 
 When you try a behavior in a browser, save a screenshot of what you saw to a temp folder outside the repository, such as one from `mktemp -d`, and note its path for the report.
 
-When the change has no runtime behavior (docs, comments, types only), write that and skip this step. When a behavior cannot be tried here, write exactly what is missing, such as a login or a service, and the line the verify file needs once it is there. List it under Not verified.
+Skip this step when the change has no runtime behavior (docs, comments, types only). When a behavior cannot be tried here, list what is missing (such as a login or service) and the verify-file line needed once it is there under Not verified.
 
 ## 4. Fix and repeat
 
@@ -63,21 +63,20 @@ For each way noted in step 3, propose one line for the matching verify file (pac
 
 When `ace/VERIFY.md` is missing, propose the whole file from [templates/VERIFY.md](../ace-setup/templates/VERIFY.md), also when you noted nothing: "Checks" with the commands you ran in step 2, "Run the app" with how you started the app, or `None.`, and "Check behavior" with each way that worked in step 3. Offer `ace-setup` as the other way to write it.
 
-When the user says yes, make those edits as their own change, apart from the change you verified, and tell the user to commit them on their own. When this work gets a pull request, `ace-open-pr` copies the proposal into its body, so a person finds it also after a run nobody watched.
+Edit verify files only when asked, as their own change apart from the verified work, and tell the user to commit them on their own. When this work gets a pull request, `ace-open-pr` copies the proposal into its body.
 
 ## 6. Report
 
-Omit `Verify file, proposed` and `Not verified` when empty. When called inside a multi-step chat run, fold this into the combined reply (one short pass line when everything passed, plus only failures, unverified items, or proposed verify-file lines).
+Compress passing checks into one line with counts (such as `Checks: pass (types, lint, 42 tests)`); list commands only on failure. Include `Behavior:` (multiple lines as needed) when you drove the app or used screenshots. Omit empty sections.
 
 ```
-Checks:
-- `command`: pass or fail, with count or output summary
+Checks: <one-line pass summary with counts, or failing commands>
 
 Behavior:
-- What you did, and the concrete output you saw. For a browser check, add the screenshot path.
+- What you drove and saw, plus screenshot paths
 
 Verify file, proposed:
-- `path`: the line to add, or the line to fix and its replacement
+- `path`: line to add, or replaced line and replacement
 
 Not verified: what and why
 ```

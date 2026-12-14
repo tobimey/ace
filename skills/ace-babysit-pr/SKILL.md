@@ -119,8 +119,7 @@ Drop each list that is empty.
 
 ## Stop for a person
 
-Use this when a step above says so, or when a skill you follow would ask the user.
+Use this when a step above says so, or when a skill you follow raises an open question.
 
 1. Keep the commits that pass the checks, and push them.
-2. When a person is in the session, ask each question in the question format in [QUESTIONS.md](../ace/shared/QUESTIONS.md) after the report, and continue once they answer.
-3. When nobody answers in the session, post them as one comment with marker `ace-babysit-questions` (in place of `ace-babysit`), ending with `Reply with "Ace, ..." to answer.` Replace the state's `open_question` if set; otherwise post a new one.
+2. Post the questions in the format of [QUESTIONS.md](../ace/shared/QUESTIONS.md) as one comment with marker `ace-babysit-questions` (in place of `ace-babysit`), ending with `Reply with "Ace, ..." to answer.` Replace the state's `open_question` if set; otherwise post a new one.

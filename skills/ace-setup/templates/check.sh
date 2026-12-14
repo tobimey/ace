@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Runs the "Checks" commands of ace/VERIFY.md and of each package ace/VERIFY.md the change touches.
 # Written by ace-setup: change the commands in the verify files, and leave this script as it is.
-# Usage: ace/check.sh [--hook claude|codex|antigravity]
+# Usage: ace/check.sh [--hook claude|codex|cursor|antigravity]
 #   no flag    run the checks and print each command's last lines; exit 0 when all pass, 1 when one fails
 #   --hook H   run as agent H's end-of-turn hook: skip when the agent changed nothing, and on failure
 #              keep the agent working with the failures as its next prompt (up to 5 times in a row)
 # A passing tree is remembered in the git dir, so a second run on the same tree costs nothing.
-# Needs bash and git, plus jq for --hook antigravity. Exit 2 on bad input.
+# Needs bash and git, plus jq for --hook cursor and antigravity. Exit 2 on bad input.
 set -uo pipefail
 
 usage() {
@@ -22,8 +22,8 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 case "$hook" in
-  ""|claude|codex|antigravity) ;;
-  *) echo "error: unknown hook '$hook' (claude, codex, or antigravity)" >&2; exit 2 ;;
+  ""|claude|codex|cursor|antigravity) ;;
+  *) echo "error: unknown hook '$hook' (claude, codex, cursor, or antigravity)" >&2; exit 2 ;;
 esac
 
 # Hooks pass event JSON on stdin. Drain it so check commands cannot read it.
@@ -148,9 +148,9 @@ fi
 printf '%s %s\n' "$fp" "$block_count" >"$state/block"
 msg="Ace checks failed ($failed failed, $passed passed). Fix the code and keep every check as strict as it is. When a failure also happens without your change, it is pre-existing: name it in your reply and finish without further edits.
 $(printf '%s' "$report" | awk '/^FAIL/ { show = 1 } /^PASS/ { show = 0 } show')"
-if [ "$hook" = "antigravity" ]; then
-  jq -n --arg reason "$msg" '{decision: "continue", reason: $reason}'
-  exit 0
-fi
+case "$hook" in
+  cursor) jq -n --arg msg "$msg" '{followup_message: $msg}'; exit 0 ;;
+  antigravity) jq -n --arg reason "$msg" '{decision: "continue", reason: $reason}'; exit 0 ;;
+esac
 printf '%s\n' "$msg" >&2
 exit 2

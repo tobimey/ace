@@ -64,12 +64,12 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # Swap this command for your agent CLI or official GitHub Action; Bash(bash:*) lets it run ace/check.sh.
-          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER} and comment on it."
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER}, fix what it allows, and comment on it."
 ```
 
 > [!TIP]
 > To also post a PR explainer with a code walkthrough, change the prompt to:
-> `Run ace-review on pull request #${PR_NUMBER} and comment on it. Then run ace-explain to post a pull request explainer.`
+> `Run ace-review on pull request #${PR_NUMBER}, fix what it allows, and comment on it. Then run ace-explain to post a pull request explainer.`
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
 
@@ -156,6 +156,57 @@ jobs:
           claude -p --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*)" "Run ace-audit ${DOMAIN}."
 ```
 
+### Scheduled garden (`.github/workflows/ace-garden.yml`)
+
+Runs one small behavior-preserving cleanup per week (rotating across built-in topics by default, or running the topic you pick) and opens a verified pull request when a clean fix exists. Needs no ticket tracker.
+
+```yaml
+name: Ace Scheduled Garden
+
+on:
+  schedule:
+    - cron: "0 6 * * 3"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Garden topic (naming, comments, tests, mutants, pass-through, deps, or a custom auditor; blank rotates weekly)"
+        required: false
+
+concurrency:
+  group: ace-garden
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run Ace garden
+        env:
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ACE_MODEL: claude-sonnet-4-6
+          INPUT_TOPIC: ${{ inputs.topic }}
+        run: |
+          TOPICS=(naming comments tests pass-through deps)
+          TOPIC="${INPUT_TOPIC:-${TOPICS[$((10#$(date +%V) % ${#TOPICS[@]}))]}}"
+          # Swap this command for your agent CLI or official GitHub Action; Bash(bash:*) lets it run ace/check.sh.
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-garden ${TOPIC} and open a pull request."
+```
+
 ---
 
 ## 2. Cloud agent UIs
@@ -164,10 +215,11 @@ If you use a hosted agent hooked directly into GitHub (such as Cursor Cloud Agen
 
 | Job | Trigger | Prompt to paste | Notes |
 |---|---|---|---|
-| **PR review** | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for and comment on it.` | Run once per PR so review and babysit stay out of a loop. Use a different model than the author model. |
+| **PR review** | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for, fix what it allows, and comment on it.` | Run once per PR so review and babysit stay out of a loop. Use a different model than the author model. |
 | **PR babysit** | PR CI failed, review posted, or a comment that starts with `Ace` | `Run ace-babysit-pr on the pull request this run was started for.` | Fixes CI, merges conflicts, answers comments, and stops when a person must decide. |
 | **Ticket worker** | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Limit concurrency to 1 run at a time. Add `Open the pull request as a draft.` if you prefer drafts. |
 | **Scheduled audit** | Weekly schedule | `Run ace-audit security.` | Swap `security` for `logic`, `performance`, `architecture`, `health`, or a custom auditor in `ace/auditors/`. |
+| **Scheduled garden** | Weekly schedule | `Run ace-garden naming and open a pull request.` | Swap `naming` for `comments`, `tests`, `mutants`, `pass-through`, `deps`, or a custom auditor in `ace/auditors/`. |
 
 Cloud agents that pick their own branch or open pull requests themselves need no setup: Ace follows the agent's branch and pull request flow. If your cloud runner has a fixed prompt, restricted token permissions, or posts comments under a personal account, record those overrides in `ace/CYCLE.md` via `/ace-setup cycle`. Ace applies them when a prompt starts with `Runner: <name>.` or when the runner's `Detect` line matches, such as an env var only that runner sets.
 
@@ -182,13 +234,16 @@ Run any Ace job straight from your terminal or a local cron / launchd job:
 claude -p "Run ace-babysit-pr on PR #12 in watch mode."
 
 # Review a PR on a different model than the one that built it
-codex exec "Run ace-review on pull request #12 and comment on it."
+codex exec "Run ace-review on pull request #12, fix what it allows, and comment on it."
 
 # Work the next ready ticket locally
 claude -p "Run ace-work-ticket."
 
 # Run a security audit and file up to 3 tickets
 claude -p "Run ace-audit security."
+
+# Run one focused cleanup and open a verified pull request
+claude -p "Run ace-garden naming and open a pull request."
 ```
 
 Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (`git`, `gh`, `bash` for its helper scripts, and your verify checks) in your CLI's settings or `--allowedTools` flag, and run headless jobs in an isolated container or VM as a non-root user.

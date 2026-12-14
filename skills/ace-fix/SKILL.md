@@ -25,8 +25,8 @@ Diagnose and fix a bug or performance problem. Follow [CONVENTIONS.md](../ace/sh
    - If the problem is slowness with correct results, follow [PERF.md](PERF.md) and then jump to Finish.
    - If the root cause is clear from the report, error, or code, skip diagnosis.
    - Otherwise follow [DIAGNOSE.md](DIAGNOSE.md). If no loop goes red, report what it tried and stop.
-2. **Fix with a regression test:** Run [ace-implement](../ace-implement/SKILL.md) with the cause or diagnosis as the plan. Start with a failing regression test at the diagnosed or public seam (skip only with no seam, and say why).
+2. **Fix with a regression test:** Run [ace-implement](../ace-implement/SKILL.md) with the cause or diagnosis as the plan (implement only). Start with a failing regression test at the diagnosed or public seam (skip only with no seam, and say why).
 3. **Finish:**
    - If the user asked to open a pull request or ship, run [ace-open-pr](../ace-open-pr/SKILL.md).
-   - If the user asked to review it, run [ace-review](../ace-review/SKILL.md) (subject to `review.require_other_model`).
+   - If the user asked to review it, run [ace-review](../ace-review/SKILL.md).
    - Otherwise follow `ace/CYCLE.md` (Build section) or end with one `Next:` line (such as `Next: /ace-open-pr, or /ace-review (best on another model)`).
