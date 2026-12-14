@@ -8,6 +8,10 @@ disable-model-invocation: true
 
 Prove the current change works. Done means every "Checks" command passes with real evidence, each added or altered behavior was tried and observed working, and the report states what ran, what was seen, and any verify file updates.
 
+## Requires
+
+- `ace-setup`, for its [VERIFY.md template](../ace-setup/templates/VERIFY.md)
+
 ## Constraints
 
 - Verify as `ace/VERIFY.md` says, plus each package verify file for the paths the change touches. When a verify file or section is missing, use [DEFAULTS.md](DEFAULTS.md).
@@ -33,7 +37,7 @@ When your harness can start sub-agents, run steps 2 and 3 in one sub-agent so ra
 
 ## 1. Get the change
 
-Use the change the caller gave. Otherwise get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says. List each behavior the change adds or alters.
+Use the change the caller gave. Otherwise inspect local uncommitted changes, untracked files, and the branch diff against the base ref or default branch. List each behavior the change adds or alters.
 
 ## 2. Run the checks
 
@@ -41,7 +45,7 @@ Run every command in the "Checks" section of each verify file from the constrain
 
 ## 3. Try the behavior
 
-Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command, try the behavior, and observe the result. If a ready command fails, ask before installing the tool locally (or fall back to an available tool below and note the install command); when nobody answers in the session, install it per the verify file.
+Start the app per "Run the app". For each behavior from step 1, run the matching "Check behavior" ready command, try the behavior, and observe the result. If a ready command fails, fall back to an available tool below or ask the user before installing it locally; when nobody answers in the session, list the behavior under Not verified with the missing tool.
 
 When no line matches a behavior, a tool cannot run here, or "Run the app" or "Check behavior" fails because the file is wrong (wrong port or start order), pick a tool per "Pick the tool" in [DEFAULTS.md](DEFAULTS.md), try the behavior, and note it for step 5.
 

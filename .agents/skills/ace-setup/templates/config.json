@@ -5,7 +5,6 @@
     "ready_approved_tickets": false,
     "close_rejected_tickets": false
   },
-  "communication": "code",
   "review": {
     "require_other_model": false
   },

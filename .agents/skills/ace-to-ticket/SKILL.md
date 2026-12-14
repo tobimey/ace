@@ -35,17 +35,10 @@ Work from that ticket or plan plus whatever is already in the conversation. Use 
 
 After you understand the spec, pick a mode. State the choice and one sentence why before drafting.
 
-**Use single-ticket mode** when **all** of these hold:
+**Use multiple-ticket mode** when **any** of these hold, otherwise single-ticket mode:
 
-- One cohesive end-to-end behaviour (one demoable outcome).
-- Honest **Size** is `S` or `M`, and the work fits in a **single fresh context window** and one pull request within `pull_requests.max_added_lines` in `ace/config.json` (default `1000` added lines).
-- No natural tracer-bullet splits where each slice is independently valuable and demoable.
-- Not a **wide refactor** (see multiple-ticket mode).
-
-**Use multiple-ticket mode** when **any** of these hold:
-
-- The spec names multiple behaviours, phases, or milestones that should land as separate vertical slices.
-- Honest **Size** is `L` or `XL`, or the work clearly will not fit one context window or one pull request.
+- The spec names multiple behaviours, phases, or milestones, or has natural tracer-bullet splits that are each valuable and demoable alone.
+- Honest **Size** is `L` or `XL`, or the work will not fit one fresh context window or one pull request within `pull_requests.max_added_lines` in `ace/config.json` (default `1000` added lines).
 - Dependencies between chunks mean some work must finish before other work can start (blocking edges).
 - A **wide refactor** applies: one mechanical change with blast radius across the codebase (rename column, retype shared symbol, etc.). Sequence expand → migrate batches → contract, each as its own ticket.
 
@@ -57,7 +50,7 @@ Show the user:
 
 - **Title**: short descriptive name
 - **What it delivers**: the end-to-end behaviour this ticket makes work
-- **Priority**, **Size**, and **Risk**, with the values OPEN_TICKET.md gives
+- **Size** and **Risk**, with the values OPEN_TICKET.md gives
 
 If **Size** would be `L` or `XL` or the work still will not fit one context window or one pull request, **stop** before publishing. Say so and offer to switch to multiple-ticket mode.
 
@@ -67,11 +60,11 @@ Wait for approval.
 
 ### 3b. Multiple tickets: draft and publish
 
-Follow [SPLIT.md](SPLIT.md) to explore, draft vertical slices (including wide refactors), iterate with the user, and publish the parent and sub-tickets, then return to "Ticket state (both modes)" below.
+Follow [SPLIT.md](SPLIT.md) to explore, draft vertical slices (including wide refactors), iterate with the user, and publish the parent and sub-tickets with "Ticket state (both modes)" and "Ticket body (both modes)" below.
 
 ### 4a. Single ticket: publish
 
-Publish exactly one ticket. If a ticket was resolved in step 1, first post its current body as a comment that starts with `Original description:`, as "Comment on a ticket" in `ace/TICKET_TRACKER.md` says. Then **update that ticket** as the ticket tracker says, with each of type, Priority, Size, and Risk the tracker records, and the body in the shape of OPEN_TICKET.md. If the spec is a plan from the conversation, open a new ticket.
+Publish exactly one ticket with "Ticket state" and "Ticket body" below. If a ticket was resolved in step 1, first post its current body as a comment that starts with `Original description:`, as "Comment on a ticket" in `ace/TICKET_TRACKER.md` says. Then **update that ticket** as the ticket tracker says, with each of type, Size, and Risk the tracker records, and the body in the shape of OPEN_TICKET.md. If the spec is a plan from the conversation, open a new ticket.
 
 ### Ticket state (both modes)
 
@@ -87,7 +80,7 @@ Name each ticket's state when you hand back the tickets.
 Pass these facts to OPEN_TICKET.md:
 
 | Section | Holds |
-|---|---|
+| --- | --- |
 | Who this is from | Ticket |
 | Goal | The end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation |
 | Task | That behaviour, enough to carry it out |

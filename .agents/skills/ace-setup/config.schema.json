@@ -19,7 +19,7 @@
           "type": "string",
           "enum": ["none", "obvious", "reasonable"],
           "default": "obvious",
-          "description": "Which findings and valid review comments ace-review (in automated runs or when asked to fix) and ace-babysit-pr fix automatically. Spec, architecture, product decisions, public contracts, and stored data changes always wait for a person.",
+          "description": "Which findings and valid review comments ace-review (in automated runs or when asked to fix) and ace-babysit-pr fix automatically. Spec and architecture findings, and fixes that change a product decision, a public contract, stored data or a migration, auth, or billing, always wait for a person.",
           "enumDescriptions": [
             "Fix nothing automatically; report findings or reply with proposals.",
             "Fix only issues with one clearly correct fix (interactive reviews stay read-only and offer fixes locally).",
@@ -37,16 +37,6 @@
           "description": "When true, ace-work-ticket closes a ticket it rejects as already done or wrong, with evidence. When false, it moves the ticket to needs-human."
         }
       }
-    },
-    "communication": {
-      "type": "string",
-      "enum": ["code", "product"],
-      "default": "code",
-      "description": "How Ace talks to the user in chat replies and pull request explainers. Posted pull request review comments, commits, audit tickets, and ace/ files keep code references for agents.",
-      "enumDescriptions": [
-        "Refer to files, lines, symbols, and code as needed.",
-        "Speak in user-facing behavior, flows, and glossary terms. Omit file paths, line numbers, function or symbol names, code snippets, and raw stack traces, unless the user asks for them."
-      ]
     },
     "ticket_tracker": {
       "type": "string",
@@ -89,7 +79,7 @@
     "write_adrs": {
       "type": "boolean",
       "default": false,
-      "description": "Record architecture decisions in ace/adrs/. When true, ace-plan writes an ADR for each settled decision that is hard to reverse, surprising without its context, and the result of a real trade-off. ace-explain and ace-implement read ADRs whenever ace/adrs/ exists, whatever this says."
+      "description": "Record architecture decisions in ace/adrs/. When true, ace-plan writes an ADR for each settled decision that is hard to reverse, surprising without its context, and the result of a real trade-off. ace-explain and ace-implement read the ADRs covering the code they explain or touch whenever ace/adrs/ exists, whatever this says."
     }
   }
 }

@@ -1,6 +1,6 @@
 # Runner recipes
 
-Templates for `/ace-setup cycle`. Copy only the workflows the user picks into `.github/workflows/`, or print the Cloud Agent / Local CLI rows directly in chat. Replace the CLI line with the user's agent CLI or official GitHub Action, keeping its flag that lets it run shell commands without a person approving each one.
+Templates for `/ace-setup cycle`. Copy only the workflows the user picks into `.github/workflows/`, or print the Cloud Agent / Local CLI rows directly in chat. Replace the CLI line with the user's agent CLI or official GitHub Action, allowing `git`, `gh`, `bash` (Ace's helper scripts), and the project's verify checks. Allowed tools only stop the job from asking; `bash` and `git` can still run any code, so tell the user to rely on token permissions, fork-PR skipping, and a throwaway runner. Also tell them: the built-in `GITHUB_TOKEN` starts no other workflows, so a worker's pull request gets no review or CI and pushed fixes get no CI; to chain them, store a GitHub App or fine-grained token (contents, pull requests, issues: write) as the `ACE_GH_TOKEN` secret. Without it, `gh pr create` also needs "Allow GitHub Actions to create and approve pull requests" in the repository settings.
 
 ## GitHub Actions
 
@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: read
   pull-requests: write
 
 jobs:
@@ -24,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
 
@@ -34,13 +36,13 @@ jobs:
 
       - name: Run Ace review
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # Replace with your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-review on pull request #${PR_NUMBER} and comment on it."
+          # Replace with your CLI or Action; add your ace/VERIFY.md checks.
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER} and comment on it."
 ```
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
@@ -68,6 +70,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set git identity
@@ -77,12 +80,12 @@ jobs:
 
       - name: Work next ready ticket
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
         run: |
-          # Replace with your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-work-ticket."
+          # Replace with your CLI or Action; add your ace/VERIFY.md checks.
+          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-work-ticket."
 ```
 
 ### Scheduled audit (`.github/workflows/ace-audit.yml`)
@@ -114,19 +117,19 @@ jobs:
 
       - name: Run Ace audit
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
           DOMAIN: ${{ inputs.domain || 'security' }}
         run: |
-          # Replace with your agent CLI or official GitHub Action.
-          claude -p --dangerously-skip-permissions "Run ace-audit ${DOMAIN}."
+          # Replace with your agent CLI or GitHub Action (read-only code + gh/bash for tickets).
+          claude -p --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*)" "Run ace-audit ${DOMAIN}."
 ```
 
 ## Cloud agent UIs
 
 | Job | Trigger | Prompt | Rule |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | PR review | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for and comment on it.` | Run once per PR, ideally on another model. |
 | PR babysit | CI failed or review comment posted | `Run ace-babysit-pr on the pull request this run was started for.` | Stops when a person must decide. |
 | Ticket worker | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Concurrency 1. Add `Open the pull request as a draft.` for drafts. |
@@ -134,7 +137,7 @@ jobs:
 
 ## Local CLI
 
-Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (git, gh, the verify checks) in the CLI's settings, or skip prompts inside a throwaway container or VM (`claude -p --dangerously-skip-permissions`, run as a non-root user).
+Headless CLIs ask before shell commands. Allow `git`, `gh`, `bash` (Ace's helper scripts), and your verify checks in CLI settings or `--allowedTools`, and run in an isolated container as non-root.
 
 - PR review: `codex exec "Run ace-review on pull request #12 and comment on it."`
 - PR babysit (watch): `claude -p "Run ace-babysit-pr on PR #12 in watch mode."`

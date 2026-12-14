@@ -11,9 +11,13 @@ Improve what steers agents, so the next agent does the job right in as little co
 Pick the path:
 
 - A named problem or misbehaviour: the Workflow below.
-- A retro, or a look back on one or more sessions: [RETRO.md](RETRO.md). It finds candidates and hands each one the user picks to the Workflow.
+- A retro, or a look back on one or more sessions: [RETRO.md](RETRO.md), with [AGENTS_FILE.md](AGENTS_FILE.md) for its agents-file check. It finds candidates and hands each one the user picks to the Workflow.
 - A check of the agents file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) with no named problem: [AGENTS_FILE.md](AGENTS_FILE.md).
 - A new skill, or a change to a named skill: [SKILLS.md](SKILLS.md).
+
+## Requires
+
+- `ace-setup`, for its [ROOT_AGENTS_FILE.md template](../ace-setup/templates/ROOT_AGENTS_FILE.md)
 
 ## Steering text
 
@@ -21,7 +25,7 @@ Every line you write that steers agents follows these rules, in skills, agents f
 
 - Write each instruction as the action to take. Turn "do not X", "never X", "avoid X", and "should not X" into the allowed scope ("Read only."), the replacement action, or the stop condition ("If the section is missing, stop and say so."). A negation that states a fact or a condition stays. Naming the unwanted action plants it; naming the wanted one steers.
 - Write a required behaviour as an order, without "consider", "you may", or "if useful".
-- Write the shortest text that still makes the agent do the job. Say each rule once, and point to the file that holds a fact instead of copying it.
+- Write the shortest text that still makes the agent do the job. Say each rule once per load path: point to the file that holds a fact, and copy it only into a file that some run or sub-agent reads without that file.
 - Cut what a capable model already knows.
 - Add an example only for a rule a capable model keeps getting wrong without it.
 - Run [scripts/check-wording.sh](scripts/check-wording.sh) on each file you write. Replace each em dash it lists with a period or a comma, and rewrite each negation it lists as the action to take, unless it states a fact or a condition.

@@ -1,85 +1,85 @@
 {
   "skills": {
     "ace-audit": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "4ba9af6189029f9c543f72413bdba002f6a23a31f34c3332d2011ecf11bad24a",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "ba95969c8ca122488c6373055253cfcb309f7b793d11dde7e69a71725b8f05a0",
       "skillPath": "skills/ace-audit/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-babysit-pr": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "6ae11b202e5392be10bd2417a1024998459a89a07e8cd067a20cb3ecf37b7b9d",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "2eba54ec4d3b8715def14f57e6053e90bc836e01a18b14bd13a7a7a676ba5345",
       "skillPath": "skills/ace-babysit-pr/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-explain": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "e923c3afd635bd32b8ccae7168e6142ed1d944068967b12ed24b0ef96905ccce",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "d0bb5bfa974c4dec087cf7d7153a0d4873d3529a3c56b8ebca8d081974dcc5f9",
       "skillPath": "skills/ace-explain/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-garden": {
-      "commit": "d72274bb0fa827c4ac9af2a85bb64816ebf863ff",
-      "computedHash": "e72bef91756a7c0a88b704da19904b3a977b548bda81408cad659cd0da27c2ee",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "7cd042e91901937951ecfe93ef0ff08ccfa63017cebdf47431716d3eca3d822b",
       "skillPath": "skills/ace-garden/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-implement": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "b787acd38a44e64cb7ea411cd1386060eac87d4f3bb6790d6e5ec8c2f1886f6f",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "1b7a4b2968f2a9456bdd52d89e05c8b9f8529b17a42affc0c09da489a91686e9",
       "skillPath": "skills/ace-implement/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-open-pr": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "07c2538466de647d5eb82989d89f323a3e12a6776769bcb68cbb878b8da14691",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "0bc18c9959131f5ff4702f5494e103e0c2dec1a578bbc5d89098d82b68b0e077",
       "skillPath": "skills/ace-open-pr/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-optimize-factory": {
-      "commit": "d72274bb0fa827c4ac9af2a85bb64816ebf863ff",
-      "computedHash": "a39547c770fb83f9c40d9863258c7bcd2833c87a0a3f8128455dcafede6e39fa",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "c7140a94c052e5b3ef6c7ce1096aeaaca064315f30c89c53d6c8e5f1518b151c",
       "skillPath": "skills/ace-optimize-factory/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-review": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "824e6b2425f38e99dd601c72eb1bd2e94f3cb9e387b6293c3d007598f724c20b",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "9534738a6372118e7a128fca1a3c991f564ecb4be6b8efe88ca127b9176fe6a6",
       "skillPath": "skills/ace-review/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-setup": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "64edf7cc0de11bfc18cbd05a3ec60a919b2b05a5fb46bd51c6b54bdf6f935a64",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "181b5fff07070e42b3eaa4e09d63a7891a8b03a1412674e4c6ab4519923970d9",
       "skillPath": "skills/ace-setup/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-to-ticket": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "46da8b271e650ad4fa17632ddc5f449dd2f8ffcb322776af55fb79581f3b66e6",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "e9f7b457dd0d81287a42c7e8f946120a40df115ebfa7b23f19b24907667ec286",
       "skillPath": "skills/ace-to-ticket/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-verify": {
-      "commit": "d72274bb0fa827c4ac9af2a85bb64816ebf863ff",
-      "computedHash": "49dcc4250fcd83413a33961ff83154d402d0f5642927a6bc2a8907cb56525187",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "6896d2de03ca51706b36c7868447a0a0b7d0d553ad592cb7529027b584f388bd",
       "skillPath": "skills/ace-verify/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"
     },
     "ace-work-ticket": {
-      "commit": "88155fc13e743b21dca3c434a39f5da77b8d4f48",
-      "computedHash": "973929fd4cccf43f2148aa24e777c7447ed71717b66d56f3049f1b3f078a59a5",
+      "commit": "3f77c962df0835b0ea18c5e9dd242f275ce37365",
+      "computedHash": "16f76983c1717de0d73e8cc550cdd2f1db995ff0369160bb7766eb566eeea865",
       "skillPath": "skills/ace-work-ticket/SKILL.md",
       "source": "tobimey/ace",
       "sourceType": "github"

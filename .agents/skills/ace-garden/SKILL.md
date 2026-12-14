@@ -11,6 +11,7 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 ## Requires
 
 - `ace-implement`
+- `ace-plan`, for its [ADR.md](../ace-plan/ADR.md)
 
 ## Topics
 
