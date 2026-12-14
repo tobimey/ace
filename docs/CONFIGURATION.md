@@ -16,12 +16,16 @@ Core setup writes `VERIFY.md`. Add the others with `/ace-setup standards` or `/a
 
 | File | What it says | Setup command | Without it |
 |---|---|---|---|
-| `VERIFY.md` | How to prove a change works: the checks that must pass, how to start the app, and how to try each kind of change, with the fastest tool made for agents, such as Vercel's `agent-browser`, before slower ones like a browser MCP. `ace-verify` follows it, and `ace-review` runs its checks. | `/ace-setup` (core) | Runs the checks your CI runs, plus lint, test, or build scripts CI skips. Starts the app with your dev script. |
+| `VERIFY.md` | How to prove a change works: the checks that must pass, how to start the app, and how to try each kind of change, with the fastest tool made for agents, such as Vercel's `agent-browser`, before slower ones like a browser MCP. `ace-verify` follows it, and `ace/check.sh` runs its checks. An optional `Deep checks` section holds slow checks, such as mutation tests, that `ace/check.sh` skips. | `/ace-setup` (core), `/ace-setup testing` | Runs the checks your CI runs, plus lint, test, or build scripts CI skips. Starts the app with your dev script. |
 | `CODING_STANDARDS.md` | Your coding rules, which review and audit check against, plus optional sections: paths to skip, parties you trust, risks the team accepts, and packages whose major only a person bumps. It can instead point to standards docs you already keep, such as `docs/CODING_STANDARDS.md`; Ace then reads those. | `/ace-setup` (pointer to existing docs) or `/ace-setup standards` | The rules in [the template](../skills/ace-setup/templates/CODING_STANDARDS.md). No party is trusted, no risk is accepted. |
 | `config.json` | How much agents do on their own, plus pull request and planning options. See [Settings](#settings). | `/ace-setup settings` | The defaults in the schema. |
 | `auditors/` | Optional custom auditors, one file each, such as `auditors/ACCESSIBILITY.md`. Each says what to find, what to drop, and how severe a finding is. `ace-review` runs each as an auditor, `ace-audit` as a domain, and `ace-garden` as a topic. Single rules go in `CODING_STANDARDS.md`. | You, from [the template](../skills/ace-setup/templates/AUDITOR.md) | Only the built-in auditors run. |
 
 Your own pull request rules go in your pull request template or your `AGENTS.md`.
+
+### Check hooks
+
+Core setup also writes `ace/check.sh` and a hook that runs it each time an agent finishes a turn with changes: `.claude/settings.json` for Claude Code (Cursor loads it too, and VS Code with `chat.useClaudeHooks`), `.codex/hooks.json` for Codex (each person trusts it once with `/hooks`), and `.agents/hooks.json` for Antigravity. You pick the agents in setup. The script runs the checks of `ace/VERIFY.md` and of each package verify file the change touches. When one fails, the agent keeps working with the failure as its next prompt, up to five times in a row. The script remembers a passing tree, so skills that run `bash ace/check.sh` before a commit cost nothing extra. Edit the commands in `VERIFY.md` and leave the script alone: `/ace-setup` replaces it on update. An agent without a hook runs the script itself, as the `## Ace` block in `AGENTS.md` says. `/ace-optimize-factory` wires the hooks when a retro finds an agent that finished with failing checks.
 
 ### Automation files
 

@@ -24,12 +24,12 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
 
 ## Constraints
 
-- **Small `S`-edit shortcut:** For a small, obvious change across one to a few files, edit directly, check `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and jump to step 6.
+- **Small `S`-edit shortcut:** For a small, obvious change across one to a few files, edit directly, check `ace/CODING_STANDARDS.md`, run `bash ace/check.sh`, and jump to step 6.
 - Build only what the plan asks for; name anything else noticed in the summary.
 - Fit in one pull request: check [diff-budget.sh](../ace/shared/scripts/diff-budget.sh) against `pull_requests.max_added_lines`. If the plan clearly needs more or nears the budget with work left, stop and propose where to cut, asking per [QUESTIONS.md](../ace/shared/QUESTIONS.md).
 - Leave changes uncommitted unless the user asked to open a pull request.
 - Look up facts in the code yourself. Ask only for open material decisions.
-- Give each planned behavior and edge case a test at the public interface (focused unit tests only for tricky internal logic or legacy seams).
+- Give each planned behavior and edge case a test at the public interface (focused unit tests only for tricky internal logic or legacy seams). For a rule over many inputs (round trips, sorting, totals), write a property test when the project has a library for it; otherwise suggest `/ace-setup testing` once in the summary.
 - Run only the coding-standards auditor on your own diff; leave spec, code, and custom auditors to `ace-review` (best on another model).
 - When the plan contradicts a ticket, an ADR in `ace/adrs/` (read those covering the touched code), a doc, or a comment, follow the plan and update/delete contradicted docs or comments in the same change. For a contradicted ADR, set Status to `Superseded by <plan or ticket>` and leave the rest intact.
 
@@ -39,7 +39,7 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
 2. **Design.** Pick the smallest shape that makes correct behavior unsurprising.
 3. **Build in slices.** For each behavior:
    1. Write a test and run it (confirm failure first for bug fixes or non-trivial logic; confirm pass or reuse existing test for kept behavior).
-   2. Write the least code that makes it pass.
+   2. Write the least code that makes it pass. When the test never failed, break that code once (undo it or flip a condition), see the test fail, and restore it.
    3. Clean up while tests stay green.
 
    Skip a test when there is no logic to test (layout, config, wiring) or when `ace/VERIFY.md` (and touched package verify files) has no test command; name skipped tests in the summary.

@@ -41,7 +41,7 @@ Use the change the caller gave. Otherwise inspect local uncommitted changes, unt
 
 ## 2. Run the checks
 
-Run every command in the "Checks" section of each verify file from the constraints. Record each exit status and test or check count.
+Run `bash ace/check.sh`, which runs the "Checks" commands of each verify file from the constraints and prints each command's last lines. Without it, run those commands yourself. Record each command's result and test or check count.
 
 ## 3. Try the behavior
 

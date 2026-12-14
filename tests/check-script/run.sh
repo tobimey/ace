@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Tests the ace/check.sh template on temporary git repositories. Needs git and jq.
+# Usage: tests/check-script/run.sh
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+template="$here/../../skills/ace-setup/templates/check.sh"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+failed=0
+ok() { echo "ok: $1"; }
+fail() { echo "FAIL: $1: $2"; failed=1; }
+
+# make_repo DIR CHECK_LINES: a committed repo whose ace/VERIFY.md runs CHECK_LINES under "## Checks".
+make_repo() {
+  local dir=$1 checks=$2
+  mkdir -p "$dir/ace"
+  git -C "$dir" init -q -b main
+  git -C "$dir" config user.name "Test"
+  git -C "$dir" config user.email "test@example.test"
+  cp "$template" "$dir/ace/check.sh"
+  printf '# Verify\n\n## Checks\n\n```sh\n%s\n```\n\n## Run the app\n\n```sh\necho not-a-check\n```\n' "$checks" >"$dir/ace/VERIFY.md"
+  printf 'initial\n' >"$dir/README.md"
+  git -C "$dir" add -A
+  git -C "$dir" commit -q -m "init"
+}
+
+# run DIR ARGS...: runs the script with empty stdin, setting rc and out (stdout and stderr).
+run() {
+  local dir=$1; shift
+  set +e
+  out=$(bash "$dir/ace/check.sh" "$@" </dev/null 2>&1)
+  rc=$?
+  set -e
+}
+
+# 1. Runs only the Checks block, joins continuations, skips comments, and passes.
+repo="$tmp/r1"
+make_repo "$repo" "# a comment
+echo one >>\"$tmp/r1.log\"
+echo \\
+  two >>\"$tmp/r1.log\""
+run "$repo"
+if [ "$rc" -eq 0 ] && [ "$(cat "$tmp/r1.log")" = "$(printf 'one\ntwo')" ] && printf '%s' "$out" | grep -q '^ace checks: 2 passed'; then
+  ok "runs the Checks commands and passes"
+else
+  fail "runs the Checks commands and passes" "rc=$rc out=$out"
+fi
+
+# 2. Skips the run on a tree that already passed, and runs again after a change.
+run "$repo"
+lines_cached=$(wc -l <"$tmp/r1.log" | tr -d ' ')
+printf 'change\n' >>"$repo/README.md"
+run "$repo"
+lines_changed=$(wc -l <"$tmp/r1.log" | tr -d ' ')
+if [ "$lines_cached" -eq 2 ] && [ "$lines_changed" -eq 4 ]; then
+  ok "caches a passing tree"
+else
+  fail "caches a passing tree" "after cache=$lines_cached after change=$lines_changed"
+fi
+
+# 3. Exits 1 and names the failing command without a hook.
+repo="$tmp/r3"
+make_repo "$repo" "echo broken-output; exit 3"
+run "$repo"
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'FAIL echo broken-output; exit 3 (ace/VERIFY.md, exit 3)' && printf '%s' "$out" | grep -q 'broken-output'; then
+  ok "exits 1 and names the failing command"
+else
+  fail "exits 1 and names the failing command" "rc=$rc out=$out"
+fi
+
+# 4. Runs a package verify file only when the change touches that package.
+repo="$tmp/r4"
+make_repo "$repo" "true"
+mkdir -p "$repo/pkg/ace" "$repo/other"
+printf '## Checks\n\n```sh\necho pkg >>"%s"\n```\n' "$tmp/r4.log" >"$repo/pkg/ace/VERIFY.md"
+git -C "$repo" add -A
+git -C "$repo" commit -q -m "add package"
+printf 'x\n' >"$repo/other/file.txt"
+run "$repo"
+untouched=$( [ -f "$tmp/r4.log" ] && echo ran || echo skipped )
+printf 'x\n' >"$repo/pkg/file.txt"
+run "$repo"
+if [ "$untouched" = "skipped" ] && [ "$(cat "$tmp/r4.log" 2>/dev/null)" = "pkg" ]; then
+  ok "runs package checks only for touched packages"
+else
+  fail "runs package checks only for touched packages" "untouched=$untouched log=$(cat "$tmp/r4.log" 2>/dev/null)"
+fi
+
+# 5. As a hook, skips a clean tree and passes nothing to the agent.
+repo="$tmp/r5"
+make_repo "$repo" "echo ran >>\"$tmp/r5.log\"; exit 1"
+run "$repo" --hook claude
+if [ "$rc" -eq 0 ] && [ -z "$out" ] && [ ! -f "$tmp/r5.log" ]; then
+  ok "hook skips a clean tree"
+else
+  fail "hook skips a clean tree" "rc=$rc out=$out"
+fi
+
+# 6. As a Claude Code or Codex hook, blocks with exit 2 and stderr, then lets an unchanged tree finish.
+printf 'change\n' >>"$repo/README.md"
+run "$repo" --hook codex
+first_rc=$rc; first_out=$out
+run "$repo" --hook codex
+if [ "$first_rc" -eq 2 ] && printf '%s' "$first_out" | grep -q '^Ace checks failed (1 failed, 0 passed)' && [ "$rc" -eq 0 ]; then
+  ok "hook blocks with exit 2, then lets an unchanged tree finish"
+else
+  fail "hook blocks with exit 2, then lets an unchanged tree finish" "first rc=$first_rc out=$first_out; second rc=$rc"
+fi
+
+# 7. As an Antigravity hook, keeps the agent working with a JSON decision.
+printf 'change again\n' >>"$repo/README.md"
+run "$repo" --hook antigravity
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | jq -e '.decision == "continue" and (.reason | contains("FAIL"))' >/dev/null; then
+  ok "antigravity hook returns a continue decision"
+else
+  fail "antigravity hook returns a continue decision" "rc=$rc out=$out"
+fi
+
+# 8. Lets the agent finish after five blocks in a row.
+repo="$tmp/r8"
+make_repo "$repo" "exit 1"
+blocks=0
+for i in 1 2 3 4 5 6; do
+  printf '%s\n' "$i" >>"$repo/README.md"
+  run "$repo" --hook claude
+  if [ "$rc" -eq 2 ]; then blocks=$((blocks + 1)); fi
+done
+if [ "$blocks" -eq 5 ] && [ "$rc" -eq 0 ]; then
+  ok "stops blocking after five blocks in a row"
+else
+  fail "stops blocking after five blocks in a row" "blocks=$blocks last rc=$rc"
+fi
+
+# 9. Rejects an unknown hook.
+run "$repo" --hook gemini
+if [ "$rc" -eq 2 ]; then
+  ok "rejects an unknown hook"
+else
+  fail "rejects an unknown hook" "rc=$rc out=$out"
+fi
+
+exit "$failed"

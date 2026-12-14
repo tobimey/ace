@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Ace Setup
 
-Guide the user step by step through setting up Ace in this project. Core setup turns on interactive chat and verification; optional modules customize chat & reviews (`standards`, `settings`) or add tickets & automation (`tickets`, `cycle`).
+Guide the user step by step through setting up Ace in this project. Core setup turns on interactive chat and verification; optional modules customize chat & reviews (`standards`, `settings`), set up tests (`testing`), or add tickets & automation (`tickets`, `cycle`).
 
 Done means every step of the chosen run finished, every written file has no `<PLACEHOLDER>` left, and the user received the final summary.
 
@@ -53,6 +53,7 @@ Load only the sibling file(s) needed for this run:
 | --- | --- | --- | --- | --- |
 | Customize chat & reviews | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Project coding rules, trust boundaries, accepted risks |
 | Customize chat & reviews | `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | `autonomy`, `review`, `pull_requests`, `write_adrs` |
+| Testing | `testing` | [TESTING.md](TESTING.md) | Test tools, example tests, `ace/VERIFY.md` | Unit, end-to-end, property, and mutation tests |
 | Tickets & automation | `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | Tickets, `ace-audit`, `ace-work-ticket`, spec auditor |
 | Tickets & automation | `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated runners (CI, schedules, cloud agents) |
 

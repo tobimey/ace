@@ -36,7 +36,7 @@ Safe local workflows work from plain English or `/ace-*`. Invoke explicit-only s
 
 | | Commands | When |
 |---|---|---|
-| **Setup & tuning** | `/ace-setup`, `/ace-optimize-factory` | Guided 4-step core setup, `/ace-setup full`, setup modules (`standards`, `settings`, `tickets`, `cycle`), or retros and skill/agents-file improvements. |
+| **Setup & tuning** | `/ace-setup`, `/ace-optimize-factory` | Guided 4-step core setup, `/ace-setup full`, setup modules (`standards`, `settings`, `testing`, `tickets`, `cycle`), or retros and skill/agents-file improvements. |
 | **PRs, cleanups, & automation** | `/ace-babysit-pr`, `/ace-audit`, `/ace-garden`, `/ace-work-ticket` | Babysit open PRs, run repo-wide audits, run a focused cleanup, or run unattended jobs from CI, schedules, or cloud agents (`Run ace-review on pull request #12 and comment on it.`, `Run ace-work-ticket.`, `Run ace-audit security.`). |
 | **Building blocks** | `/ace-verify`, `/ace-open-pr`, `/ace-to-ticket` | Run verification, open a PR, or slice/open tickets directly when you want one step on its own. |
 
@@ -77,11 +77,11 @@ Ace ships 15 self-contained skills as one set so they can load each other. Six s
 |---|---|
 | `ace-babysit-pr` | Uses a temporary worktree on a dirty tree or another branch. Gets open pull requests ready: fixes failing checks, retries a flaky one once, resolves conflicts, and answers review threads, requested changes, `ace-review` findings, and member comments that start with `Ace` (such as `Ace, rename this.`). Other comments are left alone. It asks in a questions comment, and you answer with `Ace, ...`. Never merges. |
 | `ace-audit` | Audits the whole codebase per domain (security, logic, performance, architecture, health, and custom auditors), re-checks each finding against the code, and files up to three tickets per domain by default. |
-| `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick (`naming`, `comments`, `tests`, `pass-through`, `deps`, or a custom auditor) with behavior unchanged. |
+| `ace-garden` | Makes one small cleanup per run, below an audit's bar, on a topic and scope you pick (`naming`, `comments`, `tests`, `mutants`, `pass-through`, `deps`, or a custom auditor) with behavior unchanged. |
 | `ace-work-ticket` | Takes the next ready ticket, runs `ace-implement` (or `ace-fix`) and `ace-open-pr`, skips tickets covered by an open PR, and rejects tickets that are already done or wrong with evidence. |
 | `ace-optimize-factory` | Creates and edits skills, runs a retro on a session, fixes one named misbehaviour, or checks the agents file. |
-| `ace-setup` | Guides you through setting up Ace: 4 core steps, optional add-ons (`standards`, `settings`, `tickets`, `cycle`), `full`, or updating an existing setup. |
-| `ace-verify` | Proves the current change works by running the checks in `ace/VERIFY.md` and observing changed behavior. |
+| `ace-setup` | Guides you through setting up Ace: 4 core steps, optional add-ons (`standards`, `settings`, `testing`, `tickets`, `cycle`), `full`, or updating an existing setup. |
+| `ace-verify` | Proves the current change works by running the checks in `ace/VERIFY.md` with `ace/check.sh` and observing changed behavior. |
 | `ace-open-pr` | Opens a GitHub pull request within `pull_requests.max_added_lines`, copying temporary plans and verify proposals into the body. |
 | `ace-to-ticket` | Turns a spec into one ticket or vertical sub-tickets, or opens a single ticket in the shared Ace shape. |
 

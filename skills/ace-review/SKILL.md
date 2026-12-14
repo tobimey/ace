@@ -77,9 +77,9 @@ On a pull request not yet checked out, open the head branch as step 1 says befor
 
 ### 5. Run the checks
 
-Run every command in the "Checks" section of `ace/VERIFY.md` and each package verify file for the changed paths. Run them after all fixes.
+After all fixes, run `bash ace/check.sh`. It runs the "Checks" commands of `ace/VERIFY.md` and each package verify file for the changed paths. Without it, run those commands yourself.
 
-When a command fails, revert fixes and run the commands again until they pass, Code fixes before Standards fixes. Revert one fix at a time when that keeps the fixes that pass. Each reverted fix becomes a finding, with that fix as its best fix. When a command still fails with every fix reverted, the failure is not from this review. Name the command in the report.
+When a command fails, revert fixes and run the checks again until they pass, Code fixes before Standards fixes. Revert one fix at a time when that keeps the fixes that pass. Each reverted fix becomes a finding, with that fix as its best fix. When a command still fails with every fix reverted, the failure is not from this review. Name the command in the report.
 
 ### 6. Commit
 

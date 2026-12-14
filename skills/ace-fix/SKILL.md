@@ -17,7 +17,7 @@ Diagnose and fix a bug or performance problem. Follow [CONVENTIONS.md](../ace/sh
 ## Constraints
 
 - **Read-only on bare reports:** When the message only reports a symptom ("login is broken", "search is slow") without asking to fix it, find the cause (or measure it), propose the fix, and offer to apply it per [QUESTIONS.md](../ace/shared/QUESTIONS.md) without editing product files.
-- **Small `S` fix shortcut:** When the root cause and fix are obvious across one to a few files, write a failing regression test first (skip only with no seam, naming why), apply the fix directly, check `ace/CODING_STANDARDS.md`, run the checks in `ace/VERIFY.md`, and jump to Finish.
+- **Small `S` fix shortcut:** When the root cause and fix are obvious across one to a few files, write a failing regression test first (skip only with no seam, naming why), apply the fix directly, check `ace/CODING_STANDARDS.md`, run `bash ace/check.sh`, and jump to Finish.
 
 ## Workflow
 

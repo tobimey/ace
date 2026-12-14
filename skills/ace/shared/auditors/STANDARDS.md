@@ -21,6 +21,7 @@ Match the diff against those rules. Each of these is a finding:
 - A break of a rule in those files.
 - A listed smell when the better shape is obvious and keeps behavior identical. Earlier rules win.
 - A tautological test that cannot fail. Best fix: delete the test or drop incidental asserts, keeping production behavior identical.
+- A missing test, when a verify file has a test command: a bug fix with no test that fails without it, or a new behavior with no test. Best fix: add the test at the public interface.
 - A weakened check: a deleted or skipped test, a lint or type suppression, or a loosened check, hook, or CI rule added to make checks pass when the ticket did not ask for it.
 
 ## Drop
@@ -31,5 +32,5 @@ Match the diff against those rules. Each of these is a finding:
 ## Severity
 
 - A weakened check is `blocker`, with fix type `needs-a-person`.
-- A rule break or a tautological test is `should-fix`.
+- A rule break, a tautological test, or a missing test is `should-fix`.
 - A smell is `nit`.

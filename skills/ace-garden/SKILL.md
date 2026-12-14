@@ -1,6 +1,6 @@
 ---
 name: ace-garden
-description: Makes one small cleanup in one scope, for a topic such as naming, comments, tautological tests, pass-through code, outdated dependencies, or a custom auditor in ace/auditors/.
+description: Makes one small cleanup in one scope, for a topic such as naming, comments, tautological tests, unguarded code (mutants), pass-through code, outdated dependencies, or a custom auditor in ace/auditors/.
 disable-model-invocation: true
 ---
 
@@ -18,6 +18,7 @@ Make one small cleanup for the topic the caller names, in one scope, with behavi
 - [Naming](NAMING.md): names that hide why a thing exists or what it does.
 - [Comments](COMMENTS.md): tautological, stale, or excuse comments and unjustified suppressions.
 - [Tests](TESTS.md): tests that cannot fail.
+- [Mutants](MUTANTS.md): code no test guards, found by the mutation tool in "Deep checks".
 - [Pass-through](PASS_THROUGH.md): wrappers and values that only forward.
 - [Deps](DEPS.md): outdated dependencies, bumped as one batch.
 - Custom: each auditor in `ace/auditors/`, by its name, such as `caching` for `ace/auditors/CACHING.md`. Read with defaults from [CUSTOM.md](../ace/shared/auditors/CUSTOM.md); its Before scanning, Find, and Drop sections serve as the topic file, and the fix is the smallest change that clears the finding. An auditor that says every finding needs a person runs as a report.

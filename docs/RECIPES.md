@@ -63,7 +63,7 @@ jobs:
           ACE_MODEL: claude-sonnet-4-6
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          # Swap this command for your agent CLI or official GitHub Action; add your ace/VERIFY.md check commands to --allowedTools.
+          # Swap this command for your agent CLI or official GitHub Action; Bash(bash:*) lets it run ace/check.sh.
           claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER} and comment on it."
 ```
 
@@ -112,7 +112,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ACE_MODEL: claude-sonnet-4-6
         run: |
-          # Swap this command for your agent CLI or official GitHub Action; add your ace/VERIFY.md check commands to --allowedTools.
+          # Swap this command for your agent CLI or official GitHub Action; Bash(bash:*) lets it run ace/check.sh.
           claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-work-ticket."
 ```
 

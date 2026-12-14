@@ -1,12 +1,12 @@
 # Update existing setup
 
-Brings an existing `ace/` setup up to date after an Ace release, updating the files the project already has and creating a missing `ace/VERIFY.md`.
+Brings an existing `ace/` setup up to date after an Ace release, updating the files the project already has and creating a missing `ace/VERIFY.md` and check hooks.
 
 ## Step 0 · Audit setup
 
 Inspect what already exists (including monorepo package `ace/` folders):
 
-1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for a custom tracker, the `cycle` module for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`, and an `ace/CODING_STANDARDS.md` that only points to other docs. Note a missing `ace/VERIFY.md`.
+1. For each existing file in `ace/` (and `PACKAGE/ace/`), check whether every section named in its matching template in [templates/](templates/) (or [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for a custom tracker, the `cycle` module for `CYCLE.md`) exists (found by its job). Skip sections covered by built-in `github-issues`, and an `ace/CODING_STANDARDS.md` that only points to other docs. Note a missing `ace/VERIFY.md`, an `ace/check.sh` that is missing or differs from [templates/check.sh](templates/check.sh), and hook entries that are missing or differ from [HOOKS.md](HOOKS.md) (for the agents whose hook files hold an Ace entry, or the default agents when none does).
 2. Check `ace/config.json` (when present) per "Schema update" below.
 3. Check the root agents file for missing Glossary lines or a missing/older `<!-- added by ace -->` `## Ace` block (vs. the `## Ace` block in [CORE.md](CORE.md)).
 4. Find duplicate skills and (when `ace/CODING_STANDARDS.md` is missing) existing coding standards docs, as the scan in [CORE.md](CORE.md) says.
@@ -24,7 +24,7 @@ All existing files in `ace/` and `<root agents file>` are current. Ask "what's s
 Print the step card with the heading `🔄 **Ace Setup Update**` in place of the step line.
 
 - **Why:** A newer version of Ace updated sections, settings, or the `## Ace` block. Your choices stay intact.
-- **Planned updates:** `<file>`: add `<sections>` (or remove `<retired key>`) · `<root agents file>`: <missing Glossary lines or swap older `## Ace` block to current block> · duplicate skills to delete (`<skill>` → `<Ace skill>`) · `ace/CODING_STANDARDS.md`: pointer to `<docs>` · `ace/VERIFY.md`: create (shown before saving)
+- **Planned updates:** `<file>`: add `<sections>` (or remove `<retired key>`) · `<root agents file>`: <missing Glossary lines or swap older `## Ace` block to current block> · duplicate skills to delete (`<skill>` → `<Ace skill>`) · `ace/CODING_STANDARDS.md`: pointer to `<docs>` · `ace/VERIFY.md`: create (shown before saving) · `ace/check.sh` and `<hook files>`: create or update
 - **Question:** Apply these updates? **A)** Yes, apply updates · **B)** Skip specific items (tell me which)
 - **Recommend:** **A)** Keeps your setup aligned with the installed Ace version.
 
@@ -34,8 +34,8 @@ On confirm:
 
 1. For each missing section in an existing `ace/` file, copy it from its template in [templates/](templates/) (or the matching module guide when the template omits it) and fill placeholders. For a non-GitHub ticket tracker, write the missing section using that tracker's tool as the `tickets` module says.
 2. Update `ace/config.json` per "Schema update", add missing Glossary lines, add or replace an older `## Ace` block in the root agents file, delete confirmed duplicate skills, and write the standards pointer, each per [CORE.md](CORE.md).
-3. If `ace/VERIFY.md` is missing, run Step 2 (**Checks & Verification**) from [CORE.md](CORE.md).
-4. If any verify file was created or gained a new section, run Step 4 (**Test your checks**) from [CORE.md](CORE.md) for that file before finishing.
+3. If `ace/VERIFY.md` is missing, run Step 2 (**Checks & Verification**) from [CORE.md](CORE.md). Otherwise write `ace/check.sh` and the confirmed hook entries as [HOOKS.md](HOOKS.md) says.
+4. If any verify file was created or gained a new section, or `ace/check.sh` was created, run Step 4 (**Test your checks**) from [CORE.md](CORE.md) for that file before finishing.
 
 End with a compact recap:
 
