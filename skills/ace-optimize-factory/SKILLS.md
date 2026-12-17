@@ -96,7 +96,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 
 - `SKILL.md` is the map. Details live in sibling or shared files it links, strictly one level deep (no pass-through index files, and no links from one file under `shared/` to another).
 - A linked file over about 100 lines starts with a table of contents.
-- Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, (c) a shared leaf used by two or more skills, or (d) an isolated subagent payload. Inline otherwise; fewer sequential hops cut both latency and token cost.
+- Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, or (c) an isolated subagent payload. Inline otherwise (use lint-synced blocks when two or more skills share small or always-read text); fewer sequential hops cut both latency and token cost.
 
 ### Freedom and scripts
 

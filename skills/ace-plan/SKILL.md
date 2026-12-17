@@ -5,7 +5,7 @@ description: "Use when settling what to build before changing code: picking a pr
 
 # Ace plan
 
-Settle **what** to build (decisions and behavior, not a code blueprint): **which** direction, **whether** a change is worth it, and **how** to build it. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means the How frontier is empty, the settled plan is summarized and saved (ticket, `ace/temporary-plans/`, or chat for `S` work), and the reply names `/ace-implement` as the next step. A run also ends when the user picks no direction, finishes a prototype, or stops after a verdict.
+Settle **what** to build (decisions and behavior, not a code blueprint): **which** direction, **whether** a change is worth it, and **how** to build it. Follow Conventions below. Done means the How frontier is empty, the settled plan is summarized and saved (ticket, `ace/temporary-plans/`, or chat for `S` work), and the reply names `/ace-implement` as the next step. A run also ends when the user picks no direction, finishes a prototype, or stops after a verdict.
 
 ## Requires
 
@@ -42,7 +42,7 @@ When the message names a ticket, read it and its comments per `ace/TICKET_TRACKE
 
 Map only material decisions (behavior, UX, data shape, or public contracts) as a design tree. Pick sensible defaults for low-stakes reversible details and list them in one line; when no material decision is open, skip questions and go straight to Close.
 
-Work the tree in rounds. Ask the entire ready frontier in one round using [QUESTIONS.md](../ace/shared/QUESTIONS.md), then wait. When a frontier question turns on running code, run Prototype and bring its result to the question. When it needs codebase or tool facts, dispatch a sub-agent and ask the user only for decisions while keeping independent questions moving.
+Work the tree in rounds. Ask the entire ready frontier in one round using Questions below, then wait. When a frontier question turns on running code, run Prototype and bring its result to the question. When it needs codebase or tool facts, dispatch a sub-agent and ask the user only for decisions while keeping independent questions moving.
 
 In the last round, include only when relevant:
 
@@ -61,3 +61,33 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 ## Docs
 
 Note resolved terms for Close. At Close, add approved terms per [GLOSSARY.md](../ace/shared/contracts/GLOSSARY.md) (proposing `ace/GLOSSARY.md` when due). A run stopping before Close writes no term. Record decisions in conversation and ADRs, not the glossary.
+
+<!-- sync:questions -->
+
+## Questions
+
+Use the harness's native question tool for multiple-choice chat decisions only when it always offers a free-text answer next to the choices (keep `❓` or step emojis where supported, recommended choice first, short labels). Otherwise, and in posted tickets or PR comments, use one numbered question per decision, blank lines between parts, no fence or heading:
+
+**❓ 1 - <question title>**
+
+<question body>
+
+- **A)** <choice>
+- **B)** <choice>
+
+➡️ <recommended answer>
+
+Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list). Omit choices for open questions. Define specialist terms inline.
+
+<!-- /sync:questions -->
+
+<!-- sync:conventions -->
+
+## Conventions
+
+- **Project files and config:** Run [project-context.sh](../ace/shared/scripts/project-context.sh) as `bash <dir>/project-context.sh [TOUCHED_PATHS...]`, from project root (`--all` repo-wide). Use merged `config`, `root_files`, `custom_auditors`, `verify_files` and `coding_standards_files`. Run all checks, nearest app/behavior checks. Root standards win. Read linked docs. Match sections in order: `ace/` file, built-in GitHub helper (`ticket_tracker: "github-issues"` for tickets; GitHub PR helper for PRs), then skill default. Name any default used once in the reply. Leave missing `ace/` files missing; offer `/ace-setup` once if `has_ace_dir` is false or `upgrade_warnings` is nonempty. Summarize warnings without editing.
+- **Loading sibling skills:** Load any named skill from `../<name>/SKILL.md` (or `.agents/skills/<name>/SKILL.md` / `.claude/skills/<name>/SKILL.md`). If a required skill is missing, tell the user to reinstall Ace.
+- **Chat style and summaries:** Write plainly: everyday words, short sentences, concrete actions, short bullets for three or more items, no em dashes. Name a technique by what it does, with its term in brackets, such as "a test that proves the bug can't come back (regression test)". Before multi-step work, state your plan in one plain line. Skip steps that do not apply, noting a skip only when expected. Collapse multi-step chat outputs into one short summary (what changed, passing checks in one line, plus failures, app/screenshot proof, skips, or open items) and omit empty "none" lines. Express effort in scope or ticket sizes (`S`, `M`, `L`, `XL`), omitting calendar or clock time.
+- **Handoff:** When a top-level workflow finishes (`ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-garden`, `ace-audit`), follow any matching section in `ace/CYCLE.md` (`ace-fix` and `ace-garden` match Build). Otherwise end with one `Next:` line naming the next `/ace-*` command (and after `ace-plan` or `ace-audit`, name the ticket state or temporary plan path).
+
+<!-- /sync:conventions -->

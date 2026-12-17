@@ -4,7 +4,7 @@ Configures background automation in `ace/CYCLE.md` and optional GitHub Actions w
 
 ## Step 1 · 🔄 Automated runs
 
-- **Why:** Runs Ace automatically in the background (e.g. reviewing every new PR in GitHub Actions or working ready tickets on a schedule) instead of you typing prompts in chat. Skip while you prefer starting runs yourself.
+- **Why:** Schedules Ace jobs or starts them on project events. Skip while you prefer starting runs yourself.
 - **Question:** How should Ace runs start? **A)** I'll start runs in chat for now (recommended until you want background automation) · **B)** GitHub Actions (recommended for turnkey CI) · **C)** Cloud agent UI (Cursor Cloud, Codex Cloud, Claude Web, etc.) · **D)** Local CLI, cron, or another runner.
 - **On A:** leave `ace/CYCLE.md` absent, note Ace will suggest next steps in chat, and close per [SKILL.md](SKILL.md).
 
@@ -13,7 +13,7 @@ Configures background automation in `ace/CYCLE.md` and optional GitHub Actions w
 Read [templates/RUNNER_RECIPES.md](templates/RUNNER_RECIPES.md) for triggers, prompts, and workflow files. Ask in one step card (include Q3 only for GitHub Actions):
 
 - **Why:** Picks which background jobs run automatically, when they trigger, and any special runner limits.
-- **Jobs:** 🔍 **PR reviews** (once per PR) · 🛠️ **Ticket worker** (next ready ticket; needs tickets) · 🛡️ **Audits** (files up to 3 tickets/domain; needs tickets) · 🌱 **Garden** (one cleanup PR/run) · 🩺 **PR babysit** (fixes CI & comments; cloud agent or CLI only).
+- **Jobs:** Ace updates (weekly draft PR) · 🔍 **PR reviews** (once per PR) · 🛠️ **Ticket worker** (next ready ticket; needs tickets) · 🛡️ **Audits** (files up to 3 tickets/domain; needs tickets) · 🌱 **Garden** (one cleanup PR/run) · 🩺 **PR babysit** (fixes CI & comments; cloud agent or CLI only).
 - **Questions:**
   1. **Jobs & triggers**: PR reviews on PR open/ready (recommended: lowest risk, needs no ticket tracker) / PR reviews + Ticket worker (every 4h) / Custom combination.
   2. **Runner quirks**: Does your runner differ from a local session (e.g. fixed prompt without PR numbers, restricted tokens/branches, or posting under your personal GitHub account)? No (recommended) / Yes (describe what differs).

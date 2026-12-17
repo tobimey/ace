@@ -111,4 +111,5 @@ else
   fail "defaults match config.schema.json" "schema=$schema_defaults script=$script_defaults"
 fi
 
+bash "$here/upgrade.sh"
 exit "$failed"

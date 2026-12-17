@@ -56,7 +56,7 @@ Skip in `full` and continue to remaining modules. Otherwise print:
 
 ## Reference: root agents section
 
-Append this section to the root agents file (replacing an older `<!-- added by ace -->` `## Ace` block when updating, or adding missing lines):
+Merge this marked section into the root agents file, preserving project additions:
 
 ```markdown
 <!-- added by ace -->
@@ -70,4 +70,6 @@ Append this section to the root agents file (replacing an older `<!-- added by a
 - Before you report a finding, cause, or proposed change, check it against what depends on it (callers, and every path that reads it). Mark what you did not check as unverified.
 - Core Ace workflows: `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`, `ace-babysit-pr`, `ace-audit`, `ace-garden` (or `/ace` for help and next steps).
 - When a message names an `ace-*` skill (such as `Run ace-review` or `/ace-work-ticket`), read `.agents/skills/<name>/SKILL.md` (or `.claude/skills/<name>/SKILL.md`) and follow it.
+
+<!-- end ace -->
 ```

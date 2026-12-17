@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies templates/check.sh to ace/check.sh and idempotently wires end-of-turn check hooks for picked agents.
+# Install checks or refresh only previously selected hooks (--existing).
 # Usage: wire-hooks.sh [--repo-root DIR] [--agents claude,codex,cursor,antigravity] [--dry-run]
 #   --repo-root DIR  repository root (default: git rev-parse --show-toplevel, else pwd)
 #   --agents LIST    comma-separated list of agents (default: claude,codex,cursor,antigravity; "none" copies only ace/check.sh)
@@ -26,10 +26,12 @@ template="$here/../templates/check.sh"
 repo_root=""
 agents_csv="claude,codex,cursor,antigravity"
 dry_run=0
+existing_only=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --repo-root) [ "$#" -ge 2 ] || die_usage "missing value for --repo-root"; repo_root=$2; shift 2 ;;
     --agents) [ "$#" -ge 2 ] || die_usage "missing value for --agents"; agents_csv=$2; shift 2 ;;
+    --existing) existing_only=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die_usage "unknown option '$1'" ;;
@@ -117,13 +119,36 @@ merge_antigravity() {
 changed=()
 
 check_dest="$repo_root/ace/check.sh"
-if [ "$dry_run" -eq 1 ]; then
+runner=current
+source_file="$template"
+local_template="$repo_root/.agents/skills/ace-setup/templates/check.sh"
+if [ "$template" -ef "$local_template" ] || cmp -s "$template" "$local_template"; then
+  source_file="$here/../templates/runner.sh"
+fi
+if [ -L "$check_dest" ]; then
+  runner=review
+elif [ ! -f "$check_dest" ]; then
+  runner=missing
+elif ! cmp -s "$check_dest" "$source_file"; then
+  # Only replace known, unedited Ace releases.
+  case "$(git hash-object --no-filters "$check_dest")" in
+    2b6b606bbeb159630dc212509fdfffcb737d4bb6|1cf09295882c911d78f497c21ea2ef390d7772de|28516f5b1c44bb78fe0c12d5d0bbaeb52c20c132)
+      runner=update ;;
+    *) runner=review ;;
+  esac
+elif [ ! -x "$check_dest" ]; then
+  runner=update
+fi
+if [ "$runner" = missing ] && [ "$existing_only" = 1 ] && [ ! -f "$repo_root/ace/VERIFY.md" ]; then
+  runner=absent
+fi
+if [ "$runner" = update ] || [ "$runner" = missing ]; then
   changed+=("ace/check.sh")
-else
-  mkdir -p "$repo_root/ace"
-  cp "$template" "$check_dest"
-  chmod +x "$check_dest"
-  changed+=("ace/check.sh")
+  if [ "$dry_run" = 0 ]; then
+    mkdir -p "$repo_root/ace"
+    cp "$source_file" "$check_dest"
+    chmod +x "$check_dest"
+  fi
 fi
 
 for agent in "${agents[@]+"${agents[@]}"}"; do
@@ -150,6 +175,20 @@ for agent in "${agents[@]+"${agents[@]}"}"; do
       ;;
   esac
 
+  if [ "$existing_only" = 1 ]; then
+    case "$agent" in
+      claude|codex) entries='.hooks.Stop[]?.hooks[]?' ;;
+      cursor) entries='.hooks.stop[]?' ;;
+      antigravity) entries='.["ace-checks"].Stop[]?' ;;
+    esac
+    # Keep matchers, ordering, sibling commands and extra hook properties.
+    merged=$(jq --arg re "$ace_cmd_re" --argjson target "$merged" "
+      ([\$target | $entries] | last) as \$canonical |
+      ($entries | select(.command? | strings | test(\$re))) |= . + \$canonical
+    " <<< "$existing")
+  fi
+  if jq -e --argjson merged "$merged" '. == $merged' <<< "$existing" >/dev/null; then continue; fi
+  [ ! -L "$repo_root/$rel_path" ] || die_usage "refusing to replace symlink $rel_path"
   if [ "$dry_run" -eq 1 ]; then
     changed+=("$rel_path")
   else
@@ -160,6 +199,6 @@ for agent in "${agents[@]+"${agents[@]}"}"; do
   fi
 done
 
-files_json=$(printf '%s\n' "${changed[@]}" | jq -R . | jq -s .)
-jq -n --argjson dry_run "$([ "$dry_run" -eq 1 ] && echo true || echo false)" --argjson files "$files_json" \
-  '{dry_run: $dry_run, files: $files}'
+files_json=$(printf '%s\n' "${changed[@]+"${changed[@]}"}" | jq -R . | jq -s 'map(select(length>0))')
+jq -n --argjson dry_run "$([ "$dry_run" -eq 1 ] && echo true || echo false)" --arg runner "$runner" --argjson files "$files_json" \
+  '{dry_run: $dry_run, files: $files, runner: $runner}'

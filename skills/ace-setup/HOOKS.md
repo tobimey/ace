@@ -2,7 +2,7 @@
 
 Wire `ace/check.sh` into each agent's end-of-turn hook so verify checks run automatically whenever an agent finishes a turn with changes, feeding failures back as the next prompt.
 
-Run [wire-hooks.sh](scripts/wire-hooks.sh) as `bash <dir>/wire-hooks.sh [--agents claude,codex,cursor,antigravity|none] [--dry-run]`. It copies [templates/check.sh](templates/check.sh) to `ace/check.sh` (replacing older copies) and idempotently merges each picked agent's Stop hook while preserving all other keys and hooks:
+Run [wire-hooks.sh](scripts/wire-hooks.sh) as `bash <dir>/wire-hooks.sh [--agents claude,codex,cursor,antigravity|none] [--dry-run]`. It installs a launcher for local `.agents/skills` or copies [check.sh](templates/check.sh) elsewhere. Report `runner: review` without replacing custom scripts. Only picked Stop hooks change:
 
 | Agent | File | Notes |
 | --- | --- | --- |

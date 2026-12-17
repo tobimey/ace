@@ -91,7 +91,7 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
    npx skills add tobimey/ace
    ```
 
-2. **Commit** what it installed: `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`. Every teammate, CI run, cloud agent, and fresh container then shares the same Ace version with no extra install step. To update later, run the install command again and commit.
+2. **Commit** what it installed: `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`. Every teammate, CI run, cloud agent, and fresh container then shares the same Ace version with no extra install step. To update later, rerun the install command, start a fresh agent session, run `/ace-setup` to check compatibility, then commit both changes together. [Schedule update PRs](docs/RECIPES.md#scheduled-ace-updates) to skip manual checking.
 
 3. **Run `/ace-setup`** in your coding agent. It walks you through 4 quick steps (project overview and glossary in `AGENTS.md` / `CLAUDE.md`, verification checks in `ace/VERIFY.md` plus hooks that run them each time Claude Code, Codex, Cursor, or Antigravity finishes a turn, turning Ace on, and optionally testing those checks), previewing every file before writing it (or say `"use all defaults"` to fast-track). It keeps the coding standards docs you already have, offers to delete your own skills that duplicate an Ace skill, and ends with 3 tailored prompts for your repo.
 
@@ -111,6 +111,8 @@ Start in chat in three steps. No ticket tracker, CI config, or settings file req
    - Before you report a finding, cause, or proposed change, check it against what depends on it (callers, and every path that reads it). Mark what you did not check as unverified.
    - Core Ace workflows: `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`, `ace-babysit-pr`, `ace-audit`, `ace-garden` (or `/ace` for help and next steps).
    - When a message names an `ace-*` skill (such as `Run ace-review` or `/ace-work-ticket`), read `.agents/skills/<name>/SKILL.md` (or `.claude/skills/<name>/SKILL.md`) and follow it.
+
+   <!-- end ace -->
    ```
 
    </details>

@@ -249,3 +249,71 @@ claude -p "Run ace-garden naming and open a pull request."
 Headless CLIs ask before shell commands, and nobody answers. Allow the commands Ace runs (`git`, `gh`, `bash` for its helper scripts, and your verify checks) in your CLI's settings or `--allowedTools` flag, and run headless jobs in an isolated container or VM as a non-root user.
 
 Set `ACE_MODEL` in your environment if your CLI does not expose the model id automatically, so posted comments and PRs show which model wrote them.
+
+## Scheduled Ace updates
+
+Choose **Ace updates** in `/ace-setup cycle`. The [GitHub Actions starter](../skills/ace-setup/templates/RUNNER_RECIPES.md#scheduled-ace-updates-githubworkflowsace-updateyml) checks weekly, skips open update PRs, runs safe repairs and any configured check script, then opens a draft with the remaining diagnostics. Match the install flags to your project and enable PR creation for GitHub Actions. Check failures stop the job. Review the diff and run `/ace-setup` for project-specific Markdown changes before merging.
+
+### Scheduled Ace updates (`.github/workflows/ace-update.yml`)
+
+Match the install flags to the project's agents and selected skills. This example assumes all Ace skills under `.agents/skills`. Use a disposable runner. Review the draft before merging.
+
+```yaml
+name: Update Ace
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+concurrency: ace-update
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - id: pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --state open --search 'in:title "Update Ace"' --json number --jq length)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - if: steps.pending.outputs.count == '0'
+        run: |
+          npx --yes skills add tobimey/ace --skill '*' --agent codex claude-code --yes
+          changes=$(git status --porcelain)
+          if [ -z "$changes" ]; then exit 0; fi
+          doctor=.agents/skills/ace-setup/scripts/setup-doctor.sh
+          bash "$doctor" --apply
+          bash "$doctor" > "$RUNNER_TEMP/report"
+          git add -A -- .agents/skills skills-lock.json
+          for path in .claude/skills .claude/settings.json .codex/hooks.json .cursor/hooks.json .agents/hooks.json ace/config.json ace/check.sh; do
+            if [ -e "$path" ]; then git add -- "$path"; fi
+          done
+          if [ -f ace/check.sh ]; then bash ace/check.sh; fi
+      - if: steps.pending.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --cached --quiet; then exit 0; fi
+          git switch -c "ace/update-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Update Ace"
+          gh auth setup-git
+          git push -u origin HEAD
+          gh pr create --draft --title "Update Ace" --body-file "$RUNNER_TEMP/report"
+```
+
+### Cloud or local scheduling
+
+For a scheduled cloud agent or local runner, follow these steps. Use a disposable checkout of the default branch and run one job at a time. Schedule weekly or monthly. Give the job permission to push an update branch and open a PR. Keep merging manual.
+
+1. Skip if an Ace update PR is already open. Run your project's usual noninteractive install of `tobimey/ace` with the same agents and skill selection. Check for changes including new files. Stop on installation failure or if nothing changed.
+2. Start a **fresh** agent in that checkout so it loads the new skills. Use this prompt:
+
+   > Run ace-setup with safe repairs only. Preserve project edits and hook choices. Verify the update and open one pull request titled "Update Ace" containing the installed skills, lockfile and safe setup changes. Summarize changed behavior, verification and remaining decisions. Leave conflicts untouched and use a draft for unresolved items or failed checks. Never merge.
+
+The ordinary local compatibility check runs offline. It can detect drift against installed skills only. This scheduled job handles discovering new upstream changes.

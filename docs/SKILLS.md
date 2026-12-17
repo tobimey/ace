@@ -29,7 +29,7 @@ Verification (`ace-verify`), coding standards, and the no-merge rule always stay
 
 ## Under the hood
 
-Ace ships 15 self-contained skills as one set so they can load each other. Six safe local workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) are auto-discovered by the harness; the other nine set `disable-model-invocation: true` (and `agents/openai.yaml` for Codex) so they run only when invoked or called by another skill. Shared auditors, contracts, conventions, and helper scripts live in `skills/ace/shared/`.
+Ace ships 15 self-contained skills as one set so they can load each other. Six safe local workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) are auto-discovered by the harness; the other nine set `disable-model-invocation: true` (and `agents/openai.yaml` for Codex) so they run only when invoked or called by another skill. Shared auditors, contracts, canonical shared rules (synced inline into skills to avoid extra reads), and helper scripts live in `skills/ace/shared/`.
 
 <details>
 <summary>Show all 15 skills (auto-discovered and explicit-only)</summary>

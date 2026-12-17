@@ -38,38 +38,24 @@ if [ -z "$repo_root" ]; then
   repo_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 else
   [ -d "$repo_root" ] || die_usage "repo root '$repo_root' does not exist"
-  repo_root=$(cd "$repo_root" && pwd -P)
+  repo_root=$(here=$(cd "$(dirname "$0")" && pwd)
+cd "$repo_root" && pwd -P)
 fi
 
+here=$(cd "$(dirname "$0")" && pwd)
 cd "$repo_root"
 
 has_ace_dir=false
 [ -d "ace" ] && has_ace_dir=true
 
-# Merge ace/config.json with the defaults. They are a copy of the "default" values in
-# skills/ace-setup/config.schema.json: change both together (tests/project-context/run.sh compares them).
-defaults='{
-  "autonomy": {
-    "review_fixes": "obvious",
-    "ready_approved_tickets": false,
-    "close_rejected_tickets": false
-  },
-  "ticket_tracker": null,
-  "review": {
-    "require_other_model": false
-  },
-  "pull_requests": {
-    "draft": false,
-    "max_added_lines": 1000
-  },
-  "write_adrs": false
-}'
-
-if [ -f "ace/config.json" ]; then
-  config_json=$(jq -s '.[0] * (.[1] | del(."$schema"))' <(printf '%s' "$defaults") "ace/config.json" 2>/dev/null) \
-    || die_usage "malformed JSON in ace/config.json"
-else
-  config_json=$(printf '%s' "$defaults" | jq -c .)
+settings=$(bash "$here/settings.sh") || die_usage "invalid ace/config.json"
+runner_warning=""
+setup="$here/../../../ace-setup"
+if [ -f ace/VERIFY.md ] && [ ! -f ace/check.sh ]; then
+  runner_warning="missing ace/check.sh"
+elif [ -f ace/check.sh ] && [ -f "$setup/templates/check.sh" ] &&
+   ! cmp -s ace/check.sh "$setup/templates/check.sh" && ! cmp -s ace/check.sh "$setup/templates/runner.sh"; then
+  runner_warning="check ace/check.sh"
 fi
 
 # Collect existing root ace/ files and custom auditors.
@@ -166,14 +152,15 @@ standards_json=$(to_json_array "${standards_files[@]+"${standards_files[@]}"}")
 
 jq -n \
   --argjson has_ace_dir "$has_ace_dir" \
-  --argjson config "$config_json" \
+  --argjson settings "$settings" --arg runner "$runner_warning" \
   --argjson root_files "$root_files_json" \
   --argjson custom_auditors "$auditors_json" \
   --argjson verify_files "$verify_json" \
   --argjson coding_standards_files "$standards_json" \
   '{
     has_ace_dir: $has_ace_dir,
-    config: $config,
+    config: $settings.config,
+    upgrade_warnings: ($settings.upgrade_warnings + [$runner | select(length>0)]),
     root_files: $root_files,
     custom_auditors: $custom_auditors,
     verify_files: $verify_files,

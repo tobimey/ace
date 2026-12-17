@@ -17,6 +17,7 @@ tests/worktree/run.sh
 tests/project-context/run.sh
 tests/check-script/run.sh
 tests/wire-hooks/run.sh
+tests/lint-skills/run.sh
 ```
 
 ## Run the app

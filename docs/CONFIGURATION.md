@@ -25,7 +25,7 @@ Your own pull request rules go in your pull request template or your `AGENTS.md`
 
 ### Check hooks
 
-Core setup also writes `ace/check.sh` and a hook that runs it each time an agent finishes a turn with changes: `.claude/settings.json` for Claude Code (VS Code loads it too, with `chat.useClaudeHooks`), `.codex/hooks.json` for Codex (each person trusts it once with `/hooks`), `.cursor/hooks.json` for Cursor, and `.agents/hooks.json` for Antigravity. You pick the agents in setup. The script runs the checks of `ace/VERIFY.md` and of each package verify file the change touches. When one fails, the agent keeps working with the failure as its next prompt, up to five times in a row. The script remembers a passing tree, so skills that run `bash ace/check.sh` before a commit cost nothing extra. Edit the commands in `VERIFY.md` and leave the script alone: `/ace-setup` replaces it on update. An agent without a hook runs the script itself, as the `## Ace` block in `AGENTS.md` says. `/ace-optimize-factory` wires the hooks when a retro finds an agent that finished with failing checks.
+Core setup also writes `ace/check.sh` and a hook that runs it each time an agent finishes a turn with changes: `.claude/settings.json` for Claude Code (VS Code loads it too, with `chat.useClaudeHooks`), `.codex/hooks.json` for Codex (each person trusts it once with `/hooks`), `.cursor/hooks.json` for Cursor, and `.agents/hooks.json` for Antigravity. You pick the agents in setup. The script runs the checks of `ace/VERIFY.md` and of each package verify file the change touches. When one fails, the agent keeps working with the failure as its next prompt, up to five times in a row. The script remembers a passing tree, so skills that run `bash ace/check.sh` before a commit cost nothing extra. Edit the commands in `VERIFY.md` and leave the script alone: project-local `.agents/skills` installs use a launcher so runner fixes arrive with skill updates. Other installs copy the runner. Setup leaves unrecognized copies for review. An agent without a hook runs the script itself, as the `## Ace` block in `AGENTS.md` says. `/ace-optimize-factory` wires the hooks when a retro finds an agent that finished with failing checks.
 
 ### Automation files
 
@@ -54,7 +54,7 @@ Ace creates and updates these files on its own as you plan and work. You can rea
 
 ## Settings
 
-Settings in `ace/config.json` say how much agents do on their own, plus pull request and planning options. A missing file or setting uses its default, so a new Ace version needs no change to the file. The `$schema` line lets your editor check the values and explain each setting.
+Settings in `ace/config.json` say how much agents do on their own, plus pull request and planning options. A missing file or setting uses its default, so a new Ace version needs no change to the file. Legacy autonomy levels, `review.fixes` and `who_sets_ready` (person or planning agents) translate on read. Explicit current settings win. Run `/ace-setup` to preview repairs. Unknown or conflicting keys stay for review. The `$schema` line lets your editor check the values and explain each setting.
 
 ```json
 {
