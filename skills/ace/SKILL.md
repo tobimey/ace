@@ -29,4 +29,4 @@ For `"help"`, `"what can Ace do"`, `"how do I configure X"`, or `"what's set up 
 
 ## Continue
 
-For `"what's next"`, `"continue"`, `"where are we"`, or a ticket or pull request named with no ask, follow [CONTINUE.md](CONTINUE.md).
+For `"what's next"`, `"continue"`, `"where are we"`, or a ticket or pull request named with no ask, follow [CONTINUE.md](CONTINUE.md) (with [GITHUB_PR.md](shared/github/GITHUB_PR.md) and [TICKET_TRACKER.md](shared/contracts/TICKET_TRACKER.md)).

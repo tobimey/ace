@@ -1,0 +1,11 @@
+{
+  "ace-checks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash \"$(git rev-parse --show-toplevel)/ace/check.sh\" --hook antigravity",
+        "timeout": 900
+      }
+    ]
+  }
+}

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Writes comments, description blocks, and review thread replies on GitHub pull requests.
+# Writes comments, description blocks, review thread replies, and new pull requests on GitHub.
 # Usage:
+#   pr-write.sh open (--title TEXT | --title-file FILE) --body-file FILE [--repo OWNER/NAME] [--label LABEL]... [--draft|--ready] [--dry-run]
 #   pr-write.sh comment NUMBER [--repo OWNER/NAME] [--marker NAME] --body-file FILE [--dry-run]
 #   pr-write.sh edit-description NUMBER [--repo OWNER/NAME] --marker NAME --body-file FILE [--from-body FILE] [--dry-run]
 #   pr-write.sh reply-thread THREAD_ID --body-file FILE [--resolve] [--dry-run]
 # Use --body-file - to read the body from stdin.
-# Needs gh (authenticated) and jq.
+# Needs gh (authenticated) and jq (plus git for open).
 # Exit 0 on success, 2 on bad input, 1 on command failure.
 set -euo pipefail
 
@@ -41,6 +42,44 @@ validate_marker() {
 
 validate_thread_id() {
   printf '%s' "$1" | grep -Eq '^[A-Za-z0-9_=-]+$' || die_usage "invalid thread id '$1'"
+}
+
+validate_label() {
+  local val=$1
+  [ -n "$(printf '%s' "$val" | tr -d '[:space:]')" ] || die_usage "label cannot be empty"
+  case "$val" in
+    *$'\n'*|*$'\r'*|*$'\t'*) die_usage "invalid label '$val'" ;;
+    -*) die_usage "invalid label '$val'" ;;
+  esac
+}
+
+resolve_title() {
+  local text=$1 file=$2 val=""
+  if [ -n "$file" ]; then
+    [ -r "$file" ] || die_usage "cannot read title file '$file'"
+    val=$(tr -d '\r\n' < "$file")
+  elif [ -n "$text" ]; then
+    val=$text
+  else
+    die_usage "--title or --title-file is required"
+  fi
+  [ -n "$(printf '%s' "$val" | tr -d '[:space:]')" ] || die_usage "title cannot be empty"
+  printf '%s' "$val"
+}
+
+resolve_draft_default() {
+  local root config_path
+  root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  config_path="${root}/ace/config.json"
+  if [ -f "$config_path" ]; then
+    command -v jq >/dev/null 2>&1 || die_usage "jq is required to read '$config_path'"
+    jq -e 'type == "object"' "$config_path" >/dev/null 2>&1 || die_usage "malformed JSON in '$config_path'"
+    if jq -e '.pull_requests.draft == true' "$config_path" >/dev/null 2>&1; then
+      printf '1'
+      return
+    fi
+  fi
+  printf '0'
 }
 
 tmp=$(mktemp -d)
@@ -136,6 +175,69 @@ case "$cmd" in
   -h|--help)
     usage
     exit 0
+    ;;
+  open)
+    repo="" title_text="" title_file="" body_file="" draft_mode="" dry_run=0
+    extra_labels=()
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --repo) [ "$#" -ge 2 ] || die_usage "missing value for --repo"; repo=$2; shift 2 ;;
+        --title) [ "$#" -ge 2 ] || die_usage "missing value for --title"; title_text=$2; shift 2 ;;
+        --title-file) [ "$#" -ge 2 ] || die_usage "missing value for --title-file"; title_file=$2; shift 2 ;;
+        --body-file) [ "$#" -ge 2 ] || die_usage "missing value for --body-file"; body_file=$2; shift 2 ;;
+        --label) [ "$#" -ge 2 ] || die_usage "missing value for --label"; validate_label "$2"; extra_labels+=("$2"); shift 2 ;;
+        --draft) draft_mode="draft"; shift ;;
+        --ready) draft_mode="ready"; shift ;;
+        --dry-run) dry_run=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) die_usage "unknown option '$1'" ;;
+      esac
+    done
+    title=$(resolve_title "$title_text" "$title_file")
+    body_path=$(resolve_body_file "$body_file")
+    repo=$(resolve_repo "$repo" "$dry_run")
+    is_draft=0
+    case "$draft_mode" in
+      draft) is_draft=1 ;;
+      ready) is_draft=0 ;;
+      "") is_draft=$(resolve_draft_default) ;;
+    esac
+
+    labels=(ace-created)
+    for l in "${extra_labels[@]+"${extra_labels[@]}"}"; do
+      seen=0
+      for existing in "${labels[@]}"; do
+        if [ "$existing" = "$l" ]; then seen=1; break; fi
+      done
+      if [ "$seen" -eq 0 ]; then labels+=("$l"); fi
+    done
+
+    create_args=(gh pr create --repo "$repo" --title "$title" --body-file "$body_path")
+    for l in "${labels[@]}"; do
+      create_args+=(--label "$l")
+    done
+    if [ "$is_draft" -eq 1 ]; then
+      create_args+=(--draft)
+    fi
+
+    branch=$(git symbolic-ref --short HEAD 2>/dev/null || echo "BRANCH")
+    if [ "$dry_run" -eq 1 ]; then
+      for l in "${labels[@]}"; do
+        print_cmd gh label create "$l" --repo "$repo"
+      done
+      print_cmd "${create_args[@]}"
+      exit 0
+    fi
+
+    have=$(gh api --paginate "/repos/${repo}/labels?per_page=100" | jq -sr '(add // []) | .[].name')
+    for l in "${labels[@]}"; do
+      if ! grep -F -q -x -- "$l" <<< "$have"; then
+        gh label create "$l" --repo "$repo" >/dev/null
+      fi
+    done
+
+    pr_url=$("${create_args[@]}" | awk 'NF { line = $0 } END { print line }')
+    printf 'PR: %s\nBranch: https://github.com/%s/tree/%s\n' "$pr_url" "$repo" "$branch"
     ;;
   comment)
     [ "$#" -gt 0 ] || die_usage "missing pull request number"

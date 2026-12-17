@@ -7,7 +7,7 @@ description: "Use when the user asks how part of the codebase works, why it is b
 
 Answer a question about the code: how it works now, why it is built that way, or both. Follow [CONVENTIONS.md](../ace/shared/CONVENTIONS.md). Done means the user understands it well enough to act on it.
 
-When the caller asks for an explainer of a change, or to post one on a pull request, follow [Explainer](EXPLAINER.md), which uses [How](HOW.md) and [Why](WHY.md), instead of the constraints and steps below.
+When the caller asks for an explainer of a change, or to post one on a pull request, follow [Explainer](EXPLAINER.md) (with [How](HOW.md), [Why](WHY.md), and [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md)) instead of the constraints and steps below.
 
 ## Constraints
 

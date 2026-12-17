@@ -14,13 +14,6 @@ Write an explainer for a change so a reviewer understands it before they judge i
 
 ## Workflow
 
-```
-- [ ] 1. Get the diff
-- [ ] 2. Gather
-- [ ] 3. Write the explainer
-- [ ] 4. Post it
-```
-
 ## 1. Get the diff
 
 Get the diff as the "Get the diff" section of [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says. Stop if the diff is empty and there is no untracked work.

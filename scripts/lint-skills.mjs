@@ -5,9 +5,11 @@
 //   2. Every relative Markdown link in skills/**/*.md resolves to an existing file or directory.
 //   3. Every skill listed under "## Requires" exists under skills/<name>/SKILL.md.
 //   4. Every backticked ace-* skill referenced in skills/ace/SKILL.md or skills/ace/CONTINUE.md exists.
-//   5. Max reference depth = 1: no file under skills/ace/shared/ links to another .md file under skills/ace/shared/.
+//   5. Max reference depth = 1: no file under skills/ace/shared/ links to another .md file under skills/ace/shared/,
+//      and every non-SKILL.md sibling inside a skill folder links only to targets also reachable from that skill's SKILL.md (or templates/ and sibling SKILL.md entry points).
 //   6. Parity between disable-model-invocation: true and agents/openai.yaml (allow_implicit_invocation: false).
 //   7. Word-count delta vs HEAD for any touched skill under skills/ (warns on net growth).
+//   8. Exact parity of YAML workflow blocks between skills/ace-setup/templates/RUNNER_RECIPES.md and docs/RECIPES.md.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -105,10 +107,12 @@ for (const dirName of skillDirs) {
 // 2. Relative Markdown links in all skills/**/*.md
 const mdFiles = walk(skillsDir).filter((f) => f.endsWith('.md'));
 const linkRe = /(?<!!)\[[^\]]*\]\(([^)]+)\)/g;
+const mdLinksByFile = new Map();
 
 for (const file of mdFiles) {
   const content = stripCodeFences(fs.readFileSync(file, 'utf8'));
   const lines = content.split('\n');
+  const resolvedMdLinks = [];
   lines.forEach((line, idx) => {
     let match;
     while ((match = linkRe.exec(line)) !== null) {
@@ -128,7 +132,10 @@ for (const file of mdFiles) {
       if (!fs.existsSync(resolved)) {
         errors.push(`${rel(file)}:${idx + 1}: broken link "${rawTarget}"`);
       } else {
-        // 5. Max hop depth = 1 inside shared/
+        if (resolved.endsWith('.md') && resolved !== file) {
+          resolvedMdLinks.push({ line: idx + 1, rawTarget, resolved });
+        }
+        // 5a. Max hop depth = 1 inside shared/
         const sharedRoot = path.join(skillsDir, 'ace', 'shared') + path.sep;
         if (
           file.startsWith(sharedRoot) &&
@@ -143,6 +150,38 @@ for (const file of mdFiles) {
       }
     }
   });
+  mdLinksByFile.set(file, resolvedMdLinks);
+}
+
+// 5b. Every non-SKILL.md file directly linked from a skill's SKILL.md (excluding shared/ and templates/)
+//     must not introduce 2-hop chains to other non-SKILL.md leaves unless that skill's SKILL.md also links them directly.
+const sharedRoot = path.join(skillsDir, 'ace', 'shared') + path.sep;
+for (const dirName of skillDirs) {
+  const skillRoot = path.join(skillsDir, dirName);
+  const entry = path.join(skillRoot, 'SKILL.md');
+  if (!fs.existsSync(entry)) continue;
+  const directFromEntry = new Set([entry, ...(mdLinksByFile.get(entry) ?? []).map((l) => l.resolved)]);
+
+  const hop1Leaves = new Set();
+  for (const resolved of directFromEntry) {
+    if (resolved === entry) continue;
+    if (resolved.startsWith(sharedRoot)) continue;
+    if (path.basename(resolved) === 'SKILL.md') continue;
+    if (resolved.includes(`${path.sep}templates${path.sep}`)) continue;
+    hop1Leaves.add(resolved);
+  }
+
+  for (const file of hop1Leaves) {
+    for (const { line, rawTarget, resolved } of mdLinksByFile.get(file) ?? []) {
+      if (resolved.includes(`${path.sep}templates${path.sep}`)) continue;
+      if (path.basename(resolved) === 'SKILL.md') continue;
+      if (!directFromEntry.has(resolved)) {
+        errors.push(
+          `${rel(file)}:${line}: 2-hop link to "${rawTarget}" (not directly linked from ${rel(entry)})`
+        );
+      }
+    }
+  }
 }
 
 // 4. Skill references in skills/ace/SKILL.md and skills/ace/CONTINUE.md
@@ -237,6 +276,29 @@ function reportWordDeltas(currentMdFiles) {
 }
 
 reportWordDeltas(mdFiles);
+
+// 8. Parity of GitHub Actions YAML blocks between templates/RUNNER_RECIPES.md and docs/RECIPES.md
+{
+  const templateRecipes = path.join(skillsDir, 'ace-setup', 'templates', 'RUNNER_RECIPES.md');
+  const docsRecipes = path.join(repoRoot, 'docs', 'RECIPES.md');
+  if (fs.existsSync(templateRecipes) && fs.existsSync(docsRecipes)) {
+    const extractYaml = (file) =>
+      [...fs.readFileSync(file, 'utf8').matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1].trim());
+    const tplBlocks = extractYaml(templateRecipes);
+    const docBlocks = extractYaml(docsRecipes);
+    if (tplBlocks.length !== docBlocks.length) {
+      errors.push(
+        `RUNNER_RECIPES.md (${tplBlocks.length} yaml blocks) and docs/RECIPES.md (${docBlocks.length} yaml blocks) differ in workflow count`
+      );
+    } else {
+      for (let i = 0; i < tplBlocks.length; i += 1) {
+        if (tplBlocks[i] !== docBlocks[i]) {
+          errors.push(`YAML workflow block #${i + 1} drifted between ${rel(templateRecipes)} and ${rel(docsRecipes)}`);
+        }
+      }
+    }
+  }
+}
 
 if (errors.length > 0) {
   console.error(`lint-skills failed with ${errors.length} error(s):`);

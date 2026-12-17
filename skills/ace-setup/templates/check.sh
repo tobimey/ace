@@ -46,17 +46,45 @@ fingerprint() {
   } | git hash-object --stdin
 }
 
+resolve_base() {
+  local base cand
+  base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) || base=""
+  if [ -n "$base" ] && git rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
+    printf '%s' "$base"
+    return 0
+  fi
+  for cand in origin/main origin/master main master; do
+    if git rev-parse -q --verify "$cand^{commit}" >/dev/null 2>&1; then
+      printf '%s' "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
 changed_paths() {
   git diff --name-only HEAD 2>/dev/null
   git ls-files --others --exclude-standard
   local base
-  base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) || base=""
-  if [ -n "$base" ]; then git diff --name-only "$base...HEAD" 2>/dev/null; fi
+  if base=$(resolve_base); then
+    git diff --name-only "$base...HEAD" 2>/dev/null || git diff --name-only "$base" HEAD 2>/dev/null || true
+  fi
 }
 
 # The root verify file, then each package verify file between a changed path and the root.
+# In a shallow or single-branch checkout whose base ref cannot be resolved, fall back to every
+# package verify file so committed package changes are not silently skipped.
 verify_files() {
   if [ -f ace/VERIFY.md ]; then echo ace/VERIFY.md; fi
+  if ! resolve_base >/dev/null 2>&1; then
+    {
+      git ls-files '*/ace/VERIFY.md' 2>/dev/null
+      git ls-files --others --exclude-standard '*/ace/VERIFY.md' 2>/dev/null
+    } | while IFS= read -r f; do
+      if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+    done | sort -u
+    return
+  fi
   changed_paths | while IFS= read -r p; do
     d=$(dirname "$p")
     while [ "$d" != "." ] && [ "$d" != "/" ]; do
@@ -129,6 +157,10 @@ fi
 run_checks
 
 if [ "$failed" -eq 0 ]; then
+  if [ "$passed" -eq 0 ]; then
+    if [ -z "$hook" ]; then echo "ace checks: 0 checks configured"; fi
+    exit 0
+  fi
   printf '%s\n' "$fp" >"$state/pass"
   rm -f "$state/block"
   if [ -z "$hook" ]; then printf 'ace checks: %d passed\n%s' "$passed" "$report"; fi

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "bash ace/check.sh --hook cursor",
+        "timeout": 900
+      }
+    ]
+  }
+}

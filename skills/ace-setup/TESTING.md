@@ -22,9 +22,8 @@ If every level has a tool, print `✅ Your tests cover every level.` and close p
 - **Why:** Fast tests (`Checks`) run after every edit; slow suites and test-quality checks go in `Deep checks` so chat stays fast.
 - **What I found:** one bullet per level: ✅ `<tool>` or ❌ missing, plus what it catches in everyday words with the term in brackets.
 - **Question:** What should I set up?
-  - **A)** Missing essentials: unit and/or end-to-end tests (if any are missing; recommended — biggest safety net) — OR missing advanced checks: property and/or mutation tests (when essentials already exist; recommended — catches edge cases and weak tests).
-  - **B)** All missing levels (when essentials are missing) — OR pick specific level(s) (when essentials exist).
-  - **C)** Keep what I have.
+  - If essentials (unit or E2E) are missing: **A)** Missing essentials (recommended: biggest safety net) / **B)** All missing levels / **C)** Keep what I have.
+  - If essentials already exist: **A)** Missing advanced checks (property and/or mutation tests; recommended) / **B)** Pick specific level(s) / **C)** Keep what I have.
 
 ## Step 2 of 2 · ✅ Install & verify
 

@@ -2,33 +2,7 @@
 
 [Back to README](../README.md)
 
-Ace splits its 15 skills into **6 auto-discovered safe local workflows** (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) that work in plain English or `/ace-*` and survive context compaction, plus **9 explicit-only skills** (`disable-model-invocation: true`) that run only when you invoke them.
-
-## Five workflows
-
-```mermaid
-flowchart LR
-    P["1 · Plan"] --> I["2 · Implement & fix"]
-    I --> R["3 · Review"]
-    R --> M["4 · Babysit PRs"]
-    M --> O["Optimize"]
-    O --> P
-    A(["5 · Clean up & audit"]) -. tickets .-> I
-```
-
-| Workflow | What to say | What Ace does |
-|---|---|---|
-| **Plan** | `"/ace-plan dark mode for settings"` or `"Should we split X?"` | Ranks directions, challenges a proposal, or prototypes options, settles material decisions with you, and writes a ticket or a temporary plan in `ace/temporary-plans/`. |
-| **Implement & fix** | `"/ace-implement this plan"`, `"Fix the login redirect loop"`, or `"Refactor billing"` | Diagnoses unclear bugs or profiles slowness (`ace-fix`), implements test-first (`ace-implement`), runs your checks in `ace/VERIFY.md`, and opens a PR when asked. |
-| **Review** | `"/ace-review"` or `"Review PR #12"` | Checks the diff against its spec, your coding standards, code auditors, and custom auditors in `ace/auditors/`. Writes Merge Danger into a PR's description. Fixes (and pushes to a PR) only when you ask, such as `"review PR #12 and fix"`, and posts its report only when you ask it to comment; otherwise it ends by offering the fixes it would make. |
-| **Babysit PRs** | `"/ace-babysit-pr #12"` or `"/ace-babysit-pr #12 watch"` | Fixes failing CI, retries a flaky check once, resolves conflicts, and answers review comments until ready for a person to merge. |
-| **Clean up & audit** | `"/ace-garden naming src/billing"` or `"/ace-audit security"` | Makes one focused cleanup with behavior unchanged, or audits a domain across the repo and files tickets. |
-
-**Also available:**
-
-- **Explain (`ace-explain`):** Ask `"How does X work?"`, `"Why is Y built this way?"`, or `/ace-explain` for a PR explainer with a code walkthrough (it posts on the pull request only when you ask).
-- **Help & continue (`ace`):** Ask `"what can Ace do"`, `"what's set up here"`, or `"what's next"` (or `/ace`) to see where current work stands and which `/ace-*` skill to run next.
-- **Improve the setup (`/ace-optimize-factory`):** Run a retro on a session, fix a named agent misbehaviour, check your `AGENTS.md`, or create and edit skills. When the best fix is in Ace itself, it drafts an issue for `tobimey/ace` and files it once you approve the draft.
+Ace splits its 15 skills into **6 auto-discovered safe local workflows** (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) that work in plain English or `/ace-*` and survive context compaction, plus **9 explicit-only skills** (`disable-model-invocation: true`) that run only when you invoke them. See the [README workflow overview](../README.md#how-it-works) for the five-stage loop.
 
 ## Direct commands
 

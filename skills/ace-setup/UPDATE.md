@@ -19,7 +19,7 @@ Print a step card titled `🔄 **Ace Setup Update**`:
 
 - **Why:** A newer version of Ace updated sections, settings, or the `## Ace` block. Explain briefly in plain words what changed; reassure the user their own choices stay intact.
 - **Planned updates:** list each file and what will be added, updated, or removed (`ace/VERIFY.md` shown before saving; duplicate skills listed as `<skill>` → `<Ace skill>`).
-- **Question:** Apply these updates? **A)** Yes, apply updates (recommended — keeps your setup aligned with the installed Ace version) · **B)** Skip specific items (tell me which).
+- **Question:** Apply these updates? Yes, apply updates (recommended: keeps your setup aligned with the installed Ace version) / Skip specific items (tell me which).
 
 ## Step 2 · Apply & verify
 
@@ -38,4 +38,4 @@ For an existing `ace/config.json`, ask no settings questions:
 
 1. Keep every value whose key is still in [config.schema.json](config.schema.json).
 2. Remove retired keys no longer in the schema and note each in the summary.
-3. Leave missing settings absent so their defaults apply. Never add `ticket_tracker` here; if missing and the repo is on GitHub, highlight `/ace-setup tickets` in the closing module list.
+3. Leave missing settings absent so their defaults apply. Leave `ticket_tracker` out here; if missing and the repo is on GitHub, highlight `/ace-setup tickets` in the closing module list.

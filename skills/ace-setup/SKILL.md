@@ -26,17 +26,17 @@ Done means every step of the chosen run finished, no `<PLACEHOLDER>` remains, an
 
 Load only the sibling guide(s) needed:
 
-- **No argument, not set up** (no `ace/VERIFY.md` and no `<!-- added by ace -->` `## Ace` block in the root agents file): core setup ([CORE.md](CORE.md)).
+- **No argument, not set up** (no `ace/VERIFY.md` and no `<!-- added by ace -->` `## Ace` block in the root agents file): core setup ([CORE.md](CORE.md) and [HOOKS.md](HOOKS.md)).
 - **Module name(s) or `full`**: run requested modules in table order. For `full`, print a 1-line roadmap (core + modules), finish missing [CORE.md](CORE.md) steps, then run remaining modules.
-- **No argument, already set up**: update ([UPDATE.md](UPDATE.md) and [CORE.md](CORE.md)).
+- **No argument, already set up**: update ([UPDATE.md](UPDATE.md), [CORE.md](CORE.md), and [HOOKS.md](HOOKS.md)).
 
 | Module | Guide | Writes | Adds | When to run |
 | --- | --- | --- | --- | --- |
 | `standards` | [STANDARDS.md](STANDARDS.md) | `ace/CODING_STANDARDS.md` | Custom review rules, trusted callers, ignored paths | **Recommended** to enforce team rules (defaults apply without it) |
 | `testing` | [TESTING.md](TESTING.md) | Test tools, examples, `ace/VERIFY.md` | Unit, E2E, property, and mutation tests | **Recommended next** if unit/E2E tests are missing |
-| `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | GitHub Issues, Linear, or Jira integration | **Optional (teams/backlogs)** — plans print in chat without it |
-| `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | Auto-fix level, draft PRs, PR cap, 2nd-model review, ADRs | **Optional** — only to change defaults |
-| `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated CI, cloud-agent, or scheduled runs | **Optional (automation)** — skip while starting runs in chat |
+| `tickets` | [TICKETS.md](TICKETS.md) | `ticket_tracker`, labels, or `ace/TICKET_TRACKER.md` | GitHub Issues, Linear, or Jira integration | **Optional (teams/backlogs):** plans print in chat without it |
+| `settings` | [SETTINGS.md](SETTINGS.md) | `ace/config.json` | Auto-fix level, draft PRs, PR cap, 2nd-model review, ADRs | **Optional:** only to change defaults |
+| `cycle` | [CYCLE.md](CYCLE.md) | `ace/CYCLE.md`, optional workflows | Automated CI, cloud-agent, or scheduled runs | **Optional (automation):** skip while starting runs in chat |
 
 ## Constraints
 

@@ -69,15 +69,14 @@ bash <dir>/issue-write.sh block NUMBER BLOCKER --repo REPO
 
 ## Find ready tickets
 
-List ready tickets oldest first, then pick the first whose open blocker count is `0`:
+Lists open `ace:ready` tickets oldest first with `0` open blockers (paginated):
 
 ```bash
-gh issue list --repo REPO --label ace:ready --state open --limit 50 --json number,title,createdAt --jq 'sort_by(.createdAt) | .[] | "\(.number) \(.title)"'
-gh api "/repos/REPO/issues/NUMBER/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length'
+bash <dir>/issue-write.sh list-ready --repo REPO
 ```
 
 ## Find working tickets
 
 ```bash
-gh issue list --repo REPO --label ace:working --state open --limit 50 --json number,title --jq '.[] | "\(.number) \(.title)"'
+bash <dir>/issue-write.sh list-working --repo REPO
 ```

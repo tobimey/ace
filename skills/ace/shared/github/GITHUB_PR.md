@@ -68,6 +68,14 @@ grep -n -iE 'error|fail|panic|exception|assert' "$log" | head -n 50
 
 Read lines around each hit. Without a `run_id`, open `link`. Rerun failed jobs once with `gh run rerun RUN_ID --repo REPO --failed`.
 
+## Open a pull request
+
+Creates any missing labels (always `ace-created`), applies `pull_requests.draft` from `ace/config.json` unless overridden with `--draft` or `--ready`, opens the pull request, and prints the `PR:` and `Branch:` URLs:
+
+```bash
+bash <dir>/pr-write.sh open --title "TITLE" --body-file - [--repo REPO] [--label LABEL] [--draft|--ready]
+```
+
 ## Comment on a pull request
 
 Run `bash <dir>/pr-write.sh comment NUMBER --repo REPO --body-file -` (add `--marker MARKER` to replace your earlier comment holding `<!-- MARKER -->` instead of posting a new one).

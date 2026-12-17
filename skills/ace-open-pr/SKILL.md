@@ -28,10 +28,4 @@ Open a pull request on GitHub for the current work, per [GITHUB_PR.md](../ace/sh
 3. On `DEFAULT_BRANCH` or a detached HEAD, check out a short kebab-case branch from it. On any other branch, stay on it.
 4. If the tree is dirty, stage only this task's files (stopping to ask when unrelated dirty or untracked files exist) and commit with the title line only.
 5. `git push -u origin HEAD`
-6. Create `ace-created` if missing (`gh label list --limit 200 --json name --jq '.[].name' | grep -qx ace-created`). Write the body to a temp file outside the repository and run `gh pr create --label ace-created --title "TITLE" --body-file FILE`, adding `--draft` when `pull_requests.draft` in `ace/config.json` is `true` (default `false`) or the caller asks for a draft, and omitting it when the caller says ready or publish.
-7. Reply with both URLs, nothing more:
-
-```
-PR: <pr-url>
-Branch: <https://github.com/<owner>/<repo>/tree/<branch>>
-```
+6. Run `pr-write.sh open --title "TITLE" --body-file -` as "Open a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says (pass `--draft` when the caller asks for a draft, `--ready` when the caller says ready or publish, and any caller-requested `--label`). It prints both URLs; reply with those two lines, nothing more.

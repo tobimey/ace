@@ -24,7 +24,7 @@ Aim for ambitious ideas, simple systems, and software that feels obvious.
 
 ## Constraints
 
-- **Small `S`-edit shortcut:** For a small, obvious change across one to a few files, edit directly, check `ace/CODING_STANDARDS.md`, run `bash ace/check.sh`, and jump to step 6.
+- **Small `S`-edit shortcut:** For a small, obvious change across one to a few files, edit directly, check `ace/CODING_STANDARDS.md`, run `bash ace/check.sh` (or `ace/VERIFY.md` / CI checks when absent), and jump to step 6.
 - Build only what the plan asks for; name anything else noticed in the summary.
 - Fit in one pull request: check [diff-budget.sh](../ace/shared/scripts/diff-budget.sh) against `pull_requests.max_added_lines`. If the plan clearly needs more or nears the budget with work left, stop and propose where to cut, asking per [QUESTIONS.md](../ace/shared/QUESTIONS.md).
 - Leave changes uncommitted unless the user asked to open a pull request.

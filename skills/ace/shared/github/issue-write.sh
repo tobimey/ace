@@ -6,6 +6,8 @@
 #   issue-write.sh state NUMBER --from LABEL --to LABEL [--repo OWNER/NAME] [--dry-run]
 #   issue-write.sh sub-issue PARENT CHILD [--repo OWNER/NAME] [--dry-run]
 #   issue-write.sh block NUMBER BLOCKER [--repo OWNER/NAME] [--dry-run]
+#   issue-write.sh list-ready [--repo OWNER/NAME] [--dry-run]
+#   issue-write.sh list-working [--repo OWNER/NAME] [--dry-run]
 # Use --body-file - to read the body from stdin.
 # Needs gh (authenticated) and jq.
 # Exit 0 on success, 2 on bad input, 1 on command failure.
@@ -338,6 +340,51 @@ case "$cmd" in
     fi
     blocker_id=$(gh api "/repos/${repo}/issues/${blocker}" --jq .id)
     gh api --method POST "/repos/${repo}/issues/${number}/dependencies/blocked_by" -F "issue_id=${blocker_id}" >/dev/null
+    ;;
+  list-ready)
+    repo="" dry_run=0
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --repo) [ "$#" -ge 2 ] || die_usage "missing value for --repo"; repo=$2; shift 2 ;;
+        --dry-run) dry_run=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) die_usage "unknown option '$1'" ;;
+      esac
+    done
+    repo=$(resolve_repo "$repo" "$dry_run")
+    if [ "$dry_run" -eq 1 ]; then
+      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:ready&sort=created&direction=asc&per_page=100"
+      print_cmd gh api --paginate "/repos/${repo}/issues/NUMBER/dependencies/blocked_by?per_page=100"
+      exit 0
+    fi
+    # Filter out pull requests (GitHub's /issues endpoint includes them) and keep only issues with 0 open blockers.
+    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:ready&sort=created&direction=asc&per_page=100" \
+      | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[] | "\(.number)\t\(.title)"' \
+      | while IFS=$'\t' read -r num title; do
+          open_blockers=$(gh api --paginate "/repos/${repo}/issues/${num}/dependencies/blocked_by?per_page=100" \
+            | jq -sr '(add // []) | map(select(.state == "open")) | length')
+          if [ "$open_blockers" -eq 0 ]; then
+            printf '%s %s\n' "$num" "$title"
+          fi
+        done
+    ;;
+  list-working)
+    repo="" dry_run=0
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --repo) [ "$#" -ge 2 ] || die_usage "missing value for --repo"; repo=$2; shift 2 ;;
+        --dry-run) dry_run=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) die_usage "unknown option '$1'" ;;
+      esac
+    done
+    repo=$(resolve_repo "$repo" "$dry_run")
+    if [ "$dry_run" -eq 1 ]; then
+      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:working&sort=created&direction=asc&per_page=100"
+      exit 0
+    fi
+    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:working&sort=created&direction=asc&per_page=100" \
+      | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[] | "\(.number) \(.title)"'
     ;;
   *)
     die_usage "unknown subcommand '$cmd'"

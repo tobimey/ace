@@ -150,4 +150,54 @@ else
   fail "rejects an unknown hook" "rc=$rc out=$out"
 fi
 
+# 11. Runs committed package checks on a branch even without origin/HEAD.
+repo="$tmp/r11"
+make_repo "$repo" "true"
+mkdir -p "$repo/pkg/ace" "$repo/other/ace"
+printf '## Checks\n\n```sh\necho pkg >>"%s"\n```\n' "$tmp/r11.log" >"$repo/pkg/ace/VERIFY.md"
+printf '## Checks\n\n```sh\necho other >>"%s"\n```\n' "$tmp/r11.log" >"$repo/other/ace/VERIFY.md"
+git -C "$repo" add -A
+git -C "$repo" commit -q -m "add packages"
+git -C "$repo" checkout -q -b feat
+printf 'changed\n' >"$repo/pkg/work.txt"
+git -C "$repo" add pkg/work.txt
+git -C "$repo" commit -q -m "touch pkg"
+run "$repo"
+if [ "$rc" -eq 0 ] && [ "$(cat "$tmp/r11.log" 2>/dev/null)" = "pkg" ]; then
+  ok "runs committed package checks without origin/HEAD"
+else
+  fail "runs committed package checks without origin/HEAD" "rc=$rc log=$(cat "$tmp/r11.log" 2>/dev/null) out=$out"
+fi
+
+# 12. Falls back to tracked and untracked package verify files (skipping deleted ones) when no base ref exists.
+repo="$tmp/r12"
+mkdir -p "$repo/pkg/ace" "$repo/deleted/ace" "$repo/ace"
+git -C "$repo" init -q -b develop
+git -C "$repo" config user.name "Test"
+git -C "$repo" config user.email "test@example.test"
+cp "$template" "$repo/ace/check.sh"
+printf '## Checks\n\n```sh\necho pkg12 >>"%s"\n```\n' "$tmp/r12.log" >"$repo/pkg/ace/VERIFY.md"
+printf '## Checks\n\n```sh\necho del >>"%s"\n```\n' "$tmp/r12.log" >"$repo/deleted/ace/VERIFY.md"
+git -C "$repo" add -A
+git -C "$repo" commit -q -m "init on develop"
+rm "$repo/deleted/ace/VERIFY.md"
+mkdir -p "$repo/newpkg/ace"
+printf '## Checks\n\n```sh\necho newpkg12 >>"%s"\n```\n' "$tmp/r12.log" >"$repo/newpkg/ace/VERIFY.md"
+run "$repo"
+if [ "$rc" -eq 0 ] && [ "$(sort "$tmp/r12.log" 2>/dev/null)" = "$(printf 'newpkg12\npkg12')" ]; then
+  ok "falls back to tracked and untracked package checks when base ref is unresolvable"
+else
+  fail "falls back to tracked and untracked package checks when base ref is unresolvable" "rc=$rc log=$(cat "$tmp/r12.log" 2>/dev/null) out=$out"
+fi
+
+# 13. Reports clearly when zero checks are configured.
+repo="$tmp/r13"
+make_repo "$repo" "# no checks yet"
+run "$repo"
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '0 checks configured'; then
+  ok "reports when zero checks are configured"
+else
+  fail "reports when zero checks are configured" "rc=$rc out=$out"
+fi
+
 exit "$failed"

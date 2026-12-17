@@ -31,16 +31,6 @@ In each case, every stale ticket that step 2 found is back in needs-human.
 
 ## Workflow
 
-```
-- [ ] 1. Check the working tree
-- [ ] 2. Release stale tickets
-- [ ] 3. Find the next ready ticket
-- [ ] 4. Check it
-- [ ] 5. Claim it
-- [ ] 6. Build it
-- [ ] 7. Report
-```
-
 The branch of a ticket is `ace/ticket-` plus its ticket reference in lower case, with only letters, digits, and `-`, such as `ace/ticket-42` or `ace/ticket-eng-123`. When the harness set a branch for this run, per [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md), that branch is the ticket's branch: work on it in place in steps 1 and 6.
 
 ### 1. Check the working tree
@@ -68,7 +58,7 @@ Before you claim the ticket, check it against the default branch. Take the first
 | It goes against what `ace/PRODUCT.md` leaves alone | Stop for a person, and quote that line |
 | Done is unclear, or it needs more than one pull request | Stop for a person, with your questions or a split for `ace-to-ticket` |
 
-To reject it, comment the evidence on the ticket: a commit, `file:line`, passing test, or the steps that did not reproduce the bug. Then close it, as the "Comment on a ticket" section says, when `autonomy.close_rejected_tickets` in `ace/config.json` is `true` (default `false`). Otherwise move it to needs-human. Report, and end the run.
+To reject it, comment the evidence on the ticket: a commit, `file:line`, passing test, or the steps that did not reproduce the bug. Then close it, as the "Comment on a ticket" section says, when `autonomy.close_rejected_tickets` is `true`; otherwise move it to needs-human. Report, and end the run.
 
 ### 5. Claim it
 
@@ -76,7 +66,7 @@ Move the ticket from ready to working as the "Set a ticket state" section says. 
 
 ### 6. Build it
 
-Check out the ticket's branch, new from the default branch. When the remote has the branch from an earlier try, push it to `<branch>-old-<UTC date and time>` so its commits stay, then delete the remote branch, so the plain push of `ace-open-pr` works.
+When the harness set a branch for this run, stay on it and skip both checkout and remote archival. Otherwise, run [worktree.sh](../ace/shared/scripts/worktree.sh) (`archive-remote BRANCH`) on the `ace/ticket-*` branch first so any stale remote branch from an earlier try is safely archived to `<branch>-old-<UTC>` and deleted before `ace-open-pr` pushes, then check out a new ticket branch from the default branch.
 
 Run [ace-implement](../ace-implement/SKILL.md) (or [ace-fix](../ace-fix/SKILL.md) for a bug or slowness) with this ticket, chaining [ace-open-pr](../ace-open-pr/SKILL.md). Leave the review to another model, such as a new session on the pull request.
 

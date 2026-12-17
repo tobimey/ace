@@ -15,9 +15,9 @@ Read [templates/RUNNER_RECIPES.md](templates/RUNNER_RECIPES.md) for triggers, pr
 - **Why:** Picks which background jobs run automatically, when they trigger, and any special runner limits.
 - **Jobs:** 🔍 **PR reviews** (once per PR) · 🛠️ **Ticket worker** (next ready ticket; needs tickets) · 🛡️ **Audits** (files up to 3 tickets/domain; needs tickets) · 🌱 **Garden** (one cleanup PR/run) · 🩺 **PR babysit** (fixes CI & comments; cloud agent or CLI only).
 - **Questions:**
-  1. **Jobs & triggers**: **A)** PR reviews on PR open/ready (recommended — lowest risk, needs no ticket tracker) · **B)** PR reviews + Ticket worker (every 4h) · **C)** Custom combination.
-  2. **Runner quirks**: Does your runner differ from a local session (e.g. fixed prompt without PR numbers, restricted tokens/branches, or posting under your personal GitHub account)? **A)** No, runs normally (recommended for most setups) · **B)** Yes (describe what differs).
-  3. _(GitHub Actions only)_ **Workflow files**: Write `.github/workflows/ace-*.yml` starters? **A)** Yes, create starter workflows (recommended — ready to edit and commit) · **B)** Write `ace/CYCLE.md` only.
+  1. **Jobs & triggers**: PR reviews on PR open/ready (recommended: lowest risk, needs no ticket tracker) / PR reviews + Ticket worker (every 4h) / Custom combination.
+  2. **Runner quirks**: Does your runner differ from a local session (e.g. fixed prompt without PR numbers, restricted tokens/branches, or posting under your personal GitHub account)? No (recommended) / Yes (describe what differs).
+  3. _(GitHub Actions only)_ **Workflow files**: Write `.github/workflows/ace-*.yml` starters (recommended) / Write `ace/CYCLE.md` only.
 
 Prerequisites before saving (grouped if multiple apply):
 

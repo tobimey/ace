@@ -11,10 +11,10 @@ Ask in one step card (include Q4 only in a monorepo with package `ace/` folders)
 - **Why:** Sets judgment-call rules a linter can't check, plus who is trusted to call your code, ignored folders, and known trade-offs your team accepts.
 - **Starter rules:** 1-line summary of the 5 coding rules and 3 test rules in [templates/CODING_STANDARDS.md](templates/CODING_STANDARDS.md) · **Already ignored:** generated code, vendored code, lockfiles.
 - **Questions:**
-  1. **Trusted callers (`Trust boundaries`)**: **A)** Treat every caller as untrusted (recommended — reviews never miss a permission check) · **B)** Trust specific callers (e.g. admins, internal services).
-  2. **Ignored folders & known trade-offs (`Accepted risks`)**: **A)** Keep defaults only (recommended — add exceptions later if needed) · **B)** Add skipped paths or accepted risks.
-  3. **Starter rules**: **A)** Keep all starter rules (recommended — covers common bugs without duplicating your linter) · **B)** Add or remove rules.
-  4. _(Monorepo only)_ **Package rules** (`<packages>`): **A)** Root rules cover all packages (recommended — simpler to maintain) · **B)** Add rules for specific packages.
+  1. **Trusted callers (`Trust boundaries`)**: Treat every caller as untrusted (recommended so reviews check every permission boundary) / Trust specific callers (e.g. admins, internal services).
+  2. **Ignored folders & known trade-offs (`Accepted risks`)**: Keep defaults only (recommended) / Add skipped paths or accepted risks.
+  3. **Starter rules**: Keep all starter rules (recommended) / Add or remove rules.
+  4. _(Monorepo only)_ **Package rules** (`<packages>`): Root rules cover all packages (recommended) / Add rules for specific packages.
 
 ## Save
 

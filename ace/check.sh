@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+# Runs the "Checks" commands of ace/VERIFY.md and of each package ace/VERIFY.md the change touches.
+# Written by ace-setup: change the commands in the verify files, and leave this script as it is.
+# Usage: ace/check.sh [--hook claude|codex|cursor|antigravity]
+#   no flag    run the checks and print each command's last lines; exit 0 when all pass, 1 when one fails
+#   --hook H   run as agent H's end-of-turn hook: skip when the agent changed nothing, and on failure
+#              keep the agent working with the failures as its next prompt (up to 5 times in a row)
+# A passing tree is remembered in the git dir, so a second run on the same tree costs nothing.
+# Needs bash and git, plus jq for --hook cursor and antigravity. Exit 2 on bad input.
+set -uo pipefail
+
+usage() {
+  sed -n '2,/^set -uo/p' "$0" | sed '$d'
+}
+
+hook=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --hook) [ "$#" -ge 2 ] || { echo "error: missing value for --hook" >&2; exit 2; }; hook=$2; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "error: unknown option '$1'" >&2; usage >&2; exit 2 ;;
+  esac
+done
+case "$hook" in
+  ""|claude|codex|cursor|antigravity) ;;
+  *) echo "error: unknown hook '$hook' (claude, codex, cursor, or antigravity)" >&2; exit 2 ;;
+esac
+
+# Hooks pass event JSON on stdin. Drain it so check commands cannot read it.
+if [ -n "$hook" ]; then cat >/dev/null; fi
+
+root=$(cd "$(dirname "$0")" && git rev-parse --show-toplevel 2>/dev/null) || { echo "error: not inside a git repository" >&2; exit 2; }
+cd "$root" || exit 2
+state=$(git rev-parse --git-path ace-checks)
+mkdir -p "$state"
+max_blocks=5
+
+# Identifies the tree: HEAD, uncommitted changes, and untracked files.
+fingerprint() {
+  {
+    git rev-parse HEAD 2>/dev/null
+    git diff HEAD --binary 2>/dev/null
+    git ls-files --others --exclude-standard -z | while IFS= read -r -d '' f; do
+      printf '%s %s\n' "$f" "$(git hash-object -- "$f" 2>/dev/null)"
+    done
+  } | git hash-object --stdin
+}
+
+resolve_base() {
+  local base cand
+  base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) || base=""
+  if [ -n "$base" ] && git rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
+    printf '%s' "$base"
+    return 0
+  fi
+  for cand in origin/main origin/master main master; do
+    if git rev-parse -q --verify "$cand^{commit}" >/dev/null 2>&1; then
+      printf '%s' "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+changed_paths() {
+  git diff --name-only HEAD 2>/dev/null
+  git ls-files --others --exclude-standard
+  local base
+  if base=$(resolve_base); then
+    git diff --name-only "$base...HEAD" 2>/dev/null || git diff --name-only "$base" HEAD 2>/dev/null || true
+  fi
+}
+
+# The root verify file, then each package verify file between a changed path and the root.
+# In a shallow or single-branch checkout whose base ref cannot be resolved, fall back to every
+# package verify file so committed package changes are not silently skipped.
+verify_files() {
+  if [ -f ace/VERIFY.md ]; then echo ace/VERIFY.md; fi
+  if ! resolve_base >/dev/null 2>&1; then
+    {
+      git ls-files '*/ace/VERIFY.md' 2>/dev/null
+      git ls-files --others --exclude-standard '*/ace/VERIFY.md' 2>/dev/null
+    } | while IFS= read -r f; do
+      if [ -f "$f" ]; then printf '%s\n' "$f"; fi
+    done | sort -u
+    return
+  fi
+  changed_paths | while IFS= read -r p; do
+    d=$(dirname "$p")
+    while [ "$d" != "." ] && [ "$d" != "/" ]; do
+      if [ -f "$d/ace/VERIFY.md" ]; then echo "$d/ace/VERIFY.md"; fi
+      d=$(dirname "$d")
+    done
+  done | sort -u
+}
+
+# The lines of the first code block under "## Checks", with continuations joined and comments dropped.
+commands_in() {
+  awk '
+    fence && /^```/ { exit }
+    fence { print; next }
+    /^## / { in_checks = ($0 ~ /^## Checks[[:space:]]*$/); next }
+    in_checks && /^```/ { fence = 1 }
+  ' "$1" | {
+    buf=""
+    while IFS= read -r line; do
+      case "$line" in *\\) buf+="${line%\\} "; continue ;; esac
+      line="$buf$line"; buf=""
+      line="${line#"${line%%[![:space:]]*}"}"
+      case "$line" in ""|"#"*) continue ;; esac
+      printf '%s\n' "$line"
+    done
+  }
+}
+
+passed=0
+failed=0
+report=""
+run_checks() {
+  local f cmd rc log
+  log=$(mktemp)
+  while IFS= read -r f; do
+    while IFS= read -r cmd; do
+      bash -c "$cmd" </dev/null >"$log" 2>&1
+      rc=$?
+      if [ "$rc" -eq 0 ]; then
+        passed=$((passed + 1))
+        report+="PASS $cmd ($f)"$'\n'"$(tail -n 3 "$log" | sed 's/^/  /')"$'\n'
+      else
+        failed=$((failed + 1))
+        report+="FAIL $cmd ($f, exit $rc)"$'\n'"$(tail -n 40 "$log" | sed 's/^/  /')"$'\n'
+      fi
+    done < <(commands_in "$f")
+  done < <(verify_files)
+  rm -f "$log"
+}
+
+fp=$(fingerprint)
+if [ "$fp" = "$(cat "$state/pass" 2>/dev/null)" ]; then
+  if [ -z "$hook" ]; then echo "ace checks: passed (tree unchanged since the last passing run)"; fi
+  exit 0
+fi
+
+block_fp=""
+block_count=0
+if [ -n "$hook" ]; then
+  head=$(git rev-parse HEAD 2>/dev/null || true)
+  last_head=$(cat "$state/head" 2>/dev/null || true)
+  printf '%s\n' "$head" >"$state/head"
+  # A clean tree on a known HEAD means the agent changed nothing this turn.
+  if [ -z "$(git status --porcelain)" ] && { [ -z "$last_head" ] || [ "$head" = "$last_head" ]; }; then exit 0; fi
+  if [ -f "$state/block" ]; then read -r block_fp block_count <"$state/block"; fi
+  # Unchanged since the last block: the agent gave up on the failures, so let it finish and report them.
+  if [ "$fp" = "$block_fp" ]; then exit 0; fi
+fi
+
+run_checks
+
+if [ "$failed" -eq 0 ]; then
+  if [ "$passed" -eq 0 ]; then
+    if [ -z "$hook" ]; then echo "ace checks: 0 checks configured"; fi
+    exit 0
+  fi
+  printf '%s\n' "$fp" >"$state/pass"
+  rm -f "$state/block"
+  if [ -z "$hook" ]; then printf 'ace checks: %d passed\n%s' "$passed" "$report"; fi
+  exit 0
+fi
+
+if [ -z "$hook" ]; then
+  printf 'ace checks: %d failed, %d passed\n%s' "$failed" "$passed" "$report"
+  exit 1
+fi
+
+block_count=$((block_count + 1))
+if [ "$block_count" -gt "$max_blocks" ]; then
+  rm -f "$state/block"
+  exit 0
+fi
+printf '%s %s\n' "$fp" "$block_count" >"$state/block"
+msg="Ace checks failed ($failed failed, $passed passed). Fix the code and keep every check as strict as it is. When a failure also happens without your change, it is pre-existing: name it in your reply and finish without further edits.
+$(printf '%s' "$report" | awk '/^FAIL/ { show = 1 } /^PASS/ { show = 0 } show')"
+case "$hook" in
+  cursor) jq -n --arg msg "$msg" '{followup_message: $msg}'; exit 0 ;;
+  antigravity) jq -n --arg reason "$msg" '{decision: "continue", reason: $reason}'; exit 0 ;;
+esac
+printf '%s\n' "$msg" >&2
+exit 2

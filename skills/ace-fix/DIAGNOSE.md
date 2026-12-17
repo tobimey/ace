@@ -14,19 +14,13 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 
 ## Workflow
 
-1. **Build a loop that goes red.** Spend most of the effort here. Try in order:
-   1. A failing test at whatever seam reaches the bug.
-   2. An HTTP request script against the running app.
-   3. A CLI call with a fixture input, diffed against a known-good output.
-   4. A browser run driving the UI with the tool [ace-verify/DEFAULTS.md](../ace-verify/DEFAULTS.md) picks, checking DOM, console, or network.
-   5. A replay of a captured request, payload, or event log through the code path.
-   6. A throwaway harness running the smallest part of the system that reaches the bug.
-   7. A fuzz loop over random inputs, when the bug is "sometimes wrong".
-   8. A `git bisect run` script, when the bug appeared between two known states.
-   9. A differential run comparing old and new versions on the same input.
-   10. A human-in-the-loop script as last resort: read [scripts/hitl-loop.template.sh](scripts/hitl-loop.template.sh), copy it outside the repository, fill in the steps, and ask the user to run it and paste the Captured block back.
+1. **Build a loop that goes red.** Spend most of the effort here. Pick the fastest seam that reaches the bug:
+   - **Direct:** a failing test, CLI call with fixture diff, HTTP request script, or browser run (using the tool [ace-verify/DEFAULTS.md](../ace-verify/DEFAULTS.md) picks, checking DOM, console, or network).
+   - **Isolated or captured:** replay a captured request, payload, or event log, or run a throwaway harness over the smallest code path.
+   - **Intermittent or regression:** fuzz random inputs, amplify concurrency/load/timing, run a differential old-vs-new check, or use `git bisect run` between known good and bad states.
+   - **Last resort (HITL):** read [scripts/hitl-loop.template.sh](scripts/hitl-loop.template.sh), copy it outside the repository, fill in the steps, and ask the user to run it and paste the Captured block back.
 
-   Tighten the loop: make it fast, assert on the exact symptom, pin varying inputs (time, seeds, network, filesystem). For intermittent bugs, raise the failure rate (more runs, parallel, load, tighter timing). Ready once you saw it go red reliably on the exact symptom in seconds. If no loop goes red, stop, report what you tried, and ask for access, an artifact (log, HAR, recording), or temporary logging.
+   Tighten the loop: make it fast, assert on the exact symptom, and pin varying inputs (time, seeds, network, filesystem). Ready once it goes red reliably on the exact symptom in seconds. If no loop goes red, stop, report what you tried, and ask for access, an artifact (log, HAR, recording), or temporary logging.
 
 2. **Shrink the repro.** Cut inputs, callers, config, data, and steps one at a time, rerunning after each cut until removing anything else makes the loop pass.
 
@@ -36,14 +30,4 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 
 5. **Clean up.** Remove every tagged debug line and throwaway file, keeping only a failing test at the confirmed seam.
 
-6. **Report.** Print (omitting empty `Ruled out` or `Gaps`):
-
-```
-Symptom: what the user saw, as the loop shows it
-Loop: `command`, and its red output, redacted
-Repro: the smallest input or steps that still fail
-Cause: the confirmed hypothesis, its evidence, and `path:line`
-Ruled out: each other hypothesis and the probe that ruled it out
-Regression test: the seam and kept failing test, or "no seam" and why
-Gaps: missing `ace/VERIFY.md` sections
-```
+6. **Report.** State concisely: the observed symptom, the red loop command and redacted output, the minimal repro, the confirmed cause with evidence and `path:line`, the kept failing regression test and seam (or "no seam" and why), plus any ruled-out hypotheses or missing `ace/VERIFY.md` gaps (omit empty items).

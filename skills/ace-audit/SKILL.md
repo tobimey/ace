@@ -51,19 +51,11 @@ Run the passes one after another, so each pass sees the tickets the one before i
 
 Each pass follows its domain's sections and these steps:
 
-```
-- [ ] 1. Scan
-- [ ] 2. Drop
-- [ ] 3. Check existing tickets
-- [ ] 4. Keep at most the cap
-- [ ] 5. File those
-```
-
 1. **Scan.** Do its Before scanning section first, when it has one. Then read the code. Find what its Find section lists.
 2. **Drop.** Apply its Drop section. Then re-read the code behind each finding left, and keep it only when its failure, exposure, or cost holds on a real path.
 3. **Check existing tickets.** For each finding, search tickets by its primary file path and by the feature or glossary term it touches, since planned tickets name no paths, as `ace/TICKET_TRACKER.md` says. Read the matches. Skip a finding when a ticket already covers its root cause, code, or shape. This includes tickets an earlier pass of this run filed.
 4. **Keep at most the cap.** Keep the findings that meet its Bar section, highest first with ties broken as it says, up to the cap, and stop looking.
-5. **File those.** Open one ticket per finding with [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md), using its Ticket section and the defaults below. A writeup in the reply counts only when there is no ticket tracker, as [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) says. Choose Size from the concrete fix and Risk from what it touches, as `OPEN_TICKET.md` defines them. Each ticket stays in needs-human for a person.
+5. **File those.** Open one ticket per finding with [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md) (per [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) and, when `ticket_tracker` is `github-issues`, [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)), using its Ticket section and the defaults below. A writeup in the reply counts only when there is no ticket tracker. Choose Size from the concrete fix and Risk from what it touches, as `OPEN_TICKET.md` defines them. Each ticket stays in needs-human for a person.
 
 ## Ticket defaults
 

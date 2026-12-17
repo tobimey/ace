@@ -10,11 +10,11 @@ Settle **what** to build (decisions and behavior, not a code blueprint): **which
 ## Requires
 
 - `ace-to-ticket`
-- `ace-setup`, for its [PRODUCT.md template](../ace-setup/templates/PRODUCT.md)
+- `ace-setup`
 
 ## Constraints
 
-- Start at the first open level. Prototype request ("prototype X", "try both layouts", "which is faster, A or B"): Prototype. No direction picked ("what should we build next", "where should X go"): [DIRECTION.md](DIRECTION.md). Proposed change: Whether. Settled premise (ready ticket or caller naming open decisions): How.
+- Start at the first open level. Prototype request ("prototype X", "try both layouts", "which is faster, A or B"): Prototype. No direction picked ("what should we build next", "where should X go"): [DIRECTION.md](DIRECTION.md) (with [PRODUCT.md template](../ace-setup/templates/PRODUCT.md) and [OPEN_TICKET.md](../ace-to-ticket/OPEN_TICKET.md)). Proposed change: Whether. Settled premise (ready ticket or caller naming open decisions): How.
 - Wait for the user at the end of each level.
 - Write glossary terms only at Close, per "Docs". Write ADRs to `ace/adrs/`. Write to tickets only through `ace-to-ticket`, which also sets their state.
 
@@ -36,7 +36,7 @@ When the message asks for an opinion ("what do you think") or the verdict is not
 
 With no ticket tracker (`ticket_tracker` unset and no `ace/TICKET_TRACKER.md`), skip all ticket steps.
 
-When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` before round 1 and ask only what remains open.
+When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` (contract: [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md); built-in GitHub Issues: [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)) before round 1 and ask only what remains open.
 
 ## How
 
@@ -54,7 +54,7 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 ## Close
 
 1. Summarize each settled decision and noted glossary term, and add approved terms per "Docs".
-2. When `write_adrs` in `ace/config.json` is `true` (default `false`), write an ADR for each decision meeting [ADR.md](ADR.md) and name it.
+2. When `write_adrs` is `true`, write an ADR for each decision meeting [ADR.md](ADR.md) and name it.
 3. When a ticket is known or chosen, run [ace-to-ticket](../ace-to-ticket/SKILL.md) (rewrite known ticket; single-ticket mode when asked). Else for work bigger than `S` (except when asked for decisions only), write `ace/temporary-plans/<slug>.md` and ensure `ace/temporary-plans/` is in `.gitignore`.
 4. **Handoff:** Return the settled decisions without starting `ace-implement`. Unless asked for decisions only, follow `ace/CYCLE.md` or end with `Next: /ace-implement <ticket or plan path>` (in a fresh session for work bigger than `S`, sub-tickets, or waiting work).
 

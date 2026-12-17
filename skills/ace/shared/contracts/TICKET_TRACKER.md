@@ -7,7 +7,7 @@ Defines the sections a ticket tracker provides and how ticket states work.
 | Ticket references | How a ticket is written in a commit, branch, or pull request body (`#123`, `ENG-123`) |
 | Read a ticket | How to read a ticket with its comments |
 | Search tickets | How to search tickets by text |
-| Open a ticket | How to open a ticket with title, body, type, and Risk in `needs-human` marked `ace-created`, plus Size when recorded |
+| Open a ticket | How to open a ticket with title, body, type, and Risk marked `ace-created` (in `needs-human` by default, or directly in `ready` when opening an unblocked, person-approved ticket with `autonomy.ready_approved_tickets: true`), plus Size when recorded |
 | Update a ticket | How to change a ticket's title, body, type, Risk, and optional Size |
 | Sub-tickets and blocking | How to attach a sub-ticket to a parent and mark a blocker |
 | Ticket states | How the tracker shows `needs-human`, `ready`, and `working` |
@@ -22,7 +22,7 @@ Defines the sections a ticket tracker provides and how ticket states work.
 
 ## Ticket states
 
-- **needs-human**: a person must look at the ticket. Every ticket an agent opens starts here, and `ace-work-ticket` moves a ticket here when it stops for a person.
+- **needs-human**: a person must look at the ticket. Agent-opened tickets start here by default (except unblocked tickets from a person-approved plan when `autonomy.ready_approved_tickets` is `true`, which may open directly in `ready`), and `ace-work-ticket` moves a ticket here when it stops for a person.
 - **ready**: an agent may work the ticket. Set by a person, or by `ace-to-ticket` when `autonomy.ready_approved_tickets` is `true` for a plan a person approved.
 - **working**: `ace-work-ticket` claimed the ticket until a pull request merges and closes it. When no pull request is open and the claim comment is older than the 90-minute grace window (which protects an overlapping run), the next `ace-work-ticket` run moves it back to `needs-human` with a comment.
 

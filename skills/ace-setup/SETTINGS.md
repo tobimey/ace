@@ -8,10 +8,10 @@ Ask in one step card (skip Q2 if no ticket tracker is configured, unless asked).
 
 - **Why:** Controls how much Ace fixes automatically, how reviews and PRs behave, and whether planning records decision notes.
 - **Questions:**
-  1. **Auto-fixes in reviews & PR cleanup**: **A)** Obvious fixes only (recommended — fixes clear bugs when asked, leaves judgment calls to you) · **B)** Report only, no auto-fixes · **C)** Also pick a fix when several are reasonable.
-  2. _(If a ticket tracker is set up)_ **Automated ticket handling**: **A)** Keep a person in the loop (recommended — you mark tickets ready and review rejected ones) · **B)** Auto-ready approved plan tickets (note: automated workers will build them straight to a PR; audit tickets still wait) · **C)** Auto-ready plans and auto-close rejected tickets · **D)** Pick each separately.
-  3. **Reviews & pull requests** _(combine any, or **A**)_: **A)** Keep defaults: same-model review allowed, non-draft PRs, 1,000-line cap (recommended — lowest friction) · **B)** Require a different AI model for reviews (catches mistakes the first model missed) · **C)** Open PRs as drafts · **D)** Custom PR line cap (`0` for off).
-  4. **Architecture decision notes (ADRs)**: Save short notes in `ace/adrs/` explaining big, hard-to-reverse choices? **A)** Off (recommended — lighter repo until needed) · **B)** On.
+  1. **Auto-fixes in reviews & PR cleanup**: Obvious fixes only (recommended: fixes clear bugs when asked, leaves judgment calls to you) / Report only, no auto-fixes / Also pick the best fix when several are reasonable.
+  2. _(If a ticket tracker is set up)_ **Automated ticket handling**: Keep a person in the loop (recommended: you mark tickets ready and review rejected ones) / Auto-ready approved plan tickets (automated workers build straight to a PR; audit tickets still wait) / Auto-ready plans and auto-close rejected tickets / Pick each separately.
+  3. **Reviews & pull requests** _(combine any, or keep defaults)_: Keep defaults (same-model review allowed, non-draft PRs, 1,000-line cap; recommended) / Require a different AI model for reviews / Open PRs as drafts / Custom PR line cap (`0` for off).
+  4. **Architecture decision notes (ADRs)**: Save short notes in `ace/adrs/` for big, hard-to-reverse choices? Off (recommended) / On.
 
 ## Save
 

@@ -109,4 +109,111 @@ else
   fail "edit-description unclosed marker" "wiped trailing text: $out"
 fi
 
+# 12. open dry-run includes ace-created, extra labels, and --draft
+out=$(bash "$script" open --repo octo/repo --title "feat: add cache" --body-file "$tmp/comment.md" --label backend --draft --dry-run)
+if printf '%s' "$out" | grep -q 'gh label create ace-created --repo octo/repo' \
+  && printf '%s' "$out" | grep -q -- '--label ace-created --label backend --draft'; then
+  pass "open dry-run ensures labels and passes --draft"
+else
+  fail "open dry-run --draft" "unexpected output: $out"
+fi
+
+# 13. open reads pull_requests.draft from repo-root ace/config.json even from a subdirectory, and --ready overrides it
+mkdir -p "$tmp/draft-repo/ace" "$tmp/draft-repo/packages/web"
+git -C "$tmp/draft-repo" init -q -b main
+printf '{"pull_requests":{"draft":true}}\n' > "$tmp/draft-repo/ace/config.json"
+out_default=$(cd "$tmp/draft-repo/packages/web" && bash "$script" open --repo octo/repo --title "feat: x" --body-file "$tmp/comment.md" --dry-run)
+out_ready=$(cd "$tmp/draft-repo/packages/web" && bash "$script" open --repo octo/repo --title "feat: x" --body-file "$tmp/comment.md" --ready --dry-run)
+if printf '%s' "$out_default" | grep -q -- '--draft' && ! printf '%s' "$out_ready" | grep -q -- '--draft'; then
+  pass "open honors repo-root ace/config.json pull_requests.draft from subdir and --ready override"
+else
+  fail "open draft config" "default=$out_default ready=$out_ready"
+fi
+
+# 14. open rejects malformed ace/config.json, empty title, and leading-dash label
+mkdir -p "$tmp/bad-cfg/ace"
+git -C "$tmp/bad-cfg" init -q -b main
+printf '{bad json\n' > "$tmp/bad-cfg/ace/config.json"
+if (cd "$tmp/bad-cfg" && bash "$script" open --repo octo/repo --title "feat: x" --body-file "$tmp/comment.md" --dry-run >/dev/null 2>&1); then
+  fail "open malformed config" "accepted malformed ace/config.json"
+else
+  pass "open rejects malformed ace/config.json"
+fi
+
+if bash "$script" open --repo octo/repo --title "   " --body-file "$tmp/comment.md" --dry-run >/dev/null 2>&1; then
+  fail "open empty title" "accepted whitespace title"
+else
+  pass "open rejects whitespace title"
+fi
+
+if bash "$script" open --repo octo/repo --title "feat: x" --body-file "$tmp/comment.md" --label '-bad' --dry-run >/dev/null 2>&1; then
+  fail "open invalid label" "accepted leading-dash label"
+else
+  pass "open rejects leading-dash label"
+fi
+
+# 15. open live path with stubbed gh: paginates labels, matches exact literal names (not regex), deduplicates, supports spaces, prints PR + Branch URLs
+stub_bin="$tmp/stub-bin"
+mkdir -p "$stub_bin" "$tmp/live-repo"
+git -C "$tmp/live-repo" init -q -b feat/cache
+git -C "$tmp/live-repo" config user.name "Test"
+git -C "$tmp/live-repo" config user.email "test@example.test"
+printf 'x\n' > "$tmp/live-repo/a.txt"
+git -C "$tmp/live-repo" add a.txt
+git -C "$tmp/live-repo" commit -q -m "init"
+
+cat > "$stub_bin/gh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+log="${GH_STUB_LOG:?}"
+printf '%s\n' "$*" >> "$log"
+if [ "$1" = "api" ] && [ "$2" = "--paginate" ]; then
+  # Large label list (2,000+ labels across two pages) to catch pipefail+SIGPIPE on grep -q,
+  # with v1x2 (must NOT match v1.2) and "good first issue" on page 2.
+  printf '[{"name":"ace-created"},{"name":"v1x2"}'
+  i=1
+  while [ "$i" -le 2000 ]; do
+    printf ',{"name":"filler-label-%04d"}' "$i"
+    i=$((i + 1))
+  done
+  printf ']\n[{"name":"good first issue"}]\n'
+  exit 0
+fi
+if [ "$1" = "label" ] && [ "$2" = "create" ]; then
+  exit 0
+fi
+if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
+  echo "https://github.com/octo/repo/pull/99"
+  exit 0
+fi
+echo "unexpected gh call: $*" >&2
+exit 1
+SH
+chmod +x "$stub_bin/gh"
+: > "$tmp/gh-pr.log"
+out=$(cd "$tmp/live-repo" && PATH="$stub_bin:$PATH" GH_STUB_LOG="$tmp/gh-pr.log" \
+  bash "$script" open --repo octo/repo --title "feat: cache" --body-file "$tmp/comment.md" \
+    --label "good first issue" --label "v1.2" --label "v1.2")
+created_v12=$(grep -c '^label create v1\.2 --repo octo/repo$' "$tmp/gh-pr.log" || true)
+created_gfi=$(grep -c '^label create good first issue ' "$tmp/gh-pr.log" || true)
+created_ace=$(grep -c '^label create ace-created ' "$tmp/gh-pr.log" || true)
+want_live=$'PR: https://github.com/octo/repo/pull/99\nBranch: https://github.com/octo/repo/tree/feat/cache'
+if [ "$out" = "$want_live" ] && [ "$created_v12" -eq 1 ] && [ "$created_gfi" -eq 0 ] && [ "$created_ace" -eq 0 ]; then
+  pass "open live path paginates labels, avoids regex false-match, deduplicates, and formats URLs"
+else
+  fail "open live path" "out=$out v12=$created_v12 gfi=$created_gfi ace=$created_ace log=$(cat "$tmp/gh-pr.log")"
+fi
+
+# 16. open propagates gh failure with non-zero exit
+cat > "$stub_bin/gh" <<'SH'
+#!/usr/bin/env bash
+exit 1
+SH
+chmod +x "$stub_bin/gh"
+if (cd "$tmp/live-repo" && PATH="$stub_bin:$PATH" bash "$script" open --repo octo/repo --title "feat: fail" --body-file "$tmp/comment.md" >/dev/null 2>&1); then
+  fail "open gh failure" "succeeded despite failing gh"
+else
+  pass "open propagates gh failure"
+fi
+
 exit "$failed"

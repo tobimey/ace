@@ -17,17 +17,15 @@ Suggest improvements to the coding agent's **environment** so future runs go bet
 
 3. Look for candidates for improvement in these categories.
 
-- **Navigation**: did the agent struggle to locate files or hidden dependencies? Add a navigation pointer.
-- **Automated checks**: read the repo's lint, typecheck, test, and CI config first. Flag mistakes a deterministic check could catch, unwired or silently passing checks, a repo with no pre-commit or CI guardrail, or no end-of-turn check hook for an agent the team uses.
-- **Coding standards**: the reviewer reads only a diff and has the least context pressure. Send mechanical violations (banned APIs, import shapes, file locations) to a linter, hook, or CI check. Keep `ace/CODING_STANDARDS.md` for judgement calls no check can replace, and add navigation pointers to docs folders once it passes 1,000 lines.
+- **Navigation & information access**: did missing pointers, hidden dependencies, or missing signals (dev logs, read-only service access, traces) force guessing or repeated file searches?
+- **Automated checks & silent failures**: read the repo's lint, typecheck, test, and CI config first. Flag mistakes a deterministic check could catch, unwired or silently passing checks, noisy or expensive tool calls, scripts that fail silently, missing pre-commit/CI guardrails, or missing end-of-turn check hooks.
+- **Coding standards**: send mechanical violations (banned APIs, import shapes, file locations) to a linter, hook, or CI check. Keep `ace/CODING_STANDARDS.md` for judgement calls no check can replace, and add navigation pointers to docs folders once it passes 1,000 lines.
 - **Glossary**: did mismatched terms cause confusion? Add or sharpen the term in the glossary.
 - **AGENTS.md**: does any agents file break [AGENTS_FILE.md](AGENTS_FILE.md) or hold rules that belong in checks or coding standards?
 - **Skills**: did a skill steer wrong, miss a step, or fail to load?
-- **Tool economy and silent failures**: flag expensive or noisy tool calls, or tools and scripts that fail silently instead of failing loudly with compact output.
 - **Exits**: did the agent loop on the same error or burn turns without converging? Add or tighten a retry cap and escalation rule.
 - **Walls and permissions**: did the agent edit off-limits files, weaken checks, or run risky commands because only prose stopped it? Move the boundary into permissions, hooks, branch protection, or a sandbox.
 - **No-ops**: cut steering lines that had no effect on behavior.
-- **Information access**: what missing signal forced guessing (dev logs, read-only service access, traces)?
 
 4. Present the candidates to the user, most severe first. For each, name the category, what went wrong in the session, and the smallest change that would prevent it. Over several sessions, also give the number of sessions each candidate showed up in, and rank a candidate that recurs above one that happened once. Number them so the user can pick.
 
