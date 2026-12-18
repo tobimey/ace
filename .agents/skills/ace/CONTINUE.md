@@ -11,7 +11,7 @@ Place the work in the first row that matches:
 | An idea with open decisions, and no spec ticket | `/ace-plan` |
 | A spec ticket too big for one change, with no sub-tickets | `/ace-to-ticket` with that ticket |
 | A ticket in the needs-human state | A person reads it and its comments, then sets it ready or closes it |
-| A ticket in the working state with no open pull request | Its run stopped. A later `/ace-work-ticket` run moves it to needs-human, as the working state in [TICKET_TRACKER.md](shared/contracts/TICKET_TRACKER.md) says, or a person moves it now |
+| A ticket in the working state with no open pull request | Inside the 90-minute grace window of its newest claim comment (per [TICKET_TRACKER.md](shared/contracts/TICKET_TRACKER.md)), wait for the active run. Past it, its run stopped: the next `/ace-work-ticket` run moves it to needs-human, or a person moves it now. |
 | A ticket with no branch and no pull request | `/ace-implement` (or `/ace-fix` for a bug or slowness) |
 | Local changes, or a branch with no pull request | `/ace-open-pr`, then `/ace-review`, best with a model other than the one that built the change |
 | An open pull request with failing checks, merge conflicts, or review comments with no reply | `/ace-babysit-pr` |

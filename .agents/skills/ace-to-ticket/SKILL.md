@@ -10,7 +10,7 @@ Turn an existing spec into **ticket(s)**. **One ticket** fills the spec ticket i
 
 To open one ticket with no spec to slice, follow only [OPEN_TICKET.md](OPEN_TICKET.md).
 
-Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` (with [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`) to read and update tickets, and to link sub-tickets and blockers.
+Read [OPEN_TICKET.md](OPEN_TICKET.md) before any draft. Open every new ticket with it. Follow `ace/TICKET_TRACKER.md` (contract: [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md); built-in GitHub Issues: [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md) when `ticket_tracker` is `github-issues`) to read and update tickets, and to link sub-tickets and blockers.
 
 ## Constraints (always)
 
@@ -60,31 +60,26 @@ Wait for approval.
 
 ### 3b. Multiple tickets: draft and publish
 
-Follow [SPLIT.md](SPLIT.md) to explore, draft vertical slices (including wide refactors), iterate with the user, and publish the parent and sub-tickets with "Ticket state (both modes)" and "Ticket body (both modes)" below.
+Follow [SPLIT.md](SPLIT.md) to explore, draft vertical slices (including wide refactors), and iterate until the user approves. Then publish:
+
+- If the spec is a plan from the conversation, first open the parent (Goal and Task from the plan; Done when from the plan's overall acceptance checks); otherwise keep the existing parent from step 1 with its body intact.
+- Open one sub-ticket per approved slice via [OPEN_TICKET.md](OPEN_TICKET.md) using "Ticket state" and "Ticket body" below, **blockers first** so each blocking edge names a real ticket number. Attach each as a sub-ticket of the parent and set its blockers per the ticket tracker. For a ticket that has blockers, create it in `needs-human` first, attach its blockers, and only then promote it to `ready` when "Ticket state" calls for `ready`.
 
 ### 4a. Single ticket: publish
 
-Publish exactly one ticket with "Ticket state" and "Ticket body" below. If a ticket was resolved in step 1, first post its current body as a comment that starts with `Original description:`, as "Comment on a ticket" in `ace/TICKET_TRACKER.md` says. Then **update that ticket** as the ticket tracker says, with each of type, Size, and Risk the tracker records, and the body in the shape of OPEN_TICKET.md. If the spec is a plan from the conversation, open a new ticket.
+Publish one ticket with "Ticket state" and "Ticket body" below. If step 1 resolved a ticket, first post its current body as a comment starting with `Original description:`, then **update that ticket** with type, Size (if recorded), Risk, and the `OPEN_TICKET.md` body. If the spec is a plan from the conversation, open a new ticket.
 
-### Ticket state (both modes)
+### Ticket state
 
-Read `autonomy.ready_approved_tickets` in `ace/config.json` (default `false`):
+Read `autonomy.ready_approved_tickets` from `ace/config.json` (default `false`):
 
 - `false`: leave every ticket in its state.
-- `true`: a person approved this plan, so each ticket an agent can build goes to ready. In single-ticket mode that is the one ticket. In multiple-ticket mode it is each sub-ticket. The parent keeps its state, so no run builds the whole plan as one ticket. Tell OPEN_TICKET.md to set each such new ticket ready. Move such an existing ticket from needs-human to ready as the "Set a ticket state" section of `ace/TICKET_TRACKER.md` says.
+- `true`: each ticket an agent can build goes to ready (the one ticket in single-ticket mode; each sub-ticket in multiple-ticket mode, leaving the parent as is). Open unblocked new buildable tickets directly as ready via `OPEN_TICKET.md`; for blocked new tickets, create in `needs-human`, register blockers first, then move to `ready`; move an existing buildable ticket from needs-human to ready per "Set a ticket state".
 
-Name each ticket's state when you hand back the tickets.
+Name each ticket's state when handing tickets back.
 
-### Ticket body (both modes)
+### Ticket body
 
-Pass these facts to OPEN_TICKET.md:
+Pass to `OPEN_TICKET.md`: `Who this is from` = `Ticket`; `Goal` = end-to-end user-visible behaviour (not layer-by-layer); `Task` = that behaviour in enough detail to carry out; `Done when` = `- [ ]` acceptance checks; `Blocked by` = none in single-ticket mode, or each blocking ticket in multiple-ticket mode.
 
-| Section | Holds |
-| --- | --- |
-| Who this is from | Ticket |
-| Goal | The end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation |
-| Task | That behaviour, enough to carry it out |
-| Done when | The acceptance checks, one `- [ ]` per check |
-| Blocked by | None in single-ticket mode (can start immediately), or each blocking ticket in multiple-ticket mode |
-
-In the ticket body, describe behaviour in prose, without file paths or code snippets. They go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+Describe behaviour in prose without file paths or code snippets (they go stale fast). Exception: when a prototype produced a decision-encoding snippet (state machine, reducer, schema, type shape), inline only the decision-rich core and note it came from a prototype.

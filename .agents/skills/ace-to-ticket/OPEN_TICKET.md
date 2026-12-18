@@ -29,7 +29,7 @@ Size is how much work it is:
 - `S`: a small, obvious change in one to a few files
 - `M`: inside one feature, and fits one agent session
 - `L`: crosses features, or needs more than one session
-- `XL`: too big for one ticket. Split it into sub-tickets with [SKILL.md](SKILL.md)
+- `XL`: too big for one buildable ticket (slice with `ace-to-ticket` before building; parked ideas may stay `XL`)
 
 Risk is what breaks if the change is wrong, whatever its size:
 
@@ -37,12 +37,6 @@ Risk is what breaks if the change is wrong, whatever its size:
 - `Low`: everything else
 
 ## Workflow
-
-```
-- [ ] 1. Write the body
-- [ ] 2. Open the ticket
-- [ ] 3. Set it ready, when the caller says so
-```
 
 ## 1. Write the body
 
@@ -80,10 +74,6 @@ Fold any other top-level heading into Task or Rules.
 
 ## 2. Open the ticket
 
-Open it with the caller's title, type, Size, and Risk.
-
-## 3. Set it ready, when the caller says so
-
-When the caller said to set the ticket ready, move it from needs-human to ready as the "Set a ticket state" section of `ace/TICKET_TRACKER.md` says. Otherwise leave it in needs-human.
+Open it with the caller's title, type, Size, Risk, and desired initial state (`ready` when the caller asked for ready, else `needs-human`). When the tracker creates tickets directly in that state (such as `issue-write.sh open --ready`), do it in one step; otherwise create in `needs-human` and move it to `ready` per "Set a ticket state".
 
 Hand back the ticket URL and its state.

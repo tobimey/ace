@@ -3,10 +3,12 @@
 # Usage:
 #   worktree.sh open --default [--remote origin] [--no-fetch]
 #   worktree.sh open --branch BRANCH [--remote origin] [--fetch-ref REF] [--no-fetch]
+#   worktree.sh archive-remote BRANCH [--remote origin]
 #   worktree.sh close PATH
 # Prints JSON:
-#   open:  {"path":"...","temporary":true|false,"branch":"...","detached":true|false}
-#   close: {"removed":"..."}
+#   open:           {"path":"...","temporary":true|false,"branch":"...","detached":true|false}
+#   archive-remote: {"archived":true|false,"archive_branch":"...","sha":"..."}
+#   close:          {"removed":"..."}
 # Needs git and bash.
 # Exit 0 on success, 2 on bad input, 1 on git failure.
 set -euo pipefail
@@ -180,6 +182,39 @@ case "$cmd" in
     wt_real=$(cd "$wt_dir" && pwd -P)
     printf '{"path":"%s","temporary":true,"branch":"%s","detached":%s}\n' \
       "$(json_escape "$wt_real")" "$(json_escape "$branch")" "$detached"
+    ;;
+  archive-remote)
+    [ "$#" -ge 1 ] || die_usage "archive-remote requires BRANCH"
+    branch=$1; shift
+    remote="origin"
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --remote) [ "$#" -ge 2 ] || die_usage "missing value for --remote"; remote=$2; shift 2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) die_usage "unknown option '$1'" ;;
+      esac
+    done
+    git check-ref-format --branch "$branch" >/dev/null 2>&1 || die_usage "invalid branch name '$branch'"
+    remote_sha=$(git ls-remote --heads "$remote" "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')
+    if [ -z "$remote_sha" ]; then
+      printf '{"archived":false,"archive_branch":"","sha":""}\n'
+      exit 0
+    fi
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    archive_branch="${branch}-old-${stamp}"
+    if [ -n "$(git ls-remote --heads "$remote" "refs/heads/${archive_branch}")" ]; then
+      archive_branch="${archive_branch}-$$"
+      [ -z "$(git ls-remote --heads "$remote" "refs/heads/${archive_branch}")" ] || die_usage "archive branch '$archive_branch' already exists"
+    fi
+    git fetch -q "$remote" "refs/heads/${branch}" >/dev/null
+    fetched_sha=$(git rev-parse "FETCH_HEAD^{commit}")
+    [ "$fetched_sha" = "$remote_sha" ] || die_usage "remote branch '$branch' moved during archive"
+    git push -q "$remote" "${remote_sha}:refs/heads/${archive_branch}" >/dev/null
+    archive_sha=$(git ls-remote --heads "$remote" "refs/heads/${archive_branch}" | awk 'NR == 1 { print $1 }')
+    [ "$archive_sha" = "$remote_sha" ] || die_usage "archive verification failed for '$archive_branch'"
+    git push -q "$remote" --force-with-lease="refs/heads/${branch}:${remote_sha}" ":refs/heads/${branch}" >/dev/null
+    printf '{"archived":true,"archive_branch":"%s","sha":"%s"}\n' \
+      "$(json_escape "$archive_branch")" "$(json_escape "$remote_sha")"
     ;;
   close)
     [ "$#" -eq 1 ] || die_usage "close requires PATH"

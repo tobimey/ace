@@ -9,21 +9,10 @@ The whole project, or the feature, page, service, or area the message names, suc
 ## Constraints
 
 - Read only, except `ace/PRODUCT.md` and the tickets step 5 opens.
-- Settle the anchor before you offer any direction. Rank every direction against it.
-- Offer one set of directions per round, and at most two rounds, plus one set after the user corrects the anchor.
-- Let the user pick. After the pick, go on with step 5 and offer no further direction.
+- Settle the anchor before offering directions, and rank every direction against it.
+- Let the user pick; after the pick, go straight to step 5 and offer no further directions.
 
 ## Workflow
-
-```
-- [ ] 1. Anchor
-- [ ] 2. Gather facts
-- [ ] 3. Offer directions
-- [ ] 4. Pick
-- [ ] 5. Park the rest
-- [ ] 6. Record
-- [ ] 7. Plan now, or stop
-```
 
 ### 1. Anchor
 
@@ -65,10 +54,12 @@ The user's answer is the go-ahead for steps 5 and 6. Wait for it.
 
 ### 4. Pick
 
+Offer at most two direction sets, plus one final set if the user corrects the anchor:
+
 - **One direction**: that is the pick.
-- **A changed or combined direction**: write it as one direction with all five fields, and ask for a yes.
-- **None, and the user wants others**: in round one, ask what the set missed and offer one new set built on that answer. In round two, the anchor is wrong. Ask which part of it. When the user corrects it, offer one set against the new anchor, and that set is the last. When the user leaves it as it is, stop with nothing picked.
-- **None, and done**: stop with nothing picked. Park and record nothing, unless the user asks.
+- **Changed or combined**: rewrite it with all five fields and confirm.
+- **None, wants others**: after round 1, ask what missed and offer one new set. After round 2, ask which part of the anchor is wrong; if corrected, offer one final set, else stop with nothing picked.
+- **None, done**: stop with nothing picked. Park and record nothing unless asked.
 
 ### 5. Park the rest
 
@@ -91,13 +82,6 @@ Write the anchor and the pick into `ace/PRODUCT.md` (sections: `Users`, `Goal`, 
 
 ### 7. Plan now, or stop
 
-Report in this shape, then ask one question: plan the pick now, or stop? Recommend planning now, unless the user said it should wait.
+Summarize the pick (`name` and `What`), anchor (`goal`, `who`, `appetite`), parked ticket URLs (omit if none), and `ace/PRODUCT.md` status (`created`, `updated`, or `unchanged`). Then ask whether to plan the pick now or stop (recommend planning now unless the user said it should wait).
 
-```
-Direction: <name>. <What>
-Anchor: <goal>, for <who>, within <appetite>
-Parked: <ticket URLs, one line per direction, or "none">
-Recorded: ace/PRODUCT.md <created | updated | unchanged>
-```
-
-Now: go on with How in `ace-plan`, with the pick as the plan. Its premise is settled. Stop: stop, and say that `Plan <name>` picks it up later.
+Now: go on with How in `ace-plan`, with the pick as the plan (premise settled). Stop: end and note that `Plan <name>` picks it up later.

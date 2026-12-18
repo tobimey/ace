@@ -26,15 +26,6 @@ Prove the current change works. Done means every "Checks" command passes with re
 
 When your harness supports sub-agents, run steps 2 and 3 in one sub-agent so raw logs stay out of the main context, returning only the Report (plus failing output on failure). Otherwise run them directly and trim verbose passing output.
 
-```
-- [ ] 1. Get the change
-- [ ] 2. Run the checks
-- [ ] 3. Try the behavior
-- [ ] 4. Fix and repeat
-- [ ] 5. Propose verify file changes
-- [ ] 6. Report
-```
-
 ## 1. Get the change
 
 Use the change the caller gave. Otherwise inspect local uncommitted changes, untracked files, and the branch diff against the base ref or default branch. List each behavior the change adds or alters.

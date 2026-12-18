@@ -59,16 +59,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
    2. Score the skill against the Checklist and fix each miss.
    3. Dry run. Take one realistic input, read the skill as a fresh agent that has only these files, and walk every step. Fix each step where that agent would have to guess.
    4. Repeat until all three pass.
-7. Report:
-
-   ```
-   Purpose: <one sentence>
-   Triggers: <phrases, or "by name only">
-   Requested: <X, "new skill", or "checklist only">
-   Changed: <each file created or edited, and why>
-   Left alone: <what you kept as it was, and why>
-   Still unclear: <questions, or "none">
-   ```
+7. Report concisely: the skill's purpose, its triggers (or "by name only"), what was requested, each file created or edited and why, what was left alone and why, and any remaining questions (omit empty items).
 
 ## Checklist
 
@@ -105,7 +96,7 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 
 - `SKILL.md` is the map. Details live in sibling or shared files it links, strictly one level deep (no pass-through index files, and no links from one file under `shared/` to another).
 - A linked file over about 100 lines starts with a table of contents.
-- Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, (c) a shared leaf used by two or more skills, or (d) an isolated subagent payload. Inline otherwise; fewer sequential hops cut both latency and token cost.
+- Split a file when it is (a) over ~300 words and needed in fewer than half of runs, (b) a mutually exclusive topic or mode, or (c) an isolated subagent payload. Inline otherwise (use lint-synced blocks when two or more skills share small or always-read text); fewer sequential hops cut both latency and token cost.
 
 ### Freedom and scripts
 

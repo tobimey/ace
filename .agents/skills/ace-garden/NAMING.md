@@ -10,14 +10,9 @@ Read the glossary in the root agents file, and `ace/GLOSSARY.md` when it exists.
 
 Read what a reader sees without opening a body: file names, exports, and local functions that are the only map of their file. Guess what each does from its name, then read the body. A wrong guess is a finding:
 
-- Opaque: the name says neither why it exists nor what it does.
-- Off-glossary: a synonym or vendor word where the glossary has a term.
-- Implementation: it names the tool, storage, or shape, such as `stripeWrapper` or `memberArray`, instead of the concept.
-- Vague verb: `process`, `handle`, or `run` with no object.
-- Steps: it lists how, such as `fetchThenSave`, instead of the outcome.
-- Overclaim: it promises more than the body does, such as `syncAllContacts` that sets one field.
-- Misaligned: nearby code uses another word for the same thing.
-- Unnameable: no few honest words fit, because the unit does several jobs.
+- **Opaque or vague:** hides purpose or uses a generic verb (`process`, `handle`, `run`) with no clear object, or lists mechanics (`fetchThenSave`, `stripeWrapper`, `memberArray`) instead of the domain concept or outcome.
+- **Misleading or off-glossary:** promises more than the body does (`syncAllContacts` setting one field), uses a synonym where the glossary has a term, or uses another word than nearby code for the same thing.
+- **Unnameable:** no few honest words fit because the unit mixes several jobs.
 
 ## Drop
 
