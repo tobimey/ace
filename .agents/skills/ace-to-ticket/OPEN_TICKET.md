@@ -14,7 +14,7 @@ Write one ticket body and open the ticket. Done means the ticket exists, its bod
 
 ## Inputs
 
-The caller supplies the title, type, Size, Risk, the role for Who this is from, and the facts for Goal, Task, and Done when. It may also supply Rules, Parent, and Blocked by, and say to set the ticket ready. When a required input is missing, take it from the conversation. Ask only for what the conversation does not settle.
+The caller supplies the title, type, Size, Risk, the role for Who this is from, and the facts for Goal, Task, and Done when. It may also supply Rules, Parent, and Blocked by, and say to set the ticket ready.
 
 A caller may add a rule for what goes inside a section. Follow that rule. The headings stay the ones below.
 

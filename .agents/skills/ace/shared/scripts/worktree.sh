@@ -3,11 +3,11 @@
 # Usage:
 #   worktree.sh open --default [--remote origin] [--no-fetch]
 #   worktree.sh open --branch BRANCH [--remote origin] [--fetch-ref REF] [--no-fetch]
-#   worktree.sh archive-remote BRANCH [--remote origin]
+#   worktree.sh archive BRANCH [--remote origin]
 #   worktree.sh close PATH
 # Prints JSON:
 #   open:           {"path":"...","temporary":true|false,"branch":"...","detached":true|false}
-#   archive-remote: {"archived":true|false,"archive_branch":"...","sha":"..."}
+#   archive:        {"archived":true|false,"archive_branch":"...","sha":"...","local_archive_branch":"..."}
 #   close:          {"removed":"..."}
 # Needs git and bash.
 # Exit 0 on success, 2 on bad input, 1 on git failure.
@@ -183,8 +183,8 @@ case "$cmd" in
     printf '{"path":"%s","temporary":true,"branch":"%s","detached":%s}\n' \
       "$(json_escape "$wt_real")" "$(json_escape "$branch")" "$detached"
     ;;
-  archive-remote)
-    [ "$#" -ge 1 ] || die_usage "archive-remote requires BRANCH"
+  archive)
+    [ "$#" -ge 1 ] || die_usage "archive requires BRANCH"
     branch=$1; shift
     remote="origin"
     while [ "$#" -gt 0 ]; do
@@ -195,12 +195,19 @@ case "$cmd" in
       esac
     done
     git check-ref-format --branch "$branch" >/dev/null 2>&1 || die_usage "invalid branch name '$branch'"
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    # Rename a local branch of an earlier try, also when a kept worktree has it checked out.
+    local_archive=""
+    if git rev-parse -q --verify "refs/heads/${branch}" >/dev/null; then
+      local_archive="${branch}-old-${stamp}"
+      if git rev-parse -q --verify "refs/heads/${local_archive}" >/dev/null; then local_archive="${local_archive}-$$"; fi
+      git branch -m "$branch" "$local_archive"
+    fi
     remote_sha=$(git ls-remote --heads "$remote" "refs/heads/${branch}" | awk 'NR == 1 { print $1 }')
     if [ -z "$remote_sha" ]; then
-      printf '{"archived":false,"archive_branch":"","sha":""}\n'
+      printf '{"archived":false,"archive_branch":"","sha":"","local_archive_branch":"%s"}\n' "$(json_escape "$local_archive")"
       exit 0
     fi
-    stamp=$(date -u +%Y%m%dT%H%M%SZ)
     archive_branch="${branch}-old-${stamp}"
     if [ -n "$(git ls-remote --heads "$remote" "refs/heads/${archive_branch}")" ]; then
       archive_branch="${archive_branch}-$$"
@@ -213,8 +220,8 @@ case "$cmd" in
     archive_sha=$(git ls-remote --heads "$remote" "refs/heads/${archive_branch}" | awk 'NR == 1 { print $1 }')
     [ "$archive_sha" = "$remote_sha" ] || die_usage "archive verification failed for '$archive_branch'"
     git push -q "$remote" --force-with-lease="refs/heads/${branch}:${remote_sha}" ":refs/heads/${branch}" >/dev/null
-    printf '{"archived":true,"archive_branch":"%s","sha":"%s"}\n' \
-      "$(json_escape "$archive_branch")" "$(json_escape "$remote_sha")"
+    printf '{"archived":true,"archive_branch":"%s","sha":"%s","local_archive_branch":"%s"}\n' \
+      "$(json_escape "$archive_branch")" "$(json_escape "$remote_sha")" "$(json_escape "$local_archive")"
     ;;
   close)
     [ "$#" -eq 1 ] || die_usage "close requires PATH"

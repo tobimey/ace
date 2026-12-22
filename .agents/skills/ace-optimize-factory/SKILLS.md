@@ -84,12 +84,9 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 - The goal and what done looks like come first.
 - One section holds the constraints: scope and boundaries, each as the action to take.
 - Workflows are numbered steps. Quality-critical work has a validate, fix, repeat loop.
-- One term per concept. Pick "endpoint", "route", or "path" and use it everywhere.
 - Retired steps go under a legacy heading, with no dated "before August 2025" rules.
 - The user's verbatim wording stays verbatim.
 - One skill per verb. Split review plus deploy plus docs.
-- Cut sections for cases the skill does not have.
-- Depend on a library's package instead of bundling its source.
 - 500 lines is a ceiling, not a target.
 
 ### Structure
@@ -102,5 +99,5 @@ Create or edit one skill, the one the user named or asked for, so it does what t
 
 - Match freedom to how fragile the step is: judgement work gets the goal and the rules, a fragile sequence (migrate, deploy) gets the exact command.
 - A deterministic step (validate, parse, count, call an API) gets a script in `scripts/` that prints its result. Say **Run** or **Read** for each script, every time.
-- Scripts take input from flags, env, or stdin, with no interactive prompts. Paths use forward slashes.
+- Scripts take input from flags, env, or stdin, with no interactive prompts.
 - Offer one default tool or path, plus one alternative for the exception.

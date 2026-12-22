@@ -62,6 +62,6 @@ Use the harness's native question tool for multiple-choice chat decisions only w
 
 ➡️ <recommended answer>
 
-Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list). Omit choices for open questions. Define specialist terms inline.
+Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list).
 
 <!-- /sync:questions -->

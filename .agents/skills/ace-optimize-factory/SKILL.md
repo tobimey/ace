@@ -40,7 +40,6 @@ Every line you write that steers agents follows these rules, in skills, agents f
 - Prefer infrastructure over prose: a lint check, narrow tool, exit cap, or permission wall before a rule in a skill or agents file. When an agent finished with failing or skipped checks, wire the check hooks for the agents the team uses as [HOOKS.md](../ace-setup/HOOKS.md) says. Prefer a small edit over a new skill, and a new skill over a new architecture.
 - When the best fix is in an installed `ace-*` skill or an Ace template, fix it upstream, since a reinstall replaces installed skills. Compare the commit in `skills-lock.json` with `tobimey/ace` main and search its open issues. If either holds the fix, point to it. Otherwise offer a workaround outside the installed skills plus an issue on `tobimey/ace`, and show the full draft. Write it in Ace terms only: skill and step, Ace commit, harness and model, what happened, expected, proposed fix. Title it `Agent report: <summary>`. File it with `gh issue create --repo tobimey/ace` once the user approves the draft, or give a prefilled `https://github.com/tobimey/ace/issues/new?title=...&body=...` link.
 - When a fix edits a skill, follow [SKILLS.md](SKILLS.md). When it edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md) (with [ROOT_AGENTS_FILE.md template](../ace-setup/templates/ROOT_AGENTS_FILE.md), [CORE.md](../ace-setup/CORE.md), [DEFAULTS.md](../ace-verify/DEFAULTS.md), and [GLOSSARY.md](../ace/shared/contracts/GLOSSARY.md)), even when the fix is obvious.
-- Look up facts yourself. Ask the user only for decisions, with Questions below, and wait for the answers.
 
 ## Workflow
 
@@ -48,7 +47,7 @@ Every line you write that steers agents follows these rules, in skills, agents f
 2. Diagnose the missing environment piece before editing prose: could the agent see the needed fact (contract, map, state), act safely with the right tool (tool, permission wall), and tell it was wrong (sensor, exit)? Read the files that cover that gap.
 3. List real options. Start with the smallest change that would work. Add a new architecture only when the current shape cannot hold the fix.
 4. If one fix is obvious and edits no agents file, apply it and say what changed.
-5. If several options are real, or the change is bigger and some decisions are not obvious, ask. Skip any question whose answer is already clear, and hold questions that depend on an open answer for the next round. Apply what the user chose.
+5. If several options are real, or the change is bigger and some decisions are not obvious, ask. Skip any question whose answer is already clear, and hold questions that depend on an open answer for the next round. Use Questions below. Apply what the user chose.
 
 <!-- sync:questions -->
 
@@ -65,6 +64,6 @@ Use the harness's native question tool for multiple-choice chat decisions only w
 
 ➡️ <recommended answer>
 
-Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list). Omit choices for open questions. Define specialist terms inline.
+Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list).
 
 <!-- /sync:questions -->

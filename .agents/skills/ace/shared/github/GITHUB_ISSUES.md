@@ -28,7 +28,7 @@ gh search issues --repo "REPO" --match body --limit 30 --json number,title,body,
 
 ## Open a ticket
 
-Creates the ticket with `ace-created`, state label (`ace:needs-human`, or `ace:ready` with `--ready`), optional `risk:high`, org issue type (skipped cleanly on personal repos), and optional `--assignee` (when `ace/TICKET_TRACKER.md` sets one). Prints JSON `{number, url, state, type_set}`. Keep an opened ticket even if a later step fails.
+Creates the ticket with `ace-created`, state label (`ace:needs-human`, or `ace:ready` with `--ready`), optional `ace-risk-high`, org issue type (skipped cleanly on personal repos), and optional `--assignee` (when `ace/TICKET_TRACKER.md` sets one). Prints JSON `{number, url, state, type_set}`. Keep an opened ticket even if a later step fails.
 
 ```bash
 bash <dir>/issue-write.sh open --repo REPO --title-file TITLE_FILE --body-file - --type TYPE --risk low|high [--assignee LOGIN] [--ready]
@@ -36,7 +36,7 @@ bash <dir>/issue-write.sh open --repo REPO --title-file TITLE_FILE --body-file -
 
 ## Update a ticket
 
-Updates title, body, `risk:high`, and type while keeping other labels. Prints JSON `{number, url, type_set}`.
+Updates title, body, `ace-risk-high`, and type while keeping other labels. Prints JSON `{number, url, type_set}`.
 
 ```bash
 bash <dir>/issue-write.sh update NUMBER --repo REPO --title-file TITLE_FILE --body-file - [--type TYPE] [--risk low|high]
@@ -44,7 +44,7 @@ bash <dir>/issue-write.sh update NUMBER --repo REPO --title-file TITLE_FILE --bo
 
 ## Set a ticket state
 
-Swaps the old state label for the new one and prints the resulting labels:
+Swaps the old state label for the new one (created when missing) and prints the resulting labels:
 
 ```bash
 bash <dir>/issue-write.sh state NUMBER --repo REPO --from FROM_LABEL --to TO_LABEL
@@ -69,7 +69,7 @@ bash <dir>/issue-write.sh block NUMBER BLOCKER --repo REPO
 
 ## Find ready tickets
 
-Lists open `ace:ready` tickets oldest first with `0` open blockers (paginated):
+Lists open `ace:ready` tickets oldest first with `0` open blockers. `[edited after ready]` marks an outside author's ticket that changed since a person approved it, or could not be checked:
 
 ```bash
 bash <dir>/issue-write.sh list-ready --repo REPO
@@ -79,4 +79,5 @@ bash <dir>/issue-write.sh list-ready --repo REPO
 
 ```bash
 bash <dir>/issue-write.sh list-working --repo REPO
+gh issue view NUMBER --repo REPO --json closedByPullRequestsReferences  # pull requests that close it
 ```

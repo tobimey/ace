@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Runs the "Checks" commands of ace/VERIFY.md and of each package ace/VERIFY.md the change touches.
 # Written by ace-setup: change the commands in the verify files, and leave this script as it is.
-# Usage: ace/check.sh [--hook claude|codex|cursor|antigravity]
+# Usage: ace/check.sh [--hook claude|codex|cursor|antigravity [--start]]
 #   no flag    run the checks and print each command's last lines; exit 0 when all pass, 1 when one fails
 #   --hook H   run as agent H's end-of-turn hook: skip when the agent changed nothing, and on failure
 #              keep the agent working with the failures as its next prompt (up to 5 times in a row)
+#   --start    run as agent H's prompt hook: remember the tree, so a turn that changes nothing skips the checks
 # A passing tree is remembered in the git dir, so a second run on the same tree costs nothing.
 # Needs bash and git, plus jq for --hook cursor and antigravity. Exit 2 on bad input.
 set -uo pipefail
@@ -14,9 +15,11 @@ usage() {
 }
 
 hook=""
+start=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --hook) [ "$#" -ge 2 ] || { echo "error: missing value for --hook" >&2; exit 2; }; hook=$2; shift 2 ;;
+    --start) start=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "error: unknown option '$1'" >&2; usage >&2; exit 2 ;;
   esac
@@ -26,8 +29,11 @@ case "$hook" in
   *) echo "error: unknown hook '$hook' (claude, codex, cursor, or antigravity)" >&2; exit 2 ;;
 esac
 
-# Hooks pass event JSON on stdin. Drain it so check commands cannot read it.
-if [ -n "$hook" ]; then cat >/dev/null; fi
+# Hooks pass event JSON on stdin. Read it all so check commands cannot, and keep only the session id.
+session=""
+if [ -n "$hook" ]; then
+  session=$(grep -oE '"(session_id|conversation_id)"[[:space:]]*:[[:space:]]*"[A-Za-z0-9_-]+"' | sed -n '1s/.*"\([^"]*\)"$/\1/p')
+fi
 
 root=$(cd "$(dirname "$0")" && git rev-parse --show-toplevel 2>/dev/null) || { echo "error: not inside a git repository" >&2; exit 2; }
 cd "$root" || exit 2
@@ -136,6 +142,14 @@ run_checks() {
 }
 
 fp=$(fingerprint)
+if [ "$start" -eq 1 ]; then
+  if [ -n "$session" ]; then
+    find "$state" -name 'start-*' -mtime +7 -delete 2>/dev/null
+    printf '%s\n' "$fp" >"$state/start-$session"
+  fi
+  if [ "$hook" = cursor ]; then echo '{"continue":true}'; fi
+  exit 0
+fi
 if [ "$fp" = "$(cat "$state/pass" 2>/dev/null)" ]; then
   if [ -z "$hook" ]; then echo "ace checks: passed (tree unchanged since the last passing run)"; fi
   exit 0
@@ -149,6 +163,8 @@ if [ -n "$hook" ]; then
   printf '%s\n' "$head" >"$state/head"
   # A clean tree on a known HEAD means the agent changed nothing this turn.
   if [ -z "$(git status --porcelain)" ] && { [ -z "$last_head" ] || [ "$head" = "$last_head" ]; }; then exit 0; fi
+  # The tree is as this session's prompt found it, such as after a question about broken work in progress.
+  if [ -n "$session" ] && [ "$fp" = "$(cat "$state/start-$session" 2>/dev/null)" ]; then exit 0; fi
   if [ -f "$state/block" ]; then read -r block_fp block_count <"$state/block"; fi
   # Unchanged since the last block: the agent gave up on the failures, so let it finish and report them.
   if [ "$fp" = "$block_fp" ]; then exit 0; fi
