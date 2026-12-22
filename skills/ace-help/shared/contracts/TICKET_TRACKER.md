@@ -24,6 +24,6 @@ Defines the sections a ticket tracker provides and how ticket states work.
 
 - **needs-human**: a person must look at the ticket. Agent-opened tickets start here by default (except unblocked tickets from a person-approved plan when `autonomy.ready_approved_tickets` is `true`, which may open directly in `ready`), and `ace-work-ticket` moves a ticket here when it stops for a person.
 - **ready**: an agent may work the ticket. Set by a person, or by `ace-to-ticket` when `autonomy.ready_approved_tickets` is `true` for a plan a person approved.
-- **working**: `ace-work-ticket`, or `ace-implement` or `ace-fix` on a ready ticket, claimed it until a pull request merges and closes it. When no pull request is open and the claim comment is older than the 90-minute grace window (which protects an overlapping run), the next `ace-work-ticket` run moves it back to `needs-human` with a comment.
+- **working**: `ace-work-ticket`, or `ace-implement` or `ace-fix` on a ready ticket, claimed it until a pull request merges and closes it. Past the 90-minute grace window (which protects an overlapping run), the next `ace-work-ticket` run moves it back to `needs-human` with a comment when its pull request closed, or when `ace-work-ticket` claimed it and opened none.
 
 Tickets outside these states are outside the agent queue. The `ace-created` mark stays for good.

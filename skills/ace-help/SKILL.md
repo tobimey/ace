@@ -1,21 +1,17 @@
 ---
-name: ace
-description: "Use when the user asks about Ace itself ('help', 'what can Ace do', 'how do I configure X', 'what's set up here') or asks where current work stands ('what's next', 'continue', 'where are we', or names a ticket or pull request with no ask). Skip for general coding edits or tasks handled by another Ace skill."
+name: ace-help
+description: "Explains what Ace can do, what is set up in this project, and how to configure it. Use for 'help', 'what can Ace do', 'which Ace skill should I use', 'how do I configure X', or 'what's set up here'. Skip for coding edits or tasks another Ace skill handles."
 ---
 
-# Ace
+# Ace Help
 
-Answer questions about Ace, or check where current work stands and recommend the next `/ace-*` skill. Stay read-only until the user confirms an action. Follow Conventions below.
-
-## Help
-
-For `"help"`, `"what can Ace do"`, `"how do I configure X"`, or `"what's set up here"`:
+Answer questions about Ace and change nothing. Follow Conventions below.
 
 1. Read `ace/` (for what is set up), `../ace-setup/config.schema.json` (for settings), and any `../ace-*/SKILL.md` the question needs.
-2. Answer plainly and change nothing. For bare `"help"`, list what is set up, the main workflows with one example prompt each, and one concrete next step.
+2. Answer plainly. With no question, list what is set up, the main workflows with one example prompt each, and one concrete next step.
 3. For deeper docs, link `docs/SKILLS.md` or `docs/CONFIGURATION.md` at `https://github.com/tobimey/ace/blob/main/` (noting they may describe a newer Ace).
 
-### Main workflows
+## Main workflows
 
 - **Plan:** `/ace-plan` (settle what to build, judge a proposal, prototype)
 - **Implement:** `/ace-implement` (build a settled plan, ticket, or refactor test-first)
@@ -26,10 +22,6 @@ For `"help"`, `"what can Ace do"`, `"how do I configure X"`, or `"what's set up 
 - **Clean up & audit:** `/ace-garden` (one focused cleanup) or `/ace-audit` (repo-wide audit into tickets)
 - **Setup & tuning:** `/ace-setup` (configure Ace) or `/ace-optimize-factory` (retros, `AGENTS.md`, skills)
 - **Automation & building blocks:** `/ace-work-ticket`, `/ace-open-pr`, `/ace-verify`, `/ace-to-ticket`
-
-## Continue
-
-For `"what's next"`, `"continue"`, `"where are we"`, or a ticket or pull request named with no ask, follow [CONTINUE.md](CONTINUE.md) (with [GITHUB_PR.md](shared/github/GITHUB_PR.md) and [TICKET_TRACKER.md](shared/contracts/TICKET_TRACKER.md)).
 
 <!-- sync:conventions -->
 

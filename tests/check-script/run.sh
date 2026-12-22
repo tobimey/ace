@@ -217,4 +217,14 @@ else
   fail "start hook" "start=$start_rc same=$same_rc other=$other_rc edit=$edit_rc out=$start_out cursor=$out"
 fi
 
+# The first turn of a fresh clone commits broken work: the hook still runs the checks.
+repo="$tmp/first"
+make_repo "$repo" "test ! -f broken"
+hook_as session_id s1 claude --start
+touch "$repo/broken"
+git -C "$repo" add -A
+git -C "$repo" commit -q -m "broken"
+hook_as session_id s1 claude
+if [ "$rc" -eq 2 ]; then ok "checks a commit made in the first turn"; else fail "checks a commit made in the first turn" "rc=$rc out=$out"; fi
+
 exit "$failed"

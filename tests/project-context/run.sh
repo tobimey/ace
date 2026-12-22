@@ -4,7 +4,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../../skills/ace/shared/scripts/project-context.sh"
+script="$here/../../skills/ace-help/shared/scripts/project-context.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

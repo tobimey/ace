@@ -2,7 +2,7 @@
 
 [Back to README](../README.md)
 
-Ace splits its 15 skills into **6 auto-discovered safe local workflows** (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) that work in plain English or `/ace-*` and survive context compaction, plus **9 explicit-only skills** (`disable-model-invocation: true`) that run only when you invoke them. See the [README workflow overview](../README.md#how-it-works) for the five-stage loop.
+Ace splits its 15 skills into **6 auto-discovered safe local workflows** (`ace-help`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) that work in plain English or `/ace-*` and survive context compaction, plus **9 explicit-only skills** (`disable-model-invocation: true`) that run only when you invoke them. See the [README workflow overview](../README.md#how-it-works) for the five-stage loop.
 
 ## Direct commands
 
@@ -29,7 +29,7 @@ Verification (`ace-verify`), coding standards, and the no-merge rule always stay
 
 ## Under the hood
 
-Ace ships 15 self-contained skills as one set so they can load each other. Six safe local workflows (`ace`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) are auto-discovered by the harness; the other nine set `disable-model-invocation: true` (and `agents/openai.yaml` for Codex) so they run only when invoked or called by another skill. Shared auditors, contracts, canonical shared rules (synced inline into skills to avoid extra reads), and helper scripts live in `skills/ace/shared/`.
+Ace ships 15 self-contained skills as one set so they can load each other. Six safe local workflows (`ace-help`, `ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-explain`) are auto-discovered by the harness; the other nine set `disable-model-invocation: true` (and `agents/openai.yaml` for Codex) so they run only when invoked or called by another skill. Shared auditors, contracts, canonical shared rules (synced inline into skills to avoid extra reads), and helper scripts live in `skills/ace-help/shared/`.
 
 <details>
 <summary>Show all 15 skills (auto-discovered and explicit-only)</summary>
@@ -38,7 +38,7 @@ Ace ships 15 self-contained skills as one set so they can load each other. Six s
 
 | Stage | Skill | What it does |
 |---|---|---|
-| Help & status | `ace` | Answers questions about Ace ("what can Ace do", "what's set up here"), checks where current work stands ("what's next", "continue") via `CONTINUE.md`, and hosts `skills/ace/shared/`. |
+| Help | `ace-help` | Explains what Ace can do, what is set up in this project, and how to configure it. Also hosts `skills/ace-help/shared/`. |
 | Plan | `ace-plan` | Settles what to build (decisions and behavior): ranks directions against your goal, judges a proposed change, prototypes quick sketches, asks only open material decisions, and writes the plan into a ticket or `ace/temporary-plans/` before handing off to `ace-implement`. |
 | Implement | `ace-implement` | Implements a settled plan, spec, ticket, or refactor test-first, runs the coding-standards auditor and `ace-verify`, and chains `ace-open-pr` or `ace-review` when asked. |
 | Fix & perf | `ace-fix` | Fixes bugs and performance issues: uses `DIAGNOSE.md` for unclear bugs, `PERF.md` for measurement and profiling, regression tests, `ace-implement`, and `ace-verify`. |

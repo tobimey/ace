@@ -147,6 +147,7 @@ if [ "$start" -eq 1 ]; then
     find "$state" -name 'start-*' -mtime +7 -delete 2>/dev/null
     printf '%s\n' "$fp" >"$state/start-$session"
   fi
+  if [ ! -f "$state/head" ]; then git rev-parse HEAD >"$state/head" 2>/dev/null; fi
   if [ "$hook" = cursor ]; then echo '{"continue":true}'; fi
   exit 0
 fi

@@ -54,7 +54,7 @@ fi
 # 3. Canonical edit propagates via --sync and rebases relative links per caller depth.
 f3="$tmp/f3"
 make_fixture "$f3"
-printf '\n- **Sync test link:** See [worktree.sh](scripts/worktree.sh).\n' >> "$f3/skills/ace/shared/CONVENTIONS.md"
+printf '\n- **Sync test link:** See [worktree.sh](scripts/worktree.sh).\n' >> "$f3/skills/ace-help/shared/CONVENTIONS.md"
 if out=$(node "$linter" --repo-root "$f3" 2>&1); then
   fail "canonical edit fails before --sync" "unexpectedly passed"
 else
@@ -62,8 +62,8 @@ else
 fi
 
 if out=$(node "$linter" --repo-root "$f3" --sync 2>&1) \
-  && grep -q '\[worktree.sh\](shared/scripts/worktree.sh)' "$f3/skills/ace/SKILL.md" \
-  && grep -q '\[worktree.sh\](../ace/shared/scripts/worktree.sh)' "$f3/skills/ace-plan/SKILL.md" \
+  && grep -q '\[worktree.sh\](shared/scripts/worktree.sh)' "$f3/skills/ace-help/SKILL.md" \
+  && grep -q '\[worktree.sh\](../ace-help/shared/scripts/worktree.sh)' "$f3/skills/ace-plan/SKILL.md" \
   && node "$linter" --repo-root "$f3" >/dev/null 2>&1; then
   ok "--sync propagates edit and rebases relative links at both depths"
 else
@@ -129,7 +129,7 @@ fi
 # 8. Direct link to inline-synced source (CONVENTIONS.md / QUESTIONS.md) fails check.
 f8="$tmp/f8"
 make_fixture "$f8"
-printf '\nSee [QUESTIONS.md](../ace/shared/QUESTIONS.md).\n' >> "$f8/skills/ace-verify/SKILL.md"
+printf '\nSee [QUESTIONS.md](../ace-help/shared/QUESTIONS.md).\n' >> "$f8/skills/ace-verify/SKILL.md"
 if out=$(node "$linter" --repo-root "$f8" 2>&1); then
   fail "forbidden link fails" "unexpectedly passed"
 elif printf '%s' "$out" | grep -q 'links to inline-synced source'; then

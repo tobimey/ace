@@ -36,7 +36,7 @@ When the message asks for an opinion ("what do you think") or the verdict is not
 
 With no ticket tracker (`ticket_tracker` unset and no `ace/TICKET_TRACKER.md`), skip all ticket steps.
 
-When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` (contract: [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md); built-in GitHub Issues: [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)) before round 1 and ask only what remains open.
+When the message names a ticket, read it and its comments per `ace/TICKET_TRACKER.md` (contract: [TICKET_TRACKER.md](../ace-help/shared/contracts/TICKET_TRACKER.md); built-in GitHub Issues: [GITHUB_ISSUES.md](../ace-help/shared/github/GITHUB_ISSUES.md)) before round 1 and ask only what remains open.
 
 ## How
 
@@ -60,7 +60,7 @@ On a fast-track request ("just build it", "go with your recommendations"), take 
 
 ## Docs
 
-Note resolved terms for Close. At Close, add approved terms per [GLOSSARY.md](../ace/shared/contracts/GLOSSARY.md) (proposing `ace/GLOSSARY.md` when due). A run stopping before Close writes no term. Record decisions in conversation and ADRs, not the glossary.
+Note resolved terms for Close. At Close, add approved terms per [GLOSSARY.md](../ace-help/shared/contracts/GLOSSARY.md) (proposing `ace/GLOSSARY.md` when due). A run stopping before Close writes no term. Record decisions in conversation and ADRs, not the glossary.
 
 <!-- sync:questions -->
 
@@ -85,7 +85,7 @@ Keep bodies to one or two short sentences, choices to one short bullet, and reco
 
 ## Conventions
 
-- **Project files and config:** Run [project-context.sh](../ace/shared/scripts/project-context.sh) as `bash <dir>/project-context.sh [TOUCHED_PATHS...]`, from project root (`--all` repo-wide). Use merged `config`, `root_files`, `custom_auditors`, `verify_files` and `coding_standards_files`. Run all checks, nearest app/behavior checks. Root standards win. Read linked docs. Match sections in order: `ace/` file, built-in GitHub helper (`ticket_tracker: "github-issues"` for tickets; GitHub PR helper for PRs), then skill default. Name any default used once in the reply. Leave missing `ace/` files missing; offer `/ace-setup` once if `has_ace_dir` is false or `upgrade_warnings` is nonempty. Summarize warnings without editing.
+- **Project files and config:** Run [project-context.sh](../ace-help/shared/scripts/project-context.sh) as `bash <dir>/project-context.sh [TOUCHED_PATHS...]`, from project root (`--all` repo-wide). Use merged `config`, `root_files`, `custom_auditors`, `verify_files` and `coding_standards_files`. Run all checks, nearest app/behavior checks. Root standards win. Read linked docs. Match sections in order: `ace/` file, built-in GitHub helper (`ticket_tracker: "github-issues"` for tickets; GitHub PR helper for PRs), then skill default. Name any default used once in the reply. Leave missing `ace/` files missing; offer `/ace-setup` once if `has_ace_dir` is false or `upgrade_warnings` is nonempty. Summarize warnings without editing.
 - **Loading sibling skills:** Load any named skill from `../<name>/SKILL.md` (or `.agents/skills/<name>/SKILL.md` / `.claude/skills/<name>/SKILL.md`). If a required skill is missing, tell the user to reinstall Ace.
 - **Chat style and summaries:** Write plainly: everyday words, short sentences, concrete actions, short bullets for three or more items, no em dashes. Name a technique by what it does, with its term in brackets, such as "a test that proves the bug can't come back (regression test)". Collapse multi-step chat outputs into one short summary (what changed, passing checks in one line, plus failures, app/screenshot proof, skips, or open items) and omit empty "none" lines. Express effort in scope or ticket sizes (`S`, `M`, `L`, `XL`), omitting calendar or clock time.
 - **Handoff:** When a top-level workflow finishes (`ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-garden`, `ace-audit`), follow any matching section in `ace/CYCLE.md` (`ace-fix` and `ace-garden` match Build). Otherwise end with one `Next:` line naming the next `/ace-*` command (and after `ace-plan` or `ace-audit`, name the ticket state or temporary plan path).

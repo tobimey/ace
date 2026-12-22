@@ -4,7 +4,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../../skills/ace/shared/scripts/worktree.sh"
+script="$here/../../skills/ace-help/shared/scripts/worktree.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -206,5 +206,24 @@ if printf '%s' "$out" | jq -e --arg s "$fork_sha" '.archived == true and .sha ==
 else
   fail "archive" "out=$out arch_sha=$arch_sha orig_left=$orig_left noop=$noop_out"
 fi
+
+# Unpushed commits on the default branch stay out of a clean checkout of it.
+git init -q --bare -b main "$tmp/ahead.git"
+git clone -q "$tmp/ahead.git" "$tmp/ahead" 2>/dev/null
+git -C "$tmp/ahead" config user.name "Test"
+git -C "$tmp/ahead" config user.email "test@example.test"
+git -C "$tmp/ahead" checkout -q -B main
+git -C "$tmp/ahead" commit -q --allow-empty -m "base"
+git -C "$tmp/ahead" push -q origin main
+git -C "$tmp/ahead" commit -q --allow-empty -m "unpushed"
+out=$(cd "$tmp/ahead" && "$script" open --default)
+wt_path=$(printf '%s' "$out" | jq -r .path)
+if printf '%s' "$out" | jq -e '.temporary == true' >/dev/null \
+  && [ "$(git -C "$wt_path" rev-parse HEAD)" = "$(git -C "$tmp/ahead" rev-parse origin/main)" ]; then
+  ok "leaves unpushed default-branch commits out"
+else
+  fail "leaves unpushed default-branch commits out" "out=$out"
+fi
+(cd "$tmp/ahead" && "$script" close "$wt_path" >/dev/null)
 
 exit "$failed"

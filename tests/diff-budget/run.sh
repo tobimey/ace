@@ -4,7 +4,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../../skills/ace/shared/scripts/diff-budget.sh"
+script="$here/../../skills/ace-help/shared/scripts/diff-budget.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

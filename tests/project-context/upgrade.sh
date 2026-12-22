@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 skills=$(cd "$(dirname "$0")/../../skills" && pwd)
-context="$skills/ace/shared/scripts/project-context.sh"
+context="$skills/ace-help/shared/scripts/project-context.sh"
 doctor="$skills/ace-setup/scripts/setup-doctor.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

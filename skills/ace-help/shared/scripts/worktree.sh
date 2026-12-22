@@ -144,7 +144,7 @@ case "$cmd" in
       in_place=0
       if [ "$(git rev-parse HEAD)" = "$target_sha" ]; then
         in_place=1
-      elif [ "$own" -eq 1 ] && git merge-base --is-ancestor "$target_sha" HEAD; then
+      elif [ "$mode" = "branch" ] && [ "$own" -eq 1 ] && git merge-base --is-ancestor "$target_sha" HEAD; then
         in_place=1 # only unpushed local commits on top
       elif [ "$own" -eq 1 ] && git merge-base --is-ancestor HEAD "$target_sha"; then
         git merge -q --ff-only "$target_sha" >/dev/null

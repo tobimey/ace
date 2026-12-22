@@ -8,7 +8,6 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 - Change the repository only for loop files and tagged debug lines. Step 5 removes them.
 - Redact every secret in commands, output, and artifacts you show: write `<REDACTED>` in its place. Pass credentials through environment variables.
 - Take the test command from the "Checks" section of `ace/VERIFY.md`, how to start the app from "Run the app", and how to try a behavior from "Check behavior". When one is missing, build the loop without it and name the gap in the report.
-- Slowness with correct results belongs to `ace-fix`'s slowness path, not here.
 
 ## Workflow
 
@@ -24,6 +23,6 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 
 4. **Probe.** Test hypotheses in order, one prediction per probe, using a debugger/REPL or logs tagged with a unique prefix (such as `[DEBUG-a4f2]`). Done when one prediction holds and the rest are ruled out. If all fail, write new hypotheses once; if two rounds confirm nothing, clean up and report what was ruled out and what fact or access is missing. Identify the regression-test seam (public interface that replays the bug at the real call site, or note "no seam" and why).
 
-5. **Clean up.** Remove every tagged debug line and throwaway file, keeping only a failing test at the confirmed seam.
+5. **Clean up.** Remove every tagged debug line and throwaway file, keeping only a failing test at the confirmed seam. On a bare report, move that test into the report too.
 
-6. **Report.** State concisely: the observed symptom, the red loop command and redacted output, the minimal repro, the confirmed cause with evidence and `path:line`, the kept failing regression test and seam (or "no seam" and why), plus any ruled-out hypotheses or missing `ace/VERIFY.md` gaps (omit empty items).
+6. **Report.** State concisely: the observed symptom, the red loop command and redacted output, the minimal repro, the confirmed cause with evidence and `path:line`, the failing regression test and seam (or "no seam" and why), plus any ruled-out hypotheses or missing `ace/VERIFY.md` gaps (omit empty items).

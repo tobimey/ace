@@ -61,9 +61,9 @@ query($owner: String!, $name: String!, $number: Int!) {
       author { login }
       commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(first: 100) { nodes {
         __typename
-        ... on CheckRun { name status conclusion detailsUrl
+        ... on CheckRun { name status conclusion startedAt detailsUrl
           isRequired(pullRequestNumber: $number)
-          checkSuite { workflowRun { databaseId workflow { name } } } }
+          checkSuite { workflowRun { databaseId event workflow { name } } } }
         ... on StatusContext { context state targetUrl
           isRequired(pullRequestNumber: $number) }
       } } } } } }
@@ -98,7 +98,12 @@ def has_findings: text | test("(^|\n)(🔴|🟡|🔵) \\*\\*");
 | ([$pr.reviewThreads.nodes[].comments.nodes[]]) as $thread_comments
 | ([$pr.comments.nodes[], $thread_comments[] | select(ace) | text
     | scan("<!-- ace-handled:([^>]*)-->")[0] | splits("\\s+") | select(. != "")]) as $handled
-| ([$head.statusCheckRollup.contexts.nodes[]? |
+# GitHub also lists superseded runs of a check. Keep the newest run, where one not started yet is newest.
+# Two jobs in that run may share a name, so keep both.
+| ([[$head.statusCheckRollup.contexts.nodes[]?]
+    | group_by([.__typename, .name // .context, .checkSuite.workflowRun.workflow.name, .checkSuite.workflowRun.event])[]
+    | max_by(.startedAt // "~") as $new
+    | if $new.checkSuite.workflowRun then .[] | select(.checkSuite.workflowRun.databaseId == $new.checkSuite.workflowRun.databaseId) else $new end |
     if .__typename == "CheckRun" then
       { name: ((.checkSuite.workflowRun.workflow.name // "") + (if .checkSuite.workflowRun then " / " else "" end) + .name),
         required: .isRequired,

@@ -22,7 +22,7 @@ stateDiagram-v2
     working --> [*]: pull request merges and closes it
 ```
 
-`ace-work-ticket` claims a ready ticket and sets it `working`, one run at a time. `ace-implement` and `ace-fix` claim a ready ticket the same way, so a worker does not build it too. Setting a ticket ready approves its text, whoever wrote it. If an outside author edits it afterwards, the worker sends it back to a person. The ticket stays `working` until its pull request merges and closes it. When a run dies, or a person closes its pull request unmerged, the next run finds the ticket still `working` with no open pull request and, once the claim is 90 minutes old, sends it back to `needs-human` with a comment saying why.
+`ace-work-ticket` claims a ready ticket and sets it `working`, one run at a time. `ace-implement` and `ace-fix` claim a ready ticket the same way. Setting a ticket ready approves its text, whoever wrote it. If an outside author edits it afterwards, the worker sends it back to a person. The ticket stays `working` until its pull request merges and closes it. When a worker run dies, or a person closes the pull request unmerged, the next run sends the ticket back to `needs-human` with a comment saying why, once the claim is 90 minutes old. It leaves a ticket you are building in chat alone. A worker that stops pushes its unfinished work and links it in the ticket.
 
 On GitHub Issues, the states are the labels `ace:needs-human`, `ace:ready`, and `ace:working`, and a ticket with high Risk also gets `ace-risk-high` (earlier versions used `risk:high`; Ace renames it on the next high-Risk ticket). A ticket with no state label is outside the agent queue, such as one a person builds.
 

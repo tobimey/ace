@@ -4,14 +4,14 @@
 //   1. Every skills/<dir>/SKILL.md has valid frontmatter with name === <dir> and non-empty description.
 //   2. Every relative Markdown link in skills/**/*.md resolves to an existing file or directory.
 //   3. Every skill listed under "## Requires" exists under skills/<name>/SKILL.md.
-//   4. Every backticked ace-* skill referenced in skills/ace/SKILL.md or skills/ace/CONTINUE.md exists.
-//   5. Max reference depth = 1: no file under skills/ace/shared/ links to another .md file under skills/ace/shared/,
+//   4. Every backticked ace-* skill referenced in skills/ace-help/SKILL.md exists.
+//   5. Max reference depth = 1: no file under skills/ace-help/shared/ links to another .md file under skills/ace-help/shared/,
 //      and every non-SKILL.md sibling inside a skill folder links only to targets also reachable from that skill's SKILL.md (or templates/ and sibling SKILL.md entry points).
 //   6. Parity between disable-model-invocation: true and agents/openai.yaml (allow_implicit_invocation: false).
 //   7. Word-count delta vs HEAD for any touched skill under skills/ (warns on net growth).
 //   8. Exact parity of YAML workflow blocks between skills/ace-setup/templates/RUNNER_RECIPES.md and docs/RECIPES.md.
 //   9. Synced shared blocks (<!-- sync:<id> --> ... <!-- /sync:<id> -->) match their canonical files under
-//      skills/ace/shared/ with rebased relative links, and no skill links to inline-only synced sources.
+//      skills/ace-help/shared/ with rebased relative links, and no skill links to inline-only synced sources.
 //
 // Usage:
 //   node scripts/lint-skills.mjs [--sync] [--repo-root <dir>]
@@ -49,10 +49,10 @@ const errors = [];
 
 const SYNC_SOURCES = {
   conventions: {
-    source: 'skills/ace/shared/CONVENTIONS.md',
+    source: 'skills/ace-help/shared/CONVENTIONS.md',
     forbidLinks: true,
     targets: [
-      'skills/ace/SKILL.md',
+      'skills/ace-help/SKILL.md',
       'skills/ace-audit/SKILL.md',
       'skills/ace-babysit-pr/SKILL.md',
       'skills/ace-explain/SKILL.md',
@@ -65,7 +65,7 @@ const SYNC_SOURCES = {
     ],
   },
   questions: {
-    source: 'skills/ace/shared/QUESTIONS.md',
+    source: 'skills/ace-help/shared/QUESTIONS.md',
     forbidLinks: true,
     targets: [
       'skills/ace-babysit-pr/SKILL.md',
@@ -78,7 +78,7 @@ const SYNC_SOURCES = {
     ],
   },
   'review-fixes': {
-    source: 'skills/ace/shared/REVIEW_FIXES.md',
+    source: 'skills/ace-help/shared/REVIEW_FIXES.md',
     forbidLinks: false,
     targets: [
       'skills/ace-babysit-pr/SKILL.md',
@@ -416,7 +416,7 @@ for (const file of mdFiles) {
           resolvedMdLinks.push({ line: idx + 1, rawTarget, resolved });
         }
         // 5a. Max hop depth = 1 inside shared/
-        const sharedRoot = path.join(skillsDir, 'ace', 'shared') + path.sep;
+        const sharedRoot = path.join(skillsDir, 'ace-help', 'shared') + path.sep;
         if (
           file.startsWith(sharedRoot) &&
           resolved.startsWith(sharedRoot) &&
@@ -435,7 +435,7 @@ for (const file of mdFiles) {
 
 // 5b. Every non-SKILL.md file directly linked from a skill's SKILL.md (excluding shared/ and templates/)
 //     must not introduce 2-hop chains to other non-SKILL.md leaves unless that skill's SKILL.md also links them directly.
-const sharedRoot = path.join(skillsDir, 'ace', 'shared') + path.sep;
+const sharedRoot = path.join(skillsDir, 'ace-help', 'shared') + path.sep;
 for (const dirName of skillDirs) {
   const skillRoot = path.join(skillsDir, dirName);
   const entry = path.join(skillRoot, 'SKILL.md');
@@ -464,17 +464,15 @@ for (const dirName of skillDirs) {
   }
 }
 
-// 4. Skill references in skills/ace/SKILL.md and skills/ace/CONTINUE.md
-for (const aceDoc of ['SKILL.md', 'CONTINUE.md']) {
-  const aceFile = path.join(skillsDir, 'ace', aceDoc);
-  if (fs.existsSync(aceFile)) {
-    const aceContent = fs.readFileSync(aceFile, 'utf8');
-    const skillRefRe = /`\/?(ace-[a-z0-9-]+)(?:\/[^`]+)?`/g;
-    let match;
-    while ((match = skillRefRe.exec(aceContent)) !== null) {
-      if (!validSkills.has(match[1])) {
-        errors.push(`${rel(aceFile)}: references unknown skill "${match[1]}"`);
-      }
+// 4. Skill references in skills/ace-help/SKILL.md
+const helpFile = path.join(skillsDir, 'ace-help', 'SKILL.md');
+if (fs.existsSync(helpFile)) {
+  const helpContent = fs.readFileSync(helpFile, 'utf8');
+  const skillRefRe = /`\/?(ace-[a-z0-9-]+)(?:\/[^`]+)?`/g;
+  let match;
+  while ((match = skillRefRe.exec(helpContent)) !== null) {
+    if (!validSkills.has(match[1])) {
+      errors.push(`${rel(helpFile)}: references unknown skill "${match[1]}"`);
     }
   }
 }

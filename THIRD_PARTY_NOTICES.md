@@ -45,7 +45,7 @@ Source: https://cursor.com/marketplace/cursor/pstack (mirror: https://github.com
 
 Ace skills adapted from it:
 
-- `ace` from `poteto-mode`
+- `ace-help` from `poteto-mode`
 - `ace-explain` from `how`, `why`, and `teach`
 - the flaky-check rule and the bot-comment triage in `ace-babysit-pr` from the `babysit` playbook of `poteto-mode`
 

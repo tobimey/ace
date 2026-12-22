@@ -4,7 +4,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../../skills/ace/shared/github/pr-state.sh"
+script="$here/../../skills/ace-help/shared/github/pr-state.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -149,5 +149,14 @@ run "a thread Ace answered as an app waits" "WAITING threads-answered" \
   --argjson c "$(app C1 "$(answer)" $T2 | jq '.databaseId = 2')"
 
 run "a merge GitHub blocks for another reason waits" "WAITING merge-blocked" '.mergeStateStatus = "BLOCKED"'
+
+# Superseded runs of one check.
+checks='.commits.nodes[0].commit.statusCheckRollup.contexts.nodes'
+run "a newer pass replaces a cancelled run" "READY " \
+  "$checks |= [(.[0] | .startedAt = \$new), (.[0] | .startedAt = \$old | .conclusion = \"CANCELLED\" | .checkSuite.workflowRun.databaseId = 0)]" --arg old $T1 --arg new $T2
+run "a queued rerun replaces a failed run" "WAITING checks-running" \
+  "$checks |= [(.[0] | .startedAt = null | .status = \"QUEUED\" | .conclusion = null), (.[0] | .startedAt = \$old | .conclusion = \"FAILURE\" | .checkSuite.workflowRun.databaseId = 0)]" --arg old $T1
+run "a failed job stays when another job in the run shares its name" "ACTION failing-checks" \
+  "$checks |= [(.[0] | .startedAt = \$old | .conclusion = \"FAILURE\"), (.[0] | .startedAt = \$new)]" --arg old $T1 --arg new $T2
 
 exit "$failed"
