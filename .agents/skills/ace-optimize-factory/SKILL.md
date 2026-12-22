@@ -18,7 +18,7 @@ Pick the path:
 ## Requires
 
 - `ace-setup`
-- `ace`
+- `ace-help`
 
 ## Steering text
 
@@ -39,7 +39,7 @@ Every line you write that steers agents follows these rules, in skills, agents f
 - When a setting in `ace/config.json` covers the misbehaviour, such as who sets a ticket ready, change that setting and edit no skill.
 - Prefer infrastructure over prose: a lint check, narrow tool, exit cap, or permission wall before a rule in a skill or agents file. When an agent finished with failing or skipped checks, wire the check hooks for the agents the team uses as [HOOKS.md](../ace-setup/HOOKS.md) says. Prefer a small edit over a new skill, and a new skill over a new architecture.
 - When the best fix is in an installed `ace-*` skill or an Ace template, fix it upstream, since a reinstall replaces installed skills. Compare the commit in `skills-lock.json` with `tobimey/ace` main and search its open issues. If either holds the fix, point to it. Otherwise offer a workaround outside the installed skills plus an issue on `tobimey/ace`, and show the full draft. Write it in Ace terms only: skill and step, Ace commit, harness and model, what happened, expected, proposed fix. Title it `Agent report: <summary>`. File it with `gh issue create --repo tobimey/ace` once the user approves the draft, or give a prefilled `https://github.com/tobimey/ace/issues/new?title=...&body=...` link.
-- When a fix edits a skill, follow [SKILLS.md](SKILLS.md). When it edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md) (with [ROOT_AGENTS_FILE.md template](../ace-setup/templates/ROOT_AGENTS_FILE.md), [CORE.md](../ace-setup/CORE.md), [DEFAULTS.md](../ace-verify/DEFAULTS.md), and [GLOSSARY.md](../ace/shared/contracts/GLOSSARY.md)), even when the fix is obvious.
+- When a fix edits a skill, follow [SKILLS.md](SKILLS.md). When it edits `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`, follow [AGENTS_FILE.md](AGENTS_FILE.md) (with [ROOT_AGENTS_FILE.md template](../ace-setup/templates/ROOT_AGENTS_FILE.md), [CORE.md](../ace-setup/CORE.md), [DEFAULTS.md](../ace-verify/DEFAULTS.md), and [GLOSSARY.md](../ace-help/shared/contracts/GLOSSARY.md)), even when the fix is obvious.
 
 ## Workflow
 

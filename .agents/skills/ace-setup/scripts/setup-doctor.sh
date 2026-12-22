@@ -2,7 +2,7 @@
 # Run from the project root. Preview by default, --apply repairs only known formats.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-shared="$here/../../ace/shared/scripts"
+shared="$here/../../ace-help/shared/scripts"
 case "$*" in
   "") mode=--dry-run ;;
   --apply) mode="" ;;

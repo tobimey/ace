@@ -12,9 +12,9 @@ Review the diff with its auditors, fix what the request asks for and the setting
 Each auditor file says what to find and drop, and how to rate a finding. Each auditor owns its area:
 
 - [Spec](SPEC.md): does the change do what its linked ticket or plan asked.
-- [Standards](../ace/shared/auditors/STANDARDS.md): coding-standards breaks, naming, and code smells.
-- Code: read affected call sites and apply Find, Drop, Belongs elsewhere, and Severity from [Logic](../ace/shared/auditors/LOGIC.md), [Security](../ace/shared/auditors/SECURITY.md), [Performance](../ace/shared/auditors/PERFORMANCE.md), and [Architecture](../ace/shared/auditors/ARCHITECTURE.md). Propose architecture redesigns only for files this diff changes.
-- Custom: one auditor for each file in `ace/auditors/`, named after its file (such as `accessibility` for `ace/auditors/ACCESSIBILITY.md`). Read the file in full with defaults from [CUSTOM.md](../ace/shared/auditors/CUSTOM.md). Find in the diff and affected call sites, dropping what the linter and type checker enforce.
+- [Standards](../ace-help/shared/auditors/STANDARDS.md): coding-standards breaks, naming, and code smells.
+- Code: read affected call sites and apply Find, Drop, Belongs elsewhere, and Severity from [Logic](../ace-help/shared/auditors/LOGIC.md), [Security](../ace-help/shared/auditors/SECURITY.md), [Performance](../ace-help/shared/auditors/PERFORMANCE.md), and [Architecture](../ace-help/shared/auditors/ARCHITECTURE.md). Propose architecture redesigns only for files this diff changes.
+- Custom: one auditor for each file in `ace/auditors/`, named after its file (such as `accessibility` for `ace/auditors/ACCESSIBILITY.md`). Read the file in full with defaults from [CUSTOM.md](../ace-help/shared/auditors/CUSTOM.md). Find in the diff and affected call sites, dropping what the linter and type checker enforce.
 
 Run the auditors the request names, such as `spec` or `standards accessibility`. With none named, run them all.
 
@@ -37,13 +37,13 @@ From `project-context.sh`:
 
 ### 1. Get the diff
 
-Get the diff once, as "Get the diff" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says. Every auditor reads this diff. Stop if it is empty and there is no untracked work.
+Get the diff once, as "Get the diff" in [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md) says. Every auditor reads this diff. Stop if it is empty and there is no untracked work.
 
-On a pull request, open its head branch only when the request asks to fix or this run needs full repo reads beyond the diff, using [worktree.sh](../ace/shared/scripts/worktree.sh) (`open --branch HEAD_REF --fetch-ref pull/NUMBER/head`). Work in the returned `path`.
+On a pull request, open its head branch only when the request asks to fix or this run needs full repo reads beyond the diff, using [worktree.sh](../ace-help/shared/scripts/worktree.sh) (`open --branch HEAD_REF --fetch-ref pull/NUMBER/head`). Work in the returned `path`.
 
 ### 2. Find
 
-When your harness can start sub-agents, run all picked auditors in one fresh read-only sub-agent so auditor rubrics and call-site reads stay out of the main context, or one sub-agent per auditor when the request asks for it. Give it the diff, the picked auditor files, the Auditors list, the Constraints above, [REVIEW_FIXES.md](../ace/shared/REVIEW_FIXES.md), and the Finding section below; return only the findings and Spec result line. Otherwise run the auditors yourself in list order.
+When your harness can start sub-agents, run all picked auditors in one fresh read-only sub-agent so auditor rubrics and call-site reads stay out of the main context, or one sub-agent per auditor when the request asks for it. Give it the diff, the picked auditor files, the Auditors list, the Constraints above, [REVIEW_FIXES.md](../ace-help/shared/REVIEW_FIXES.md), and the Finding section below; return only the findings and Spec result line. Otherwise run the auditors yourself in list order.
 
 Merge the findings. File each finding under the domain that owns it per Belongs elsewhere (leave out findings owned by an unpicked domain), and when two findings name the same problem, keep the one in the owning category. Then re-check each finding yourself: read the code at its location and the code it depends on, and keep it only when its concrete failure, cost, gap, or rule break holds there.
 
@@ -76,7 +76,7 @@ On a local diff, leave them uncommitted. The user commits.
 
 ### 7. Report
 
-Close a worktree step 1 opened with `temporary: true`, using [worktree.sh](../ace/shared/scripts/worktree.sh) (`close PATH`).
+Close a worktree step 1 opened with `temporary: true`, using [worktree.sh](../ace-help/shared/scripts/worktree.sh) (`close PATH`).
 
 Write the parts below in this order, as plain top-level paragraphs, outside any alert box or `>` blockquote. Prefer fewer findings.
 
@@ -92,7 +92,7 @@ Write the parts below in this order, as plain top-level paragraphs, outside any 
 3. **Findings.** Each finding left, in the shape the Finding section gives. When you fixed nothing and nothing is left, write `No findings.`
 4. **Merge Danger.** On a pull request only, as its section below says. Go straight from the last finding to it.
 
-When the request asks to comment on the pull request, post the report without Merge Danger or any `Next:` line as one comment whose line 1 is `<!-- ace-review --><!-- ace-review:AUDITORS -->`, where AUDITORS is the comma-joined named auditors (such as `spec` or `spec,standards`), or `all`, followed by the `Model:` line. Replace your earlier comment with marker `ace-review:AUDITORS` as "Comment on a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says, so each set of auditors keeps its own comment.
+When the request asks to comment on the pull request, post the report without Merge Danger or any `Next:` line as one comment whose line 1 is `<!-- ace-review --><!-- ace-review:AUDITORS -->`, where AUDITORS is the comma-joined named auditors (such as `spec` or `spec,standards`), or `all`, followed by the `Model:` line. Replace your earlier comment with marker `ace-review:AUDITORS` as "Comment on a pull request" in [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md) says, so each set of auditors keeps its own comment.
 
 ## Finding
 
@@ -119,7 +119,7 @@ Write each finding left for the report in this shape, with the emoji listed for 
 
 ## Merge Danger
 
-On a pull request only, on every run. It is not a finding. Write this block into the pull request's description with marker `ace-merge-danger`, as "Update the description" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says. When the edit fails, say so in one line.
+On a pull request only, on every run. It is not a finding. Write this block into the pull request's description with marker `ace-merge-danger`, as "Update the description" in [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md) says. When the edit fails, say so in one line.
 
 ```
 ## Merge Danger
@@ -161,7 +161,7 @@ Add a sentence after Door or Blast Radius only when it adds information those la
 
 ## Conventions
 
-- **Project files and config:** Run [project-context.sh](../ace/shared/scripts/project-context.sh) as `bash <dir>/project-context.sh [TOUCHED_PATHS...]`, from project root (`--all` repo-wide). Use merged `config`, `root_files`, `custom_auditors`, `verify_files` and `coding_standards_files`. Run all checks, nearest app/behavior checks. Root standards win. Read linked docs. Match sections in order: `ace/` file, built-in GitHub helper (`ticket_tracker: "github-issues"` for tickets; GitHub PR helper for PRs), then skill default. Name any default used once in the reply. Leave missing `ace/` files missing; offer `/ace-setup` once if `has_ace_dir` is false or `upgrade_warnings` is nonempty. Summarize warnings without editing.
+- **Project files and config:** Run [project-context.sh](../ace-help/shared/scripts/project-context.sh) as `bash <dir>/project-context.sh [TOUCHED_PATHS...]`, from project root (`--all` repo-wide). Use merged `config`, `root_files`, `custom_auditors`, `verify_files` and `coding_standards_files`. Run all checks, nearest app/behavior checks. Root standards win. Read linked docs. Match sections in order: `ace/` file, built-in GitHub helper (`ticket_tracker: "github-issues"` for tickets; GitHub PR helper for PRs), then skill default. Name any default used once in the reply. Leave missing `ace/` files missing; offer `/ace-setup` once if `has_ace_dir` is false or `upgrade_warnings` is nonempty. Summarize warnings without editing.
 - **Loading sibling skills:** Load any named skill from `../<name>/SKILL.md` (or `.agents/skills/<name>/SKILL.md` / `.claude/skills/<name>/SKILL.md`). If a required skill is missing, tell the user to reinstall Ace.
 - **Chat style and summaries:** Write plainly: everyday words, short sentences, concrete actions, short bullets for three or more items, no em dashes. Name a technique by what it does, with its term in brackets, such as "a test that proves the bug can't come back (regression test)". Collapse multi-step chat outputs into one short summary (what changed, passing checks in one line, plus failures, app/screenshot proof, skips, or open items) and omit empty "none" lines. Express effort in scope or ticket sizes (`S`, `M`, `L`, `XL`), omitting calendar or clock time.
 - **Handoff:** When a top-level workflow finishes (`ace-plan`, `ace-implement`, `ace-fix`, `ace-review`, `ace-garden`, `ace-audit`), follow any matching section in `ace/CYCLE.md` (`ace-fix` and `ace-garden` match Build). Otherwise end with one `Next:` line naming the next `/ace-*` command (and after `ace-plan` or `ace-audit`, name the ticket state or temporary plan path).

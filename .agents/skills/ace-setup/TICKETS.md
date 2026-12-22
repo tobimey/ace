@@ -23,7 +23,7 @@ Ask both questions in one step card.
 
 ## B, C, or D: Linear, Jira, or another tracker
 
-Inspect available MCP tools, CLIs, or APIs. Draft `ace/TICKET_TRACKER.md` covering every section in [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) (modeled on [GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)). Leave `ticket_tracker` out of `ace/config.json`.
+Inspect available MCP tools, CLIs, or APIs. Draft `ace/TICKET_TRACKER.md` covering every section in [TICKET_TRACKER.md](../ace-help/shared/contracts/TICKET_TRACKER.md) (modeled on [GITHUB_ISSUES.md](../ace-help/shared/github/GITHUB_ISSUES.md)). Leave `ticket_tracker` out of `ace/config.json`.
 
 ### Step 2 of 2 · 🔌 Confirm `<tracker>` setup
 

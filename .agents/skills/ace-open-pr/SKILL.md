@@ -6,26 +6,26 @@ disable-model-invocation: true
 
 # Open pull request
 
-Open a pull request on GitHub for the current work, per [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md). Done means the pull request exists with its ticket link, plan, and verify proposals in the body, and both URLs are handed back.
+Open a pull request on GitHub for the current work, per [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md). Done means the pull request exists with its ticket link, plan, and verify proposals in the body, and both URLs are handed back.
 
 ## Constraints
 
 - Ship only this task's changes; ask before staging unrelated dirty or untracked files.
 - Pull request title and commit title use conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `perf:`, `test:`.
-- Pull request body: use the project's pull request template (`git ls-files | grep -iE '^(\.github/|docs/)?pull_request_template(\.md$|/)'`), picking the matching file in `PULL_REQUEST_TEMPLATE/`. With no template, write `What changed` and `How it was verified`. Start it with the `Model:` line as [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says.
+- Pull request body: use the project's pull request template (`git ls-files | grep -iE '^(\.github/|docs/)?pull_request_template(\.md$|/)'`), picking the matching file in `PULL_REQUEST_TEMPLATE/`. With no template, write `What changed` and `How it was verified`. Start it with the `Model:` line as [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md) says.
 - Describe only what the diff changes, plus:
   - **Ticket**: name the ticket it closes in the form "Ticket references" in `ace/TICKET_TRACKER.md` gives, such as `Closes #42`.
   - **Verify file proposals**: copy each proposed line with its file path from `ace-verify` that the tree lacks, noting a person adds them. Place both in the fitting template section, or add `Proposed verify file changes` at the end.
   - **Plan**: when the work builds a plan file in `ace/temporary-plans/`, copy it into a `Plan` section at the end so reviews can check against it. Leave the file in place, uncommitted.
-- Stay within the size budget: run [diff-budget.sh](../ace/shared/scripts/diff-budget.sh) (`bash <script>`). When it exits 1 (`over_budget: true`), push nothing: give the count and `top_files` and propose where to cut so each part stays green alone (by behavior, by package, or expand, migrate, contract). Push past it only when the user confirms.
+- Stay within the size budget: run [diff-budget.sh](../ace-help/shared/scripts/diff-budget.sh) (`bash <script>`). When it exits 1 (`over_budget: true`), push nothing: give the count and `top_files` and propose where to cut so each part stays green alone (by behavior, by package, or expand, migrate, contract). Push past it only when the user confirms.
 - Push with a plain push and let every hook run.
 - Label every pull request `ace-created`. Add other labels only when the caller asks.
 
 ## Steps
 
 1. Check `git status`, `git diff`, `git log` against `DEFAULT_BRANCH`, and the current branch name.
-2. Run [diff-budget.sh](../ace/shared/scripts/diff-budget.sh), and stop past the size budget.
+2. Run [diff-budget.sh](../ace-help/shared/scripts/diff-budget.sh), and stop past the size budget.
 3. On `DEFAULT_BRANCH` or a detached HEAD, check out a short kebab-case branch from it. On any other branch, stay on it.
 4. If the tree is dirty, stage only this task's files (stopping to ask when unrelated dirty or untracked files exist) and commit with the title line only.
 5. `git push -u origin HEAD`
-6. Run `pr-write.sh open --title "TITLE" --body-file -` as "Open a pull request" in [GITHUB_PR.md](../ace/shared/github/GITHUB_PR.md) says (pass `--draft` when the caller asks for a draft, `--ready` when the caller says ready or publish, and any caller-requested `--label`). It prints both URLs; reply with those two lines, nothing more.
+6. Run `pr-write.sh open --title "TITLE" --body-file -` as "Open a pull request" in [GITHUB_PR.md](../ace-help/shared/github/GITHUB_PR.md) says (pass `--draft` when the caller asks for a draft, `--ready` when the caller says ready or publish, and any caller-requested `--label`). It prints both URLs; reply with those two lines, nothing more.

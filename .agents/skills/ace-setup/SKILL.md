@@ -44,7 +44,7 @@ Load only the sibling guide(s) needed:
 - Monorepo: packages with their own checks or app get `PACKAGE/ace/VERIFY.md` (and `PACKAGE/ace/CODING_STANDARDS.md` if needed; root rules win on conflict).
 - Preserve existing file content; add only missing or confirmed parts.
 - Write only files for the chosen run; leave optional files absent so defaults and [config.schema.json](config.schema.json) apply.
-- Match headings in [templates/](templates/) (and [TICKET_TRACKER.md](../ace/shared/contracts/TICKET_TRACKER.md) for custom trackers). For built-in GitHub Issues ([GITHUB_ISSUES.md](../ace/shared/github/GITHUB_ISSUES.md)), write only sections that differ.
+- Match headings in [templates/](templates/) (and [TICKET_TRACKER.md](../ace-help/shared/contracts/TICKET_TRACKER.md) for custom trackers). For built-in GitHub Issues ([GITHUB_ISSUES.md](../ace-help/shared/github/GITHUB_ISSUES.md)), write only sections that differ.
 - Ask for no tokens or secrets; write workflow files only when confirmed in `cycle`. GitHub PRs work with no setup.
 
 <!-- sync:questions -->
