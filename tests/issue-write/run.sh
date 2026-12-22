@@ -19,8 +19,8 @@ printf 'Fix $(touch %s/pwned) and `uname`\n' "$tmp" > "$tmp/title.txt"
 out=$(bash "$script" open --repo octo/repo --title-file "$tmp/title.txt" --body-file "$tmp/body.md" --type Bug --risk high --assignee tobimey --dry-run)
 if [ -e "$tmp/pwned" ]; then
   fail "title shell safety" "command substitution executed!"
-elif printf '%s' "$out" | grep -q 'gh issue create --repo octo/repo --title' && printf '%s' "$out" | grep -q -- '--label risk:high' && printf '%s' "$out" | grep -q -- '--add-assignee tobimey'; then
-  pass "open safely handles metacharacters, risk:high, and --assignee"
+elif printf '%s' "$out" | grep -q 'gh issue create --repo octo/repo --title' && printf '%s' "$out" | grep -q -- '--label ace-risk-high' && printf '%s' "$out" | grep -q -- '--add-assignee tobimey'; then
+  pass "open safely handles metacharacters, ace-risk-high, and --assignee"
 else
   fail "open dry-run" "unexpected output: $out"
 fi
@@ -170,7 +170,51 @@ else
   fail "list-working live path" "got: $working_out"
 fi
 
-# 10. list-ready propagates gh API failure
+# 10. Labels the repository lacks are created before adding and not removed.
+cat > "$stub_bin/gh" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$GH_STUB_LOG"
+case "$*" in
+  *"/labels?per_page=100"*) printf '[{"name":"ace:ready"}]\n' ;;
+  "issue edit"*) echo "https://github.com/octo/repo/issues/42" ;;
+esac
+SH
+export GH_STUB_LOG="$tmp/gh-labels.log"
+PATH="$stub_bin:$PATH" bash "$script" update 42 --repo octo/repo --title T --body-file "$tmp/body.md" --risk low >/dev/null
+PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace:ready --to ace:working >/dev/null
+PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace:needs-human --to ace:ready >/dev/null
+if ! grep -q 'remove-label ace-risk-high' "$GH_STUB_LOG" \
+  && grep -q '^label create ace:working ' "$GH_STUB_LOG" \
+  && grep -q -- '--add-label ace:working --remove-label ace:ready' "$GH_STUB_LOG" \
+  && ! grep -q -- '--remove-label ace:needs-human' "$GH_STUB_LOG"; then
+  pass "update and state handle labels the repository lacks"
+else
+  fail "missing labels" "log=$(cat "$GH_STUB_LOG")"
+fi
+
+# 11. list-ready marks outside authors' tickets edited after ace:ready, or that cannot be checked; bots are trusted.
+cat > "$stub_bin/gh" <<'SH'
+#!/usr/bin/env bash
+issue() { printf '{"number":%s,"title":"T%s","created_at":"%s","author_association":"%s","user":{"type":"%s"}}' "$@"; }
+timeline() { printf '{"data":{"repository":{"issue":{"lastEditedAt":%s,"timelineItems":{"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-01-02T00:00:00Z","label":{"name":"ace:ready"}}%s]}}}}}' "$1" "$2"; }
+case "$*" in
+  *"labels=ace:ready"*) printf '[%s,%s,%s,%s,%s]\n' "$(issue 1 1 1 CONTRIBUTOR Bot)" "$(issue 2 2 2 NONE User)" "$(issue 3 3 3 NONE User)" "$(issue 4 4 4 NONE User)" "$(issue 5 5 5 NONE User)" ;;
+  *blocked_by*) echo '[]' ;;
+  *"number=2 "*) timeline '"2026-01-01T00:00:00Z"' '' ;;
+  *"number=3 "*) timeline '"2026-01-03T00:00:00Z"' '' ;;
+  *"number=4 "*) timeline null ',{"__typename":"RenamedTitleEvent","createdAt":"2026-01-03T00:00:00Z"}' ;;
+  *) exit 1 ;;
+esac
+SH
+out=$(PATH="$stub_bin:$PATH" bash "$script" list-ready --repo octo/repo)
+want=$'1 T1\n2 T2\n3 [edited after ready] T3\n4 [edited after ready] T4\n5 [edited after ready] T5'
+if [ "$out" = "$want" ]; then
+  pass "list-ready marks outside tickets changed after approval"
+else
+  fail "list-ready outside edits" "got: $out"
+fi
+
+# 12. list-ready propagates gh API failure
 cat > "$stub_bin/gh" <<'SH'
 #!/usr/bin/env bash
 exit 1

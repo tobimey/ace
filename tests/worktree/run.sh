@@ -188,19 +188,23 @@ else
 fi
 (cd "$clone" && "$script" close "$wt_path" >/dev/null)
 
-# 12. archive-remote safely archives and deletes an existing remote branch, and no-ops when missing.
+# 12. archive moves an existing remote and local branch aside, and no-ops when missing.
 git -C "$tmp/seed" push -q "$origin" fork:refs/heads/ace/ticket-99
-out=$(cd "$clone" && "$script" archive-remote ace/ticket-99)
+git -C "$clone" branch ace/ticket-99
+out=$(cd "$clone" && "$script" archive ace/ticket-99)
 arch_branch=$(printf '%s' "$out" | jq -r .archive_branch)
 arch_sha=$(git -C "$clone" ls-remote --heads origin "refs/heads/${arch_branch}" | awk '{print $1}')
 orig_left=$(git -C "$clone" ls-remote --heads origin "refs/heads/ace/ticket-99")
-noop_out=$(cd "$clone" && "$script" archive-remote ace/ticket-99)
+local_arch=$(printf '%s' "$out" | jq -r .local_archive_branch)
+noop_out=$(cd "$clone" && "$script" archive ace/ticket-99)
 if printf '%s' "$out" | jq -e --arg s "$fork_sha" '.archived == true and .sha == $s' >/dev/null \
   && [ "$arch_sha" = "$fork_sha" ] && [ -z "$orig_left" ] \
+  && git -C "$clone" rev-parse -q --verify "refs/heads/$local_arch" >/dev/null \
+  && ! git -C "$clone" rev-parse -q --verify refs/heads/ace/ticket-99 >/dev/null \
   && printf '%s' "$noop_out" | jq -e '.archived == false' >/dev/null; then
-  ok "archive-remote verifies archive commit, deletes old branch, and no-ops when absent"
+  ok "archive verifies archive commit, moves local and remote branch, and no-ops when absent"
 else
-  fail "archive-remote" "out=$out arch_sha=$arch_sha orig_left=$orig_left noop=$noop_out"
+  fail "archive" "out=$out arch_sha=$arch_sha orig_left=$orig_left noop=$noop_out"
 fi
 
 exit "$failed"

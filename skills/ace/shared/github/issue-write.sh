@@ -64,6 +64,44 @@ validate_assignee() {
   esac
 }
 
+list_labels() {
+  gh api --paginate "/repos/$1/labels?per_page=100" | jq -sr '(add // []) | .[].name'
+}
+
+has_label() {
+  grep -Fqx -- "$2" <<< "$1"
+}
+
+# Creates LABEL unless HAVE (newline-separated names) lists it. Renames the
+# pre-prefix risk:high label so existing tickets keep their marker.
+ensure_label() {
+  local repo=$1 have=$2 label=$3
+  has_label "$have" "$label" && return 0
+  if [ "$label" = "ace-risk-high" ] && has_label "$have" "risk:high"; then
+    gh label edit risk:high --repo "$repo" --name ace-risk-high >/dev/null
+  else
+    gh label create "$label" --repo "$repo" >/dev/null
+  fi
+}
+
+# Succeeds when issue NUMBER's body and title are unchanged since it last got ace:ready.
+unchanged_since_ready() {
+  gh api graphql -F owner="${1%%/*}" -F name="${1#*/}" -F number="$2" -f query='
+    query($owner: String!, $name: String!, $number: Int!) {
+      repository(owner: $owner, name: $name) { issue(number: $number) {
+        lastEditedAt
+        timelineItems(last: 100, itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT]) { nodes {
+          __typename
+          ... on LabeledEvent { createdAt label { name } }
+          ... on RenamedTitleEvent { createdAt }
+        } }
+      } }
+    }' | jq -e '.data.repository.issue
+      | ([.timelineItems.nodes[] | select(.label.name == "ace:ready") | .createdAt] | max // "") as $ready
+      | [.lastEditedAt // "", (.timelineItems.nodes[] | select(.__typename == "RenamedTitleEvent") | .createdAt)]
+      | all(. <= $ready)' >/dev/null
+}
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -159,7 +197,7 @@ case "$cmd" in
 
     labels=(ace-created "$state_label")
     case "$risk" in
-      high|High) labels+=(risk:high) ;;
+      high|High) labels+=(ace-risk-high) ;;
     esac
 
     create_args=(gh issue create --repo "$repo" --title "$title" --body-file "$body_path")
@@ -179,11 +217,9 @@ case "$cmd" in
       exit 0
     fi
 
-    have=$(gh label list --repo "$repo" --limit 200 --json name --jq '.[].name')
+    have=$(list_labels "$repo")
     for l in "${labels[@]}"; do
-      if ! printf '%s\n' "$have" | grep -qx "$l"; then
-        gh label create "$l" --repo "$repo" >/dev/null
-      fi
+      ensure_label "$repo" "$have" "$l"
     done
 
     url=$("${create_args[@]}" | awk 'NF { line = $0 } END { print line }')
@@ -235,10 +271,17 @@ case "$cmd" in
     [ -z "$risk" ] || validate_risk "$risk"
     repo=$(resolve_repo "$repo" "$dry_run")
 
+    # gh fails on a label the repository lacks: create one before adding it, and skip removing it.
+    have="ace-risk-high"
+    if [ -n "$risk" ] && [ "$dry_run" -eq 0 ]; then have=$(list_labels "$repo"); fi
     edit_args=(gh issue edit "$number" --repo "$repo" --title "$title" --body-file "$body_path")
     case "$risk" in
-      high|High) edit_args+=(--add-label risk:high) ;;
-      low|Low) edit_args+=(--remove-label risk:high) ;;
+      high|High) edit_args+=(--add-label ace-risk-high) ;;
+      low|Low)
+        for l in ace-risk-high risk:high; do
+          if has_label "$have" "$l"; then edit_args+=(--remove-label "$l"); fi
+        done
+        ;;
     esac
 
     if [ "$dry_run" -eq 1 ]; then
@@ -250,10 +293,7 @@ case "$cmd" in
     fi
 
     if [ "$risk" = "high" ] || [ "$risk" = "High" ]; then
-      have=$(gh label list --repo "$repo" --limit 200 --json name --jq '.[].name')
-      if ! printf '%s\n' "$have" | grep -qx "risk:high"; then
-        gh label create risk:high --repo "$repo" >/dev/null
-      fi
+      ensure_label "$repo" "$have" ace-risk-high
     fi
 
     url=$("${edit_args[@]}" | awk 'NF { line = $0 } END { print line }')
@@ -292,7 +332,11 @@ case "$cmd" in
       print_cmd gh issue view "$number" --repo "$repo" --json labels --jq '.labels[].name'
       exit 0
     fi
-    gh issue edit "$number" --repo "$repo" --remove-label "$from_label" --add-label "$to_label" >/dev/null
+    have=$(list_labels "$repo")
+    ensure_label "$repo" "$have" "$to_label"
+    edit_args=(gh issue edit "$number" --repo "$repo" --add-label "$to_label")
+    if has_label "$have" "$from_label"; then edit_args+=(--remove-label "$from_label"); fi
+    "${edit_args[@]}" >/dev/null
     gh issue view "$number" --repo "$repo" --json labels --jq '.labels[].name'
     ;;
   sub-issue)
@@ -359,11 +403,17 @@ case "$cmd" in
     fi
     # Filter out pull requests (GitHub's /issues endpoint includes them) and keep only issues with 0 open blockers.
     gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:ready&sort=created&direction=asc&per_page=100" \
-      | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[] | "\(.number)\t\(.title)"' \
-      | while IFS=$'\t' read -r num title; do
+      | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[]
+          | (.author_association // "OWNER" | IN("OWNER", "MEMBER", "COLLABORATOR")) as $member
+          | "\(.number)\t\($member or .user.type == "Bot")\t\(.title)"' \
+      | while IFS=$'\t' read -r num trusted title; do
           open_blockers=$(gh api --paginate "/repos/${repo}/issues/${num}/dependencies/blocked_by?per_page=100" \
             | jq -sr '(add // []) | map(select(.state == "open")) | length')
           if [ "$open_blockers" -eq 0 ]; then
+            # An outside author can still edit a ticket after a person approved it.
+            if [ "$trusted" = false ] && ! unchanged_since_ready "$repo" "$num"; then
+              title="[edited after ready] $title"
+            fi
             printf '%s %s\n' "$num" "$title"
           fi
         done

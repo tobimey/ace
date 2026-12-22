@@ -268,7 +268,8 @@ case "$cmd" in
       fi
       # App installation tokens (GitHub Actions GITHUB_TOKEN, claude-code-action, cloud agents) return 403 on /user.
       # Then we post as a bot, so match the marker on bot comments.
-      viewer=$(gh api user --jq .login 2>/dev/null || true)
+      # gh prints the error body to stdout, so drop it on failure.
+      viewer=$(gh api user --jq .login 2>/dev/null) || viewer=""
       existing_id=$(gh api "repos/${repo}/issues/${number}/comments" --paginate \
         | jq -sr --arg viewer "$viewer" --arg needle "$needle" \
           '(add // []) | [.[] | select(((.user.login // "") == $viewer or ($viewer == "" and .user.type == "Bot"))

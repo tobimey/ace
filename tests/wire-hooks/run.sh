@@ -31,7 +31,11 @@ if [ -x "$r2/ace/check.sh" ] \
   && jq -e '.hooks.Stop[0].hooks[0].command | contains("ace/check.sh\" --hook claude")' "$r2/.claude/settings.json" >/dev/null \
   && jq -e '.hooks.Stop[0].hooks[0].command | contains("ace/check.sh\" --hook codex")' "$r2/.codex/hooks.json" >/dev/null \
   && jq -e '.version == 1 and (.hooks.stop[0].command == "bash ace/check.sh --hook cursor")' "$r2/.cursor/hooks.json" >/dev/null \
-  && jq -e '.["ace-checks"].Stop[0].command | contains("ace/check.sh\" --hook antigravity")' "$r2/.agents/hooks.json" >/dev/null; then
+  && jq -e '.["ace-checks"].Stop[0].command | contains("ace/check.sh\" --hook antigravity")' "$r2/.agents/hooks.json" >/dev/null \
+  && jq -e '.hooks.UserPromptSubmit[0].hooks[0].command | endswith("--hook claude --start || true")' "$r2/.claude/settings.json" >/dev/null \
+  && jq -e '.hooks.UserPromptSubmit[0].hooks[0].command | endswith("--hook codex --start || true")' "$r2/.codex/hooks.json" >/dev/null \
+  && jq -e '.hooks.beforeSubmitPrompt == [{command:"bash ace/check.sh --hook cursor --start || true",timeout:60}]' "$r2/.cursor/hooks.json" >/dev/null \
+  && bash "$script" --repo-root "$r2" | jq -e '.files == []' >/dev/null; then
   ok "wires all four agents and executable check.sh"
 else
   fail "wires all four agents" "out=$out"

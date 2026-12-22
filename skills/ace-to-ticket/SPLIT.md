@@ -2,10 +2,6 @@
 
 Loaded by [SKILL.md](SKILL.md) only when multiple-ticket mode is chosen.
 
-### Explore (optional)
-
-If you have not already explored the codebase, do so to understand current state and spot prefactors that make implementation easier: make the change easy, then make the easy change.
-
 ### Draft vertical slices
 
 Break the work into **tracer bullet** tickets:

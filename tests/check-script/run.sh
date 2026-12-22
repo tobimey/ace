@@ -200,4 +200,21 @@ else
   fail "reports when zero checks are configured" "rc=$rc out=$out"
 fi
 
+# Session start: a turn that leaves broken work as it found it skips the checks, other sessions and later edits do not.
+repo="$tmp/start"
+make_repo "$repo" "exit 1"
+printf 'wip\n' >>"$repo/README.md"
+hook_as() { set +e; out=$(printf '{"prompt":"x \\"session_id\\":\\"fake\\"","%s":"%s"}' "$1" "$2" | bash "$repo/ace/check.sh" --hook "${@:3}" 2>&1); rc=$?; set -e; }
+hook_as session_id s1 claude --start; start_rc=$rc; start_out=$out
+hook_as session_id s1 claude; same_rc=$rc
+hook_as session_id s2 claude; other_rc=$rc
+printf 'edit\n' >>"$repo/README.md"
+hook_as session_id s1 claude; edit_rc=$rc
+hook_as conversation_id c1 cursor --start
+if [ "$start_rc$same_rc$other_rc$edit_rc" = 0022 ] && [ -z "$start_out" ] && [ "$out" = '{"continue":true}' ]; then
+  ok "a turn that changes nothing skips the checks"
+else
+  fail "start hook" "start=$start_rc same=$same_rc other=$other_rc edit=$edit_rc out=$start_out cursor=$out"
+fi
+
 exit "$failed"

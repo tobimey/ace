@@ -14,7 +14,7 @@ stateDiagram-v2
     direction LR
     [*] --> needs_human: agent opens ticket
     needs_human --> ready: person (or agent, per settings)
-    ready --> working: ace-work-ticket claims it
+    ready --> working: ace-work-ticket, ace-implement, or ace-fix claims it
     ready --> needs_human: rejected, unclear, or too big
     ready --> [*]: rejected and closed, per settings
     working --> needs_human: stuck, asks a question
@@ -22,9 +22,9 @@ stateDiagram-v2
     working --> [*]: pull request merges and closes it
 ```
 
-`ace-work-ticket` claims a ready ticket and sets it `working`, one run at a time. The ticket stays `working` until its pull request merges and closes it. When a run dies, or a person closes its pull request unmerged, the next run finds the ticket still `working` with no open pull request and, once the claim is 90 minutes old, sends it back to `needs-human` with a comment saying why.
+`ace-work-ticket` claims a ready ticket and sets it `working`, one run at a time. `ace-implement` and `ace-fix` claim a ready ticket the same way, so a worker does not build it too. Setting a ticket ready approves its text, whoever wrote it. If an outside author edits it afterwards, the worker sends it back to a person. The ticket stays `working` until its pull request merges and closes it. When a run dies, or a person closes its pull request unmerged, the next run finds the ticket still `working` with no open pull request and, once the claim is 90 minutes old, sends it back to `needs-human` with a comment saying why.
 
-On GitHub Issues, the states are the labels `ace:needs-human`, `ace:ready`, and `ace:working`, and a ticket with high Risk also gets `risk:high`. A ticket with no state label is outside the agent queue, such as one a person builds.
+On GitHub Issues, the states are the labels `ace:needs-human`, `ace:ready`, and `ace:working`, and a ticket with high Risk also gets `ace-risk-high` (earlier versions used `risk:high`; Ace renames it on the next high-Risk ticket). A ticket with no state label is outside the agent queue, such as one a person builds.
 
 For another tracker (such as Linear or Jira), `ace/TICKET_TRACKER.md` describes how Ace reads, searches, opens, and updates tickets and maps each state.
 

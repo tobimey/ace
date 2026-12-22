@@ -1,6 +1,6 @@
 # Runner recipes
 
-Templates for `/ace-setup cycle`. Copy only the workflows the user picks into `.github/workflows/`, or print the Cloud Agent / Local CLI rows directly in chat. Replace the CLI line with the user's agent CLI or official GitHub Action, allowing `git`, `gh`, `bash` (Ace's helper scripts), and the project's verify checks. Allowed tools only stop the job from asking; `bash` and `git` can still run any code, so tell the user to rely on token permissions, fork-PR skipping, and a throwaway runner. Also tell them: the built-in `GITHUB_TOKEN` starts no other workflows, so a worker's pull request gets no review or CI and pushed fixes get no CI; to chain them, store a GitHub App or fine-grained token (contents, pull requests, issues: write) as the `ACE_GH_TOKEN` secret. Without it, `gh pr create` also needs "Allow GitHub Actions to create and approve pull requests" in the repository settings.
+Templates for `/ace-setup cycle`. Copy only the workflows the user picks into `.github/workflows/`, or print the Cloud Agent / Local CLI rows directly in chat. Replace the CLI line with the user's agent CLI or official GitHub Action, allowing `git`, `gh`, `bash` (Ace's helper scripts), and the project's verify checks. Add the project's CI setup steps (runtime, dependency install, env vars) after each checkout, or its checks cannot run. Allowed tools only stop the job from asking; `bash` and `git` can still run any code, so tell the user to rely on token permissions, fork-PR skipping, and a throwaway runner. Also tell them: the built-in `GITHUB_TOKEN` starts no other workflows, so a worker's pull request gets no review or CI and pushed fixes get no CI; to chain them, store a GitHub App or fine-grained token (contents, pull requests, issues: write) as the `ACE_GH_TOKEN` secret. Without it, `gh pr create` also needs "Allow GitHub Actions to create and approve pull requests" in the repository settings.
 
 ## GitHub Actions
 
@@ -38,11 +38,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ACE_MODEL: claude-sonnet-4-6
+          ACE_MODEL: claude-opus-5-6 # a different model than the ticket worker
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           # Replace with your CLI or Action; Bash(bash:*) lets it run ace/check.sh.
-          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER}, fix what it allows, and comment on it."
+          claude -p --model "$ACE_MODEL" --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-review on pull request #${PR_NUMBER}, fix what it allows, and comment on it."
 ```
 
 ### Ticket worker (`.github/workflows/ace-work-ticket.yml`)
@@ -82,10 +82,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ACE_MODEL: claude-sonnet-4-6
+          ACE_MODEL: claude-sonnet-5-6
         run: |
           # Replace with your CLI or Action; Bash(bash:*) lets it run ace/check.sh.
-          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-work-ticket."
+          claude -p --model "$ACE_MODEL" --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-work-ticket."
 ```
 
 ### Scheduled audit (`.github/workflows/ace-audit.yml`)
@@ -119,11 +119,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ACE_MODEL: claude-sonnet-4-6
+          ACE_MODEL: claude-sonnet-5-6
           DOMAIN: ${{ inputs.domain || 'security' }}
         run: |
           # Replace with your agent CLI or GitHub Action (read-only code + gh/bash for tickets).
-          claude -p --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*)" "Run ace-audit ${DOMAIN}."
+          claude -p --model "$ACE_MODEL" --allowedTools "Read,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*)" "Run ace-audit ${DOMAIN}."
 ```
 
 ### Scheduled garden (`.github/workflows/ace-garden.yml`)
@@ -166,13 +166,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.ACE_GH_TOKEN || secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ACE_MODEL: claude-sonnet-4-6
+          ACE_MODEL: claude-sonnet-5-6
           INPUT_TOPIC: ${{ inputs.topic }}
         run: |
           TOPICS=(naming comments tests pass-through deps)
           TOPIC="${INPUT_TOPIC:-${TOPICS[$((10#$(date +%V) % ${#TOPICS[@]}))]}}"
           # Replace with your CLI or Action; Bash(bash:*) lets it run ace/check.sh.
-          claude -p --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-garden ${TOPIC} and open a pull request."
+          claude -p --model "$ACE_MODEL" --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(gh:*),Bash(bash:*),Bash(mktemp:*)" "Run ace-garden ${TOPIC} and open a pull request."
 ```
 
 ### Scheduled Ace updates (`.github/workflows/ace-update.yml`)

@@ -58,4 +58,5 @@ mkdir -p .claude
 echo '{"hooks":{"Stop":[{"matcher":"project","hooks":[{"command":"bash ace/check.sh --hook claude","custom":true},{"command":"echo mine"}]}]}}' > .claude/settings.json
 bash "$doctor" --apply >/dev/null
 jq -e '.hooks.Stop|length==1 and .[0].matcher=="project" and .[0].hooks[0].custom and .[0].hooks[1].command=="echo mine"' .claude/settings.json >/dev/null
+jq -e '.hooks.UserPromptSubmit|length==1' .claude/settings.json >/dev/null
 echo "ok: hook upgrades preserve groups and custom properties"

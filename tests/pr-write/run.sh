@@ -204,7 +204,24 @@ else
   fail "open live path" "out=$out v12=$created_v12 gfi=$created_gfi ace=$created_ace log=$(cat "$tmp/gh-pr.log")"
 fi
 
-# 16. open propagates gh failure with non-zero exit
+# 16. a marked comment replaces the bot's earlier one when the token cannot read /user (gh prints the error to stdout)
+cat > "$stub_bin/gh" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$GH_STUB_LOG"
+case "$*" in
+  "api user"*) echo '{"message":"Resource not accessible by integration","status":"403"}'; exit 1 ;;
+  *"/issues/12/comments --paginate") echo '[{"id":7,"user":{"login":"github-actions[bot]","type":"Bot"},"body":"<!-- ace-review:all -->"}]' ;;
+esac
+SH
+: > "$tmp/gh-bot.log"
+PATH="$stub_bin:$PATH" GH_STUB_LOG="$tmp/gh-bot.log" bash "$script" comment 12 --repo octo/repo --marker ace-review:all --body-file "$tmp/comment.md" >/dev/null
+if grep -q 'PATCH repos/octo/repo/issues/comments/7' "$tmp/gh-bot.log" && ! grep -q '^pr comment' "$tmp/gh-bot.log"; then
+  pass "marked comment replaces the bot's own without /user access"
+else
+  fail "bot marked comment" "log=$(cat "$tmp/gh-bot.log")"
+fi
+
+# 17. open propagates gh failure with non-zero exit
 cat > "$stub_bin/gh" <<'SH'
 #!/usr/bin/env bash
 exit 1

@@ -27,13 +27,11 @@ If the user passed a ticket number or URL, or the conversation already names one
 
 If none is present and the conversation holds a settled plan, such as one from `ace-plan`, use that plan as the spec. It gets its ticket at publish.
 
-Otherwise **stop and ask** for the ticket number or URL. Wait for it before you draft or create anything. If they confirm there is no ticket, suggest `ace-plan`. It settles a plan and runs this skill on it.
-
-Work from that ticket or plan plus whatever is already in the conversation. Use the project's domain glossary vocabulary.
+Otherwise **stop and ask** for the ticket number or URL. If they confirm there is no ticket, suggest `ace-plan`. It settles a plan and runs this skill on it.
 
 ### 2. Choose single vs multiple
 
-After you understand the spec, pick a mode. State the choice and one sentence why before drafting.
+State the choice and one sentence why before drafting.
 
 **Use multiple-ticket mode** when **any** of these hold, otherwise single-ticket mode:
 
@@ -42,7 +40,7 @@ After you understand the spec, pick a mode. State the choice and one sentence wh
 - Dependencies between chunks mean some work must finish before other work can start (blocking edges).
 - A **wide refactor** applies: one mechanical change with blast radius across the codebase (rename column, retype shared symbol, etc.). Sequence expand → migrate batches → contract, each as its own ticket.
 
-If the call is borderline, recommend a mode and ask whether to proceed single, split, or adjust. Respect an explicit user preference over the default recommendation.
+If the call is borderline, recommend a mode and ask whether to proceed single, split, or adjust.
 
 ### 3a. Single ticket: draft
 
@@ -60,7 +58,7 @@ Wait for approval.
 
 ### 3b. Multiple tickets: draft and publish
 
-Follow [SPLIT.md](SPLIT.md) to explore, draft vertical slices (including wide refactors), and iterate until the user approves. Then publish:
+Follow [SPLIT.md](SPLIT.md) to draft vertical slices (including wide refactors), and iterate until the user approves. Then publish:
 
 - If the spec is a plan from the conversation, first open the parent (Goal and Task from the plan; Done when from the plan's overall acceptance checks); otherwise keep the existing parent from step 1 with its body intact.
 - Open one sub-ticket per approved slice via [OPEN_TICKET.md](OPEN_TICKET.md) using "Ticket state" and "Ticket body" below, **blockers first** so each blocking edge names a real ticket number. Attach each as a sub-ticket of the parent and set its blockers per the ticket tracker. For a ticket that has blockers, create it in `needs-human` first, attach its blockers, and only then promote it to `ready` when "Ticket state" calls for `ready`.

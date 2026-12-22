@@ -13,6 +13,4 @@ Find out how the code works now, from the code as it is. Done means a senior eng
 
    > Explore the codebase and write an explanation of how this works for a senior engineer who has never seen this area. After reading it, they should be able to start working here with confidence. Cover the entry points, the runtime flow from trigger to result, the key types and where they live, the boundaries to other parts of the system, and the parts a newcomer would get wrong. For a placement question, say where the code belongs and which existing code proves the convention. Cite `path:line` for each claim. You have read-only access.
 
-2. Keep the content of the result. Edit it only for clarity or to connect it to the conversation.
-
 **Output:** the explanation, then the open why-questions.

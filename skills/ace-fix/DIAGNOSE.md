@@ -6,8 +6,6 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 
 - Build the loop first; form root-cause theories only after a loop command goes red.
 - Change the repository only for loop files and tagged debug lines. Step 5 removes them.
-- Change one variable per probe.
-- Find facts yourself. Ask the user only for access, a captured artifact, or a decision.
 - Redact every secret in commands, output, and artifacts you show: write `<REDACTED>` in its place. Pass credentials through environment variables.
 - Take the test command from the "Checks" section of `ace/VERIFY.md`, how to start the app from "Run the app", and how to try a behavior from "Check behavior". When one is missing, build the loop without it and name the gap in the report.
 - Slowness with correct results belongs to `ace-fix`'s slowness path, not here.
@@ -15,12 +13,10 @@ Find and prove the root cause of an unclear or intermittent bug before fixing it
 ## Workflow
 
 1. **Build a loop that goes red.** Spend most of the effort here. Pick the fastest seam that reaches the bug:
-   - **Direct:** a failing test, CLI call with fixture diff, HTTP request script, or browser run (using the tool [ace-verify/DEFAULTS.md](../ace-verify/DEFAULTS.md) picks, checking DOM, console, or network).
-   - **Isolated or captured:** replay a captured request, payload, or event log, or run a throwaway harness over the smallest code path.
-   - **Intermittent or regression:** fuzz random inputs, amplify concurrency/load/timing, run a differential old-vs-new check, or use `git bisect run` between known good and bad states.
+   - **In a browser:** use the tool [ace-verify/DEFAULTS.md](../ace-verify/DEFAULTS.md) picks.
    - **Last resort (HITL):** read [scripts/hitl-loop.template.sh](scripts/hitl-loop.template.sh), copy it outside the repository, fill in the steps, and ask the user to run it and paste the Captured block back.
 
-   Tighten the loop: make it fast, assert on the exact symptom, and pin varying inputs (time, seeds, network, filesystem). Ready once it goes red reliably on the exact symptom in seconds. If no loop goes red, stop, report what you tried, and ask for access, an artifact (log, HAR, recording), or temporary logging.
+   Ready once it goes red reliably on the exact symptom in seconds. If no loop goes red, stop, report what you tried, and ask for access, an artifact (log, HAR, recording), or temporary logging.
 
 2. **Shrink the repro.** Cut inputs, callers, config, data, and steps one at a time, rerunning after each cut until removing anything else makes the loop pass.
 
