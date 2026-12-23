@@ -149,7 +149,7 @@ elif [ ! -f "$check_dest" ]; then
 elif ! cmp -s "$check_dest" "$source_file"; then
   # Only replace known, unedited Ace releases.
   case "$(git hash-object --no-filters "$check_dest")" in
-    d62b292c2958d82589d943a574fea4c026d1199b|f62f9dbe88ab66d0b369131315b8baecedf290e8|2b6b606bbeb159630dc212509fdfffcb737d4bb6|1cf09295882c911d78f497c21ea2ef390d7772de|28516f5b1c44bb78fe0c12d5d0bbaeb52c20c132)
+    d62b292c2958d82589d943a574fea4c026d1199b|f62f9dbe88ab66d0b369131315b8baecedf290e8|2b6b606bbeb159630dc212509fdfffcb737d4bb6|1cf09295882c911d78f497c21ea2ef390d7772de|28516f5b1c44bb78fe0c12d5d0bbaeb52c20c132|c75c0bc9136d0d4dae04b60c97b3722e26d050e9)
       runner=update ;;
     *) runner=review ;;
   esac

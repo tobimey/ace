@@ -131,4 +131,24 @@ else
   fail "malformed JSON" "rc=$rc content=$(cat "$r5/.claude/settings.json")"
 fi
 
+# 6. Upgrades the previous unedited launcher, and leaves an edited one for review.
+r6="$tmp/r6"
+templates="$here/../../skills/ace-setup/templates"
+mkdir -p "$r6/ace" "$r6/.agents/skills/ace-setup/templates"
+cp "$templates/check.sh" "$r6/.agents/skills/ace-setup/templates/check.sh"
+cat > "$r6/ace/check.sh" <<'SH'
+#!/usr/bin/env bash
+# Keep checks in the installed skills so fixes arrive with updates.
+exec bash "$(dirname "$0")/../.agents/skills/ace-setup/templates/check.sh" "$@"
+SH
+out=$(bash "$script" --repo-root "$r6" --agents none)
+upgraded=$(cmp -s "$templates/runner.sh" "$r6/ace/check.sh" && echo yes || echo no)
+echo '# edited' >> "$r6/ace/check.sh"
+edited=$(bash "$script" --repo-root "$r6" --agents none | jq -r .runner)
+if [ "$upgraded" = yes ] && [ "$(jq -r .runner <<<"$out")" = update ] && [ "$edited" = review ]; then
+  ok "upgrades the previous launcher and keeps an edited one"
+else
+  fail "launcher upgrade" "upgraded=$upgraded edited=$edited out=$out"
+fi
+
 exit "$failed"

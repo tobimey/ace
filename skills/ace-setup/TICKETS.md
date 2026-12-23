@@ -15,7 +15,7 @@ Check the git remote to see if the repo is on GitHub.
 
 Ask both questions in one step card.
 
-- **Why:** Enables built-in GitHub Issues in `ace/config.json` and adds workflow labels (`ace:needs-human`, `ace:ready`, `ace:working`, `ace-created`).
+- **Why:** Enables built-in GitHub Issues in `ace/config.json` and adds workflow labels (`ace-needs-human`, `ace-ready`, `ace-working`, `ace-created`).
 - **Questions:**
   1. **Workflow labels**: Enable GitHub Issues and create the 4 labels via `gh` (recommended: gates which tickets agents pick up) / Enable without creating labels.
   2. **Default assignee**: Leave new tickets unassigned (recommended: open for anyone or an agent to claim) / Assign to `<gh api user --jq .login>` (or another username).

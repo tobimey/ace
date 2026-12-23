@@ -24,7 +24,7 @@ stateDiagram-v2
 
 `ace-work-ticket` claims a ready ticket and sets it `working`, one run at a time. `ace-implement` and `ace-fix` claim a ready ticket the same way. Setting a ticket ready approves its text, whoever wrote it. If an outside author edits it afterwards, the worker sends it back to a person. The ticket stays `working` until its pull request merges and closes it. When a worker run dies, or a person closes the pull request unmerged, the next run sends the ticket back to `needs-human` with a comment saying why, once the claim is 90 minutes old. It leaves a ticket you are building in chat alone. A worker that stops pushes its unfinished work and links it in the ticket.
 
-On GitHub Issues, the states are the labels `ace:needs-human`, `ace:ready`, and `ace:working`, and a ticket with high Risk also gets `ace-risk-high` (earlier versions used `risk:high`; Ace renames it on the next high-Risk ticket). A ticket with no state label is outside the agent queue, such as one a person builds.
+On GitHub Issues, the states are the labels `ace-needs-human`, `ace-ready`, and `ace-working`, and a ticket with high Risk also gets `ace-risk-high`. A ticket with no state label is outside the agent queue, such as one a person builds.
 
 For another tracker (such as Linear or Jira), `ace/TICKET_TRACKER.md` describes how Ace reads, searches, opens, and updates tickets and maps each state.
 
@@ -32,7 +32,7 @@ For another tracker (such as Linear or Jira), `ace/TICKET_TRACKER.md` describes 
 
 Everything Ace posts, such as a pull request, a review comment, or a ticket, starts with a line naming the model that wrote it, such as `Model: claude-sonnet-4-6` (or `Model: unknown` when the harness exposes no id). A runner can set it with `ACE_MODEL`.
 
-Every ticket and pull request Ace opens also gets the permanent label `ace-created`, also when you asked for it in chat, so you can filter for Ace's work. It says who opened a ticket; the `ace:` state labels say whose turn it is.
+Every ticket and pull request Ace opens also gets the permanent label `ace-created`, also when you asked for it in chat, so you can filter for Ace's work. It says who opened a ticket; the state labels say whose turn it is.
 
 ## Running Ace with no person
 

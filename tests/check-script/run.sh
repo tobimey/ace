@@ -227,4 +227,48 @@ git -C "$repo" commit -q -m "broken"
 hook_as session_id s1 claude
 if [ "$rc" -eq 2 ]; then ok "checks a commit made in the first turn"; else fail "checks a commit made in the first turn" "rc=$rc out=$out"; fi
 
+# The launcher reports missing installed skills instead of exiting 127, and blocks each session only once.
+repo="$tmp/launcher"
+make_repo "$repo" "true"
+cp "$(dirname "$template")/runner.sh" "$repo/ace/check.sh"
+missing=.agents/skills/ace-setup/templates/check.sh
+run "$repo"
+if [ "$rc" -eq 2 ] && [[ "$out" == *"$missing is missing"* ]]; then
+  ok "launcher names the missing script on a manual run"
+else
+  fail "launcher manual run" "rc=$rc out=$out"
+fi
+
+hook_as session_id s1 claude --start; start_rc=$rc; start_out=$out
+hook_as session_id s1 claude; first_rc=$rc; first_out=$out
+hook_as session_id s1 claude; again_rc=$rc
+hook_as session_id s2 codex; other_rc=$rc
+if [ "$start_rc$first_rc$again_rc$other_rc" = 0202 ] && [ -z "$start_out" ] && [[ "$first_out" == *"$missing is missing"* ]]; then
+  ok "launcher blocks once per session"
+else
+  fail "launcher blocks once per session" "start=$start_rc first=$first_rc again=$again_rc other=$other_rc out=$first_out"
+fi
+
+hook_as conversation_id c1 cursor --start; cursor_start=$out
+hook_as conversation_id c1 cursor; cursor_out=$out; cursor_rc=$rc
+hook_as conversation_id c1 cursor; cursor_again=$out
+run "$repo" --hook antigravity; ag_out=$out; ag_rc=$rc
+run "$repo" --hook antigravity
+if [ "$cursor_rc$ag_rc$rc" = 000 ] && [ "$cursor_start" = '{"continue":true}' ] && [ -z "$cursor_again$out" ] \
+  && jq -e '.followup_message | contains("is missing")' <<<"$cursor_out" >/dev/null \
+  && jq -e '.decision == "continue" and (.reason | contains("is missing"))' <<<"$ag_out" >/dev/null; then
+  ok "launcher answers Cursor and Antigravity in their format"
+else
+  fail "launcher JSON" "cursor=$cursor_out again=$cursor_again ag=$ag_out second=$out"
+fi
+
+mkdir -p "$repo/$(dirname "$missing")"
+cp "$template" "$repo/$missing"
+run "$repo"
+if [ "$rc" -eq 0 ] && [[ "$out" == "ace checks: 1 passed"* ]]; then
+  ok "launcher runs the restored script"
+else
+  fail "launcher runs the restored script" "rc=$rc out=$out"
+fi
+
 exit "$failed"

@@ -45,7 +45,7 @@ mkdir -p .agents/skills
 cp -R "$skills/ace-setup" .agents/skills/
 cp "$skills/ace-setup/templates/check.sh" ace/check.sh
 bash .agents/skills/ace-setup/scripts/wire-hooks.sh --agents cursor >/dev/null
-test "$(wc -l < ace/check.sh)" -lt 10
+cmp "$skills/ace-setup/templates/runner.sh" ace/check.sh
 bash ace/check.sh --help | grep -q Usage
 sed 's/900/12/' .cursor/hooks.json > stale
 mv stale .cursor/hooks.json

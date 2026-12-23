@@ -52,7 +52,7 @@ Show the user:
 
 If **Size** would be `L` or `XL` or the work still will not fit one context window or one pull request, **stop** before publishing. Say so and offer to switch to multiple-ticket mode.
 
-When step 1 resolved a ticket, say that its body gets the new shape and its current text moves into a comment.
+List any scope you cut. It gets its own ticket only when the user approves that ticket by title.
 
 Wait for approval.
 
@@ -65,7 +65,7 @@ Follow [SPLIT.md](SPLIT.md) to draft vertical slices (including wide refactors),
 
 ### 4a. Single ticket: publish
 
-Publish one ticket with "Ticket state" and "Ticket body" below. If step 1 resolved a ticket, first post its current body as a comment starting with `Original description:`, then **update that ticket** with type, Size (if recorded), Risk, and the `OPEN_TICKET.md` body. If the spec is a plan from the conversation, open a new ticket.
+Publish the approved ticket with "Ticket state" and "Ticket body" below. If step 1 resolved a ticket, **update that ticket** in place with type, Size (if recorded), Risk, and the `OPEN_TICKET.md` body. If the spec is a plan from the conversation, open a new ticket.
 
 ### Ticket state
 

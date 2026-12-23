@@ -25,10 +25,10 @@ else
   fail "open dry-run" "unexpected output: $out"
 fi
 
-# 2. open with --ready sets ace:ready instead of ace:needs-human
+# 2. open with --ready sets ace-ready instead of ace-needs-human
 out=$(bash "$script" open --repo octo/repo --title "Add feature" --body-file "$tmp/body.md" --type Feature --ready --dry-run)
-if printf '%s' "$out" | grep -q -- '--label ace:ready' && ! printf '%s' "$out" | grep -q -- '--label ace:needs-human'; then
-  pass "open --ready sets ace:ready"
+if printf '%s' "$out" | grep -q -- '--label ace-ready' && ! printf '%s' "$out" | grep -q -- '--label ace-needs-human'; then
+  pass "open --ready sets ace-ready"
 else
   fail "open --ready" "unexpected output: $out"
 fi
@@ -41,14 +41,15 @@ else
 fi
 
 # 4. state swap dry-run and invalid label rejection
-out=$(bash "$script" state 42 --repo octo/repo --from ace:ready --to ace:working --dry-run)
-if printf '%s' "$out" | grep -q -- 'gh issue edit 42 --repo octo/repo --remove-label ace:ready --add-label ace:working'; then
+out=$(bash "$script" state 42 --repo octo/repo --from ace-ready --to ace-working --dry-run)
+if printf '%s' "$out" | grep -q -- 'gh issue edit 42 --repo octo/repo --remove-label ace-ready --add-label ace-working'; then
   pass "state swap dry-run works"
 else
   fail "state swap" "unexpected output: $out"
 fi
 
-if bash "$script" state 42 --repo octo/repo --from 'bad label!' --to ace:working --dry-run >/dev/null 2>&1; then
+if bash "$script" state 42 --repo octo/repo --from 'bad label!' --to ace-working --dry-run >/dev/null 2>&1 \
+  || bash "$script" state 42 --repo octo/repo --from ace-ready --to ace:working --dry-run >/dev/null 2>&1; then
   fail "invalid label rejection" "accepted bad label"
 else
   pass "invalid label rejected"
@@ -100,7 +101,7 @@ fi
 # 8. list-ready and list-working dry-run paginate both issues and blockers
 out=$(bash "$script" list-ready --repo octo/repo --dry-run)
 if printf '%s' "$out" | grep -q 'gh api --paginate /repos/octo/repo/issues' \
-  && printf '%s' "$out" | grep -q 'labels=ace:ready' \
+  && printf '%s' "$out" | grep -q 'labels=ace-ready' \
   && printf '%s' "$out" | grep -q 'gh api --paginate /repos/octo/repo/issues/NUMBER/dependencies/blocked_by'; then
   pass "list-ready dry-run paginates ready issues and blockers"
 else
@@ -109,7 +110,7 @@ fi
 
 out=$(bash "$script" list-working --repo octo/repo --dry-run)
 if printf '%s' "$out" | grep -q 'gh api --paginate /repos/octo/repo/issues' \
-  && printf '%s' "$out" | grep -q 'labels=ace:working'; then
+  && printf '%s' "$out" | grep -q 'labels=ace-working'; then
   pass "list-working dry-run paginates working issues"
 else
   fail "list-working dry-run" "unexpected output: $out"
@@ -123,7 +124,7 @@ cat > "$stub_bin/gh" <<'SH'
 set -euo pipefail
 if [ "$1" = "api" ] && [ "$2" = "--paginate" ]; then
   case "$3" in
-    *"labels=ace:ready"*)
+    *"labels=ace-ready"*)
       # Two pages, intentionally unsorted across pages, plus a pull_request entry to filter out.
       printf '[{"number":20,"title":"Later unblocked","created_at":"2026-01-03T00:00:00Z"},{"number":99,"title":"PR item","created_at":"2026-01-01T00:00:00Z","pull_request":{"url":"x"}}]\n'
       printf '[{"number":10,"title":"Blocked on page 2","created_at":"2026-01-01T00:00:00Z"},{"number":15,"title":"First unblocked","created_at":"2026-01-02T00:00:00Z"}]\n'
@@ -142,7 +143,7 @@ if [ "$1" = "api" ] && [ "$2" = "--paginate" ]; then
       printf '[]\n'
       exit 0
       ;;
-    *"labels=ace:working"*)
+    *"labels=ace-working"*)
       printf '[{"number":31,"title":"Work B","created_at":"2026-01-02T00:00:00Z"},{"number":88,"title":"PR","created_at":"2026-01-01T00:00:00Z","pull_request":{}}]\n'
       printf '[{"number":30,"title":"Work A","created_at":"2026-01-01T00:00:00Z"}]\n'
       exit 0
@@ -175,30 +176,30 @@ cat > "$stub_bin/gh" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$GH_STUB_LOG"
 case "$*" in
-  *"/labels?per_page=100"*) printf '[{"name":"ace:ready"}]\n' ;;
+  *"/labels?per_page=100"*) printf '[{"name":"ace-ready"}]\n' ;;
   "issue edit"*) echo "https://github.com/octo/repo/issues/42" ;;
 esac
 SH
 export GH_STUB_LOG="$tmp/gh-labels.log"
 PATH="$stub_bin:$PATH" bash "$script" update 42 --repo octo/repo --title T --body-file "$tmp/body.md" --risk low >/dev/null
-PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace:ready --to ace:working >/dev/null
-PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace:needs-human --to ace:ready >/dev/null
+PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace-ready --to ace-working >/dev/null
+PATH="$stub_bin:$PATH" bash "$script" state 42 --repo octo/repo --from ace-needs-human --to ace-ready >/dev/null
 if ! grep -q 'remove-label ace-risk-high' "$GH_STUB_LOG" \
-  && grep -q '^label create ace:working ' "$GH_STUB_LOG" \
-  && grep -q -- '--add-label ace:working --remove-label ace:ready' "$GH_STUB_LOG" \
-  && ! grep -q -- '--remove-label ace:needs-human' "$GH_STUB_LOG"; then
+  && grep -q '^label create ace-working ' "$GH_STUB_LOG" \
+  && grep -q -- '--add-label ace-working --remove-label ace-ready' "$GH_STUB_LOG" \
+  && ! grep -q -- '--remove-label ace-needs-human' "$GH_STUB_LOG"; then
   pass "update and state handle labels the repository lacks"
 else
   fail "missing labels" "log=$(cat "$GH_STUB_LOG")"
 fi
 
-# 11. list-ready marks outside authors' tickets edited after ace:ready, or that cannot be checked; bots are trusted.
+# 11. list-ready marks outside authors' tickets edited after ace-ready, or that cannot be checked; bots are trusted.
 cat > "$stub_bin/gh" <<'SH'
 #!/usr/bin/env bash
 issue() { printf '{"number":%s,"title":"T%s","created_at":"%s","author_association":"%s","user":{"type":"%s"}}' "$@"; }
-timeline() { printf '{"data":{"repository":{"issue":{"lastEditedAt":%s,"timelineItems":{"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-01-02T00:00:00Z","label":{"name":"ace:ready"}}%s]}}}}}' "$1" "$2"; }
+timeline() { printf '{"data":{"repository":{"issue":{"lastEditedAt":%s,"timelineItems":{"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-01-02T00:00:00Z","label":{"name":"ace-ready"}}%s]}}}}}' "$1" "$2"; }
 case "$*" in
-  *"labels=ace:ready"*) printf '[%s,%s,%s,%s,%s]\n' "$(issue 1 1 1 CONTRIBUTOR Bot)" "$(issue 2 2 2 NONE User)" "$(issue 3 3 3 NONE User)" "$(issue 4 4 4 NONE User)" "$(issue 5 5 5 NONE User)" ;;
+  *"labels=ace-ready"*) printf '[%s,%s,%s,%s,%s]\n' "$(issue 1 1 1 CONTRIBUTOR Bot)" "$(issue 2 2 2 NONE User)" "$(issue 3 3 3 NONE User)" "$(issue 4 4 4 NONE User)" "$(issue 5 5 5 NONE User)" ;;
   *blocked_by*) echo '[]' ;;
   *"number=2 "*) timeline '"2026-01-01T00:00:00Z"' '' ;;
   *"number=3 "*) timeline '"2026-01-03T00:00:00Z"' '' ;;

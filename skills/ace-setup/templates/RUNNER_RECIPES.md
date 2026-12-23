@@ -236,7 +236,7 @@ For cloud or local **Ace updates**, schedule weekly in a clean checkout, concurr
 | --- | --- | --- | --- |
 | PR review | PR opened or marked ready (same-repo PRs) | `Run ace-review on the pull request this run was started for, fix what it allows, and comment on it.` | Run once per PR, ideally on another model. |
 | PR babysit | CI failed or review comment posted | `Run ace-babysit-pr on the pull request this run was started for.` | Stops when a person must decide. |
-| Ticket worker | Schedule or `ace:ready` label | `Run ace-work-ticket.` | Concurrency 1. Add `Open the pull request as a draft.` for drafts. |
+| Ticket worker | Schedule or `ace-ready` label | `Run ace-work-ticket.` | Concurrency 1. Add `Open the pull request as a draft.` for drafts. |
 | Scheduled audit | Weekly schedule | `Run ace-audit <domain>.` | Domains: `security`, `logic`, `performance`, `architecture`, `health`, or a custom auditor. |
 | Scheduled garden | Weekly schedule | `Run ace-garden <topic> and open a pull request.` | Topics: `naming`, `comments`, `tests`, `mutants`, `pass-through`, `deps`, or a custom auditor. |
 

@@ -40,7 +40,7 @@ validate_repo() {
 }
 
 validate_label() {
-  printf '%s' "$1" | grep -Eq '^[A-Za-z0-9:._-]+$' || die_usage "invalid label '$1'"
+  printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._-]+$' || die_usage "invalid label '$1'"
 }
 
 validate_type() {
@@ -72,19 +72,14 @@ has_label() {
   grep -Fqx -- "$2" <<< "$1"
 }
 
-# Creates LABEL unless HAVE (newline-separated names) lists it. Renames the
-# pre-prefix risk:high label so existing tickets keep their marker.
+# Creates LABEL unless HAVE (newline-separated names) lists it.
 ensure_label() {
   local repo=$1 have=$2 label=$3
   has_label "$have" "$label" && return 0
-  if [ "$label" = "ace-risk-high" ] && has_label "$have" "risk:high"; then
-    gh label edit risk:high --repo "$repo" --name ace-risk-high >/dev/null
-  else
-    gh label create "$label" --repo "$repo" >/dev/null
-  fi
+  gh label create "$label" --repo "$repo" >/dev/null
 }
 
-# Succeeds when issue NUMBER's body and title are unchanged since it last got ace:ready.
+# Succeeds when issue NUMBER's body and title are unchanged since it last got ace-ready.
 unchanged_since_ready() {
   gh api graphql -F owner="${1%%/*}" -F name="${1#*/}" -F number="$2" -f query='
     query($owner: String!, $name: String!, $number: Int!) {
@@ -97,7 +92,7 @@ unchanged_since_ready() {
         } }
       } }
     }' | jq -e '.data.repository.issue
-      | ([.timelineItems.nodes[] | select(.label.name == "ace:ready") | .createdAt] | max // "") as $ready
+      | ([.timelineItems.nodes[] | select(.label.name == "ace-ready") | .createdAt] | max // "") as $ready
       | [.lastEditedAt // "", (.timelineItems.nodes[] | select(.__typename == "RenamedTitleEvent") | .createdAt)]
       | all(. <= $ready)' >/dev/null
 }
@@ -188,10 +183,10 @@ case "$cmd" in
     [ -z "$assignee" ] || validate_assignee "$assignee"
     repo=$(resolve_repo "$repo" "$dry_run")
 
-    state_label="ace:needs-human"
+    state_label="ace-needs-human"
     state_name="needs-human"
     if [ "$ready" -eq 1 ]; then
-      state_label="ace:ready"
+      state_label="ace-ready"
       state_name="ready"
     fi
 
@@ -278,9 +273,7 @@ case "$cmd" in
     case "$risk" in
       high|High) edit_args+=(--add-label ace-risk-high) ;;
       low|Low)
-        for l in ace-risk-high risk:high; do
-          if has_label "$have" "$l"; then edit_args+=(--remove-label "$l"); fi
-        done
+        if has_label "$have" ace-risk-high; then edit_args+=(--remove-label ace-risk-high); fi
         ;;
     esac
 
@@ -397,12 +390,12 @@ case "$cmd" in
     done
     repo=$(resolve_repo "$repo" "$dry_run")
     if [ "$dry_run" -eq 1 ]; then
-      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:ready&sort=created&direction=asc&per_page=100"
+      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace-ready&sort=created&direction=asc&per_page=100"
       print_cmd gh api --paginate "/repos/${repo}/issues/NUMBER/dependencies/blocked_by?per_page=100"
       exit 0
     fi
     # Filter out pull requests (GitHub's /issues endpoint includes them) and keep only issues with 0 open blockers.
-    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:ready&sort=created&direction=asc&per_page=100" \
+    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace-ready&sort=created&direction=asc&per_page=100" \
       | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[]
           | (.author_association // "OWNER" | IN("OWNER", "MEMBER", "COLLABORATOR")) as $member
           | "\(.number)\t\($member or .user.type == "Bot")\t\(.title)"' \
@@ -430,10 +423,10 @@ case "$cmd" in
     done
     repo=$(resolve_repo "$repo" "$dry_run")
     if [ "$dry_run" -eq 1 ]; then
-      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:working&sort=created&direction=asc&per_page=100"
+      print_cmd gh api --paginate "/repos/${repo}/issues?state=open&labels=ace-working&sort=created&direction=asc&per_page=100"
       exit 0
     fi
-    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace:working&sort=created&direction=asc&per_page=100" \
+    gh api --paginate "/repos/${repo}/issues?state=open&labels=ace-working&sort=created&direction=asc&per_page=100" \
       | jq -sr '(add // []) | map(select(.pull_request == null)) | sort_by(.created_at) | .[] | "\(.number) \(.title)"'
     ;;
   *)
