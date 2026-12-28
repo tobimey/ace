@@ -1,17 +1,52 @@
 #!/usr/bin/env bash
-# Runs the "Checks" commands of ace/VERIFY.md and of each package ace/VERIFY.md the change touches.
-# Written by ace-setup: change the commands in the verify files, and leave this script as it is.
+# Edit Checks in ace/VERIFY.md and package verify files. Each distinct command runs once.
 # Usage: ace/check.sh [--hook claude|codex|cursor|antigravity [--start]]
-#   no flag    run the checks and print each command's last lines; exit 0 when all pass, 1 when one fails
-#   --hook H   run as agent H's end-of-turn hook: skip when the agent changed nothing, and on failure
-#              keep the agent working with the failures as its next prompt (up to 5 times in a row)
-#   --start    run as agent H's prompt hook: remember the tree, so a turn that changes nothing skips the checks
-# A passing tree is remembered in the git dir, so a second run on the same tree costs nothing.
-# Needs bash and git, plus jq for --hook cursor and antigravity. Exit 2 on bad input.
+#   no flag    print results and exit 1 on failure
+#   --hook H   skip unchanged turns and return failures to H up to five times
+#   --start    remember the tree at prompt time
+# Requires bash and git, plus jq for Cursor and Antigravity. Bad input exits 2.
+
+# Setup doctor sources this parser. Emit each command followed by its files and a blank line.
+group_checks() {
+  awk '
+    {
+      file=$0
+      checks=fence=0
+      buf=""
+      while ((status = getline line < file) > 0) {
+        if (!fence) {
+          if (line ~ /^## /) checks=(line ~ /^## Checks[[:space:]]*$/)
+          if (checks && line ~ /^```/) fence=1
+          continue
+        }
+        if (line ~ /^```/) break
+        if (sub(/\\$/, " ", line)) { buf=buf line; continue }
+        cmd=buf line
+        buf=""
+        sub(/^[[:space:]]+/, "", cmd)
+        if (cmd=="" || cmd ~ /^#/ || last[cmd]==file) continue
+        if (!(cmd in files)) order[++n]=cmd
+        files[cmd]=files[cmd] file ORS
+        last[cmd]=file
+      }
+      if (status < 0) { print "Cannot read " file > "/dev/stderr"; exit 2 }
+      close(file)
+    }
+    END {
+      for (i=1; i<=n; i++) {
+        cmd=order[i]
+        print cmd
+        print files[cmd]
+      }
+    }
+  '
+}
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
+
 set -uo pipefail
 
 usage() {
-  sed -n '2,/^set -uo/p' "$0" | sed '$d'
+  sed -n '2,/^$/p' "$0" | sed '$d'
 }
 
 hook=""
@@ -100,44 +135,29 @@ verify_files() {
   done | sort -u
 }
 
-# The lines of the first code block under "## Checks", with continuations joined and comments dropped.
-commands_in() {
-  awk '
-    fence && /^```/ { exit }
-    fence { print; next }
-    /^## / { in_checks = ($0 ~ /^## Checks[[:space:]]*$/); next }
-    in_checks && /^```/ { fence = 1 }
-  ' "$1" | {
-    buf=""
-    while IFS= read -r line; do
-      case "$line" in *\\) buf+="${line%\\} "; continue ;; esac
-      line="$buf$line"; buf=""
-      line="${line#"${line%%[![:space:]]*}"}"
-      case "$line" in ""|"#"*) continue ;; esac
-      printf '%s\n' "$line"
-    done
-  }
-}
-
 passed=0
 failed=0
 report=""
 run_checks() {
-  local f cmd rc log
-  log=$(mktemp)
-  while IFS= read -r f; do
-    while IFS= read -r cmd; do
-      bash -c "$cmd" </dev/null >"$log" 2>&1
-      rc=$?
-      if [ "$rc" -eq 0 ]; then
-        passed=$((passed + 1))
-        report+="PASS $cmd ($f)"$'\n'"$(tail -n 3 "$log" | sed 's/^/  /')"$'\n'
-      else
-        failed=$((failed + 1))
-        report+="FAIL $cmd ($f, exit $rc)"$'\n'"$(tail -n 40 "$log" | sed 's/^/  /')"$'\n'
-      fi
-    done < <(commands_in "$f")
-  done < <(verify_files)
+  local f cmd rc log file groups
+  groups=$(verify_files | group_checks) || exit 2
+  [ -n "$groups" ] || return 0
+  log=$(mktemp) || exit 2
+  while IFS= read -r cmd; do
+    f=""
+    while IFS= read -r file && [ -n "$file" ]; do
+      f="${f:+$f, }$file"
+    done
+    bash -c "$cmd" </dev/null >"$log" 2>&1
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+      passed=$((passed + 1))
+      report+="PASS $cmd ($f)"$'\n'"$(tail -n 3 "$log" | sed 's/^/  /')"$'\n'
+    else
+      failed=$((failed + 1))
+      report+="FAIL $cmd ($f, exit $rc)"$'\n'"$(tail -n 40 "$log" | sed 's/^/  /')"$'\n'
+    fi
+  done <<< "$groups"
   rm -f "$log"
 }
 

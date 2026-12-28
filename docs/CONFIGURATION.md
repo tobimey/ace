@@ -88,7 +88,7 @@ Everything else you say in the message, such as `"review this with one agent per
 
 ## Monorepos
 
-A package can have its own `ace/` folder with a `VERIFY.md`, and a `CODING_STANDARDS.md` for its own rules, such as `apps/web/ace/VERIFY.md`. `ace-setup` creates one for each package with its own checks or app. Nothing lists them: for a changed file, Ace reads the root `ace/` folder plus every `ace/` folder between that file and the root. A change runs the root and package checks, and the root coding standards win on conflict. The glossary, ticket tracker, and settings exist only at the root.
+A package can have its own `ace/` folder with a `VERIFY.md`, and a `CODING_STANDARDS.md` for its own rules, such as `apps/web/ace/VERIFY.md`. `ace-setup` creates one for each package with its own checks or app. Nothing lists them: for a changed file, Ace reads the root `ace/` folder plus every `ace/` folder between that file and the root. The runner executes identical commands once in first-seen order and lists every applicable file in the result. Setup reports commands shared across files in `duplicate_checks` without changing them. Root coding standards win on conflict. The glossary, ticket tracker, and settings exist only at the root.
 
 ## Glossary
 

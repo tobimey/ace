@@ -88,6 +88,19 @@ else
   fail "runs package checks only for touched packages" "untouched=$untouched log=$(cat "$tmp/r4.log" 2>/dev/null)"
 fi
 
+repo="$tmp/overlap"
+make_repo "$repo" 'echo first >> order
+echo shared >> order; exit 3'
+mkdir -p "$repo/pkg/ace"
+printf '## Checks\n```sh\necho shared >> order; exit 3\necho last >> order\n```\n' > "$repo/pkg/ace/VERIFY.md"
+run "$repo"
+if [ "$rc" -eq 1 ] && [ "$(cat "$repo/order")" = "$(printf 'first\nshared\nlast')" ] &&
+  grep -Fq 'FAIL echo shared >> order; exit 3 (ace/VERIFY.md, pkg/ace/VERIFY.md, exit 3)' <<< "$out"; then
+  ok "runs overlapping checks once in order and reports both sources"
+else
+  fail "overlapping checks" "$out"
+fi
+
 # 5. As a hook, skips a clean tree and passes nothing to the agent.
 repo="$tmp/r5"
 make_repo "$repo" "echo ran >>\"$tmp/r5.log\"; exit 1"

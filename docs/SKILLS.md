@@ -19,6 +19,8 @@ Safe local workflows work from plain English or `/ace-*`. Invoke explicit-only s
 
 ## Steering the pace
 
+For native multiple-choice questions, Ace puts its preferred option first, labels it `(recommended)`, and explains why in one sentence.
+
 You can steer how fast Ace moves without changing your settings:
 
 - **Fast-track:** `"just build it"` or `"go with your recommendations"` skips optional pauses and remaining planning rounds in `ace-plan`, states assumed defaults in one line, and ends with the `/ace-implement` command for you to run. Planning never starts implementation on its own.

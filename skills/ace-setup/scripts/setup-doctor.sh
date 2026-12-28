@@ -18,6 +18,9 @@ if [ -z "$mode" ] && jq -e '.config_changes' <<< "$settings" >/dev/null; then
   mv "$tmp" ace/config.json
 fi
 context=$(bash "$shared/project-context.sh" --repo-root . --all)
+source "$here/../templates/check.sh"
+duplicates=$(jq -r '.verify_files[]' <<< "$context" | group_checks | jq -Rs '
+  [split("\n\n")[] | split("\n") | select(length > 2) | {command:.[0], files:.[1:]}]')
 missing='[]'
 while IFS= read -r file; do
   if ! awk '
@@ -28,6 +31,6 @@ while IFS= read -r file; do
     missing=$(jq --arg file "$file" '.+[$file]' <<< "$missing")
   fi
 done < <(jq -r '.verify_files[]' <<< "$context")
-jq -n --argjson settings "$settings" --argjson wiring "$wiring" --argjson missing "$missing" '
+jq -n --argjson duplicates "$duplicates" --argjson settings "$settings" --argjson wiring "$wiring" --argjson missing "$missing" '
   {config_changes:$settings.config_changes, review:$settings.review,
-   runner:$wiring.runner, hooks:($wiring.files-["ace/check.sh"]), checks_missing:$missing}'
+   runner:$wiring.runner, hooks:($wiring.files-["ace/check.sh"]), checks_missing:$missing, duplicate_checks:$duplicates}'

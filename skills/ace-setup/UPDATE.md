@@ -6,7 +6,7 @@ From the project root run `bash <setup>/scripts/setup-doctor.sh` ([script](scrip
 
 - Inspect existing root and package `ace/` files against [templates/](templates/) and custom tracker [sections](../ace-help/shared/contracts/TICKET_TRACKER.md). Respect standards pointers and built-in GitHub sections. Check missing verification steps, glossary lines, standards links, duplicates and obsolete skill references in workflows per [CORE.md](CORE.md). Leave optional modules and declined hooks absent.
 - Compare the marked `## Ace` section with CORE. For legacy blocks without an end marker, identify Ace lines individually. Preserve additions, edits and surrounding text.
-- Explain `config_changes` using the old settings and [schema](config.schema.json). List `review` keys, customized runners (`runner: review`), edited hooks and ambiguous changes separately. Keep them intact even under fast-track. Missing settings inherit defaults.
+- Explain `config_changes` using the old settings and [schema](config.schema.json). List `duplicate_checks`, `review` keys, customized runners (`runner: review`), edited hooks and ambiguous changes separately. Keep them intact even under fast-track. Missing settings inherit defaults.
 
 If current, say so and stop.
 

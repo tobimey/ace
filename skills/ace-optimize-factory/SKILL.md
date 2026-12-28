@@ -53,7 +53,9 @@ Every line you write that steers agents follows these rules, in skills, agents f
 
 ## Questions
 
-Use the harness's native question tool for multiple-choice chat decisions only when it always offers a free-text answer next to the choices (keep `❓` or step emojis where supported, recommended choice first, short labels). Otherwise, and in posted tickets or PR comments, use one numbered question per decision, blank lines between parts, no fence or heading:
+For multiple-choice chat decisions, use native questions only if they always allow free text. Put your recommendation first, label it `(recommended)`, and explain why in one sentence. Use short labels and keep ❓ or step emojis where supported.
+
+Otherwise, including in tickets and PR comments, number each decision like this (blank lines, no fence or heading):
 
 **❓ 1 - <question title>**
 
@@ -64,6 +66,6 @@ Use the harness's native question tool for multiple-choice chat decisions only w
 
 ➡️ <recommended answer>
 
-Keep bodies to one or two short sentences, choices to one short bullet, and recommendations to one sentence. Keep commands, file drafts, and long lists out of bodies (write drafts and name paths, or show a compact list).
+Use one or two short sentences per body, one short bullet per choice and one sentence per recommendation. Show commands, drafts and long lists separately or link their files.
 
 <!-- /sync:questions -->
